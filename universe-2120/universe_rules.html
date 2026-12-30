@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of Association Rules</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of Association Rules   │
+  │  Siblings: PCA (done) · DBSCAN · Decision Trees · Naive Bayes · …    │
+  │  Shell kept identical to universe_pca.html: token block, masthead,   │
+  │  galaxy strip, section vocabulary, .instrument, footer.              │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6;          /* warm parchment — daytime ground */
+    --surface:#F1EAD8;
+    --surface-2:#F7F1E2;
+    --ink:#2C2318;
+    --ink-soft:#6E5C46;
+    --ink-faint:#94826A;
+    --bronze:#A66E33;       /* primary accent · class A / "near" */
+    --bronze-deep:#7A4E22;
+    --teal:#2F7D6B;         /* second accent · class B / "the other" */
+    --teal-deep:#1F5A4C;
+    --sky:#DCE9F0;          /* a breath of cool — mastheads, nav, hairlines */
+    --sky-soft:#E9F1F6;
+    --sky-line:#AEC8D6;
+    --rule:#C6A97C;
+    --rule-soft:#DAC49E;
+    --panel:#231B0E;        /* instrument canvas — a night window */
+    --panel-2:#2E2413;
+    --panel-grid:#463819;
+    --panel-ink:#ECD9AC;
+    --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14);
+    --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410;         /* Alchemist night, for free */
+      --surface:#221C13;
+      --surface-2:#2B2318;
+      --ink:#EFE6D2;
+      --ink-soft:#C6B594;
+      --ink-faint:#8E7C60;
+      --bronze:#D89B55;
+      --bronze-deep:#E7B87A;
+      --teal:#5FB6A0;
+      --teal-deep:#8BCBBA;
+      --sky:#22303A;
+      --sky-soft:#1B2831;
+      --sky-line:#3B5866;
+      --rule:#5A4526;
+      --rule-soft:#463619;
+      --panel:#0D0A05;
+      --panel-2:#161005;
+      --panel-grid:#382C18;
+      --panel-ink:#ECD9AC;
+      --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45);
+      --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{
+    font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);
+    text-wrap:balance;margin-bottom:.4rem;
+  }
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;
+  }
+  p{margin-bottom:1rem;}
+  p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;}
+  strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--sky-line);
+    background:
+      linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{
+    font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);
+    font-style:italic;max-width:32rem;
+  }
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{
+    font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);
+    padding-left:.7rem;font-style:italic;
+  }
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:var(--rule);outline-offset:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{position:relative;overflow:hidden;border-top:1px solid var(--sky-line);background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);padding:2.4rem 0 2.8rem;}
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+
+  .whatsin{margin-top:1.6rem;}
+  .whatsin h2{font-size:1.15rem;margin-bottom:.7rem;}
+  .whatsin > ul{columns:2;column-gap:3rem;list-style:none;}
+  .whatsin li{break-inside:avoid;font-size:.95rem;line-height:1.5;color:var(--ink-soft);margin-bottom:.45rem;}
+  .whatsin li ul{list-style:disc;margin:.3rem 0 .2rem 1.1rem;}
+  .whatsin li li{margin-bottom:.3rem;}
+  @media (max-width:760px){ .whatsin > ul{columns:1;} }
+
+  .g3{--gc:var(--warn);}
+  .assume-wrap{margin-top:1.2rem;}
+  .alegend{display:flex;flex-wrap:wrap;gap:1.4rem;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.7rem;}
+  .alegend i{display:inline-block;width:.9rem;height:.6rem;border-radius:2px;margin-right:.4rem;vertical-align:middle;}
+  .alegend i.tr{background:var(--bronze);} .alegend i.va{background:var(--teal);} .alegend i.te{background:var(--warn);}
+  .aband{margin-bottom:.95rem;}
+  .aband-t{font-family:"Cinzel",serif;font-size:.9rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);margin-bottom:.45rem;}
+  .aband-t em{font-family:"EB Garamond",serif;font-style:italic;font-weight:400;color:var(--ink-soft);font-size:.92rem;}
+  .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,15rem));gap:.8rem;}
+  .acards.five{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .scard{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:.45rem .7rem .65rem;}
+  .scard svg{display:block;width:100%;height:auto;margin-bottom:.15rem;}
+  .scard .tr{fill:var(--bronze);} .scard .va{fill:var(--teal);} .scard .te{fill:var(--warn);}
+  .scard .lb{font-family:"IBM Plex Mono",monospace;font-size:7px;fill:var(--ink-soft);}
+  .scard h4{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;margin-bottom:.1rem;}
+  .scard p{font-size:.8rem;line-height:1.35;color:var(--ink-soft);margin:0;}
+  @media (max-width:900px){ .acards.five{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));} }
+
+  .assume{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;}
+  .acard{background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--bronze);border-radius:6px;padding:.8rem .9rem .9rem;}
+  .acard.bonus{border-top-color:var(--teal);}
+  .acard h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.25rem;color:var(--ink);}
+  .acard .what{font-size:.88rem;color:var(--ink-soft);font-style:italic;margin-bottom:.45rem;}
+  .acard dl{display:grid;grid-template-columns:4.2rem 1fr;gap:.25rem .6rem;}
+  .acard dt{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);padding-top:.22rem;}
+  .acard dd{font-size:.82rem;line-height:1.35;color:var(--ink-soft);}
+  .assume-wrap h2{font-size:1.15rem;margin-bottom:.7rem;}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <span class="chip here">Association Rules</span> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <a class="chip" href="universe_trees.html" data-galaxy="trees">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation & Regression Metrics</a> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 4</span>
+    <h1>The Galaxy of Association Rules</h1>
+    <p class="ess">Association rules find <span class="key">if-then patterns in baskets</span>: which items tend to show up together. Support says how common, confidence how reliable, and lift whether it beats chance.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= THE CHAIN ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The chain</span>
+    <h2>From baskets to strong rules</h2>
+    <p>Thirteen steps in three groups.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <div class="act-head">
+      <span class="k">Group 1</span>
+      <h3>The rule and its counts</h3>
+      <p class="q">What a rule is, and the two counts that describe it.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>Baskets, items, itemsets</h4>
+        <p>A <strong>transaction</strong> is a basket: an unordered set of items with an ID. An <strong>itemset</strong> is any subset of items. The data is one row per basket.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What are we looking for in them?</p></div>
+      <div class="node reveal"><span class="num">2</span><h4>A rule is an if-then</h4>
+        <p><code>X → Y</code>: if a basket has X (the antecedent), it tends to have Y (the consequent). The two sides share no items. It describes co-occurrence, not cause.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How common is it?</p></div>
+      <div class="node reveal"><span class="num">3</span><h4>Support: how often</h4>
+        <p>The <em>support count</em> is how many baskets contain the itemset (extra items do not matter). Support is that count divided by all baskets. <strong>Frequent</strong> means support at or above a minimum you choose.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Common is not the same as reliable.</p>
+        <a class="try" href="#i-rule">try it · Count a rule</a></div>
+      <div class="node reveal"><span class="num">4</span><h4>Confidence: how often the rule is true</h4>
+        <p><code>conf(X → Y) = sup(X ∪ Y) / sup(X)</code>. Among baskets with X, the share that also have Y. It is a count divided by a count, and it changes if you flip the rule.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Can a high confidence mislead?</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 2</span>
+      <h3>Judging a rule</h3>
+      <p class="q">Confidence alone is not enough.</p>
+    </div>
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">5</span><h4>Confidence can lie</h4>
+        <p>If almost every basket has Y anyway, any rule ending in Y looks reliable. A high confidence can just reflect how common Y is.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Compare with what chance would give.</p>
+        <a class="try" href="#i-lies">try it · Confidence lies</a></div>
+      <div class="node teal reveal"><span class="num">6</span><h4>Lift: against chance</h4>
+        <p><code>lift = P(X ∩ Y) / (P(X) · P(Y))</code>, which equals <code>confidence / P(Y)</code>. Above 1: they co-occur more than chance. Exactly 1: independent. Below 1: less than chance.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Lift has a blind spot too.</p></div>
+      <div class="node teal reveal"><span class="num">7</span><h4>Lift is symmetric</h4>
+        <p>Lift(X → Y) equals lift(Y → X), because multiplication ignores order. Confidence changes when you flip the rule; lift does not. Lift cannot go below 0, and it never tells you which causes which.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Ratio versus volume.</p></div>
+      <div class="node teal reveal"><span class="num">8</span><h4>Leverage and conviction</h4>
+        <p><code>leverage = P(X ∩ Y) − P(X) · P(Y)</code> is the gap in baskets, so it favours big staples; lift favours rare pairs. <code>conviction = (1 − P(Y)) / (1 − conf)</code> is infinite for a rule with no exceptions.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Now: how do we find the rules?</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 3</span>
+      <h3>Finding the rules</h3>
+      <p class="q">Too many itemsets to count, and the property that saves us.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">9</span><h4>Too many itemsets to count</h4>
+        <p>Choosing k items from n gives <code>n! / (k! (n − k)!)</code> candidates, and that explodes. Counting every one in the data is out of the question.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Is there a shortcut?</p></div>
+      <div class="node reveal"><span class="num">10</span><h4>The subset property</h4>
+        <p>Every subset of a frequent itemset is frequent. Turned around: <em>one infrequent subset vetoes every superset</em>. Adding an item can only keep or lose baskets.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Use that veto to skip counting.</p>
+        <a class="try" href="#i-lattice">try it · Prune the lattice</a></div>
+      <div class="node reveal"><span class="num">11</span><h4>Apriori: join, prune, count</h4>
+        <p>Build size k from size k − 1: <strong>join</strong> itemsets that share k − 2 items, <strong>prune</strong> any candidate with an infrequent subset, then <strong>count</strong> the survivors in one scan. Repeat until none are left.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Frequent itemsets in hand, make rules.</p></div>
+      <div class="node reveal"><span class="num">12</span><h4>Rules from a frequent itemset</h4>
+        <p>Split the itemset F into I and J = F − I for every non-empty proper subset I. All these rules share the <em>same support</em>; confidence differs by rule. Passing both thresholds makes a <strong>strong rule</strong>.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What about real data?</p>
+        <a class="try" href="#i-split">try it · Rules from an itemset</a></div>
+      <div class="node reveal"><span class="num">13</span><h4>At real scale</h4>
+        <p>Store counts in a hash table keyed by itemset, not a full matrix. Mine at any level of a product hierarchy. If the order of purchases matters, that is sequential pattern mining.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Four things to turn with your hands</h2>
+    <p>Each is wired to a link in the chain.</p>
+  </div>
+
+  <div class="wrap">
+
+    <!-- I1 · COUNT A RULE -->
+    <div class="instrument" id="i-rule">
+      <header>
+        <span class="tag">Links 2–8 · one rule, every metric</span>
+        <h3>Count a rule</h3>
+        <p>Twelve baskets, five items. Pick the items for the if side (X) and the then side (Y). Baskets with X are shaded, baskets with both are filled, and every metric is built from the same few counts.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="rul-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A table of twelve baskets by five items with the baskets highlighted that contain the if side and both sides of the chosen rule, and bars for support, confidence and the base rate of the then side."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>if (X)</label><div id="rul-xs" style="display:flex;gap:.4rem"></div></div>
+        <div class="ctl"><label>then (Y)</label><div id="rul-ys" style="display:flex;gap:.4rem"></div></div>
+      </div>
+      <div class="readout" id="rul-readout"></div>
+    </div>
+
+    <!-- I2 · PRUNE THE LATTICE -->
+    <div class="instrument" id="i-lattice">
+      <header>
+        <span class="tag">Links 9–11 · the subset property and Apriori</span>
+        <h3>Prune the lattice</h3>
+        <p>Raise the minimum support. Itemsets below it are infrequent, and every bigger itemset that contains one is <em>pruned</em>: never counted at all.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="lat-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Itemsets of size one, two and three drawn as boxes, coloured as frequent, counted but infrequent, or pruned without counting."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="lat-m">minimum support (baskets, out of 12) <b><span id="lat-m-v">3</span></b></label>
+          <input type="range" id="lat-m" min="1" max="9" value="3" step="1" /></div>
+      </div>
+      <div class="readout" id="lat-readout"></div>
+    </div>
+
+    <!-- I3 · CONFIDENCE LIES -->
+    <div class="instrument" id="i-lies">
+      <header>
+        <span class="tag">Steps 5–8 · confidence against chance</span>
+        <h3>Confidence lies</h3>
+        <p>Set how common X and Y are, and the rule’s confidence. If Y is common anyway, even a high confidence gives a lift near 1.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="lie-svg" viewBox="0 0 920 400" role="img"
+        aria-label="Bars comparing the share of all baskets that contain Y with the share among baskets that contain X, and a lift scale."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="lie-x">baskets with X <b><span id="lie-x-v">0.40</span></b></label>
+          <input type="range" id="lie-x" min="0.05" max="0.9" value="0.4" step="0.01" /></div>
+        <div class="ctl"><label for="lie-y">baskets with Y <b><span id="lie-y-v">0.90</span></b></label>
+          <input type="range" id="lie-y" min="0.05" max="0.95" value="0.9" step="0.01" /></div>
+        <div class="ctl teal"><label for="lie-c">confidence of X → Y <b><span id="lie-c-v">0.91</span></b></label>
+          <input type="range" id="lie-c" min="0" max="1" value="0.91" step="0.01" /></div>
+      </div>
+      <div class="readout" id="lie-readout"></div>
+    </div>
+
+    <!-- I4 · RULES FROM AN ITEMSET -->
+    <div class="instrument" id="i-split">
+      <header>
+        <span class="tag">Link 12 · generating rules</span>
+        <h3>Rules from an itemset</h3>
+        <p>Pick a frequent itemset. Every way of splitting it into if and then makes a rule. All share one support; confidence differs. Move the minimum confidence to see which are strong.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="spl-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Bars of confidence for every rule that can be made from the chosen itemset, with a movable minimum-confidence line."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>itemset</label><div id="spl-fs" style="display:flex;gap:.4rem;flex-wrap:wrap"></div></div>
+        <div class="ctl teal"><label for="spl-c">minimum confidence <b><span id="spl-c-v">0.60</span></b></label>
+          <input type="range" id="spl-c" min="0" max="1" value="0.6" step="0.01" /></div>
+      </div>
+      <div class="readout" id="spl-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The toolbox</span>
+    <h2>Five measures, all built from counts</h2>
+    <p>Each is one operation with a plain reading.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="16" y="22" width="52" height="46" rx="6" fill="none" stroke="var(--bronze)" stroke-width="2"/><rect x="74" y="22" width="52" height="46" rx="6" fill="var(--bronze)" opacity=".55"/><rect x="132" y="22" width="52" height="46" rx="6" fill="none" stroke="var(--bronze)" stroke-width="2"/>
+          <text x="100" y="84" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">1 of 3 baskets → 0.33</text>
+        </svg>
+        <h4>Support</h4>
+        <span class="f">count(I ∪ J) / n</span>
+        <p>How common the itemset is: baskets that contain all its items, over all baskets.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="16" y="20" width="168" height="16" rx="3" fill="var(--ink-faint)" opacity=".5"/><rect x="16" y="46" width="120" height="16" rx="3" fill="var(--bronze)"/>
+          <text x="16" y="14" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">baskets with X</text>
+          <text x="16" y="78" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--bronze-deep)">…of which also have Y</text>
+        </svg>
+        <h4>Confidence</h4>
+        <span class="f">sup(I ∪ J) / sup(I)</span>
+        <p>Among baskets with I, the share that also have J. A conditional probability.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="20" y1="60" x2="180" y2="60" stroke="var(--ink-faint)" stroke-width="1"/>
+          <line x1="100" y1="50" x2="100" y2="70" stroke="var(--ink-faint)" stroke-width="1.5"/>
+          <circle cx="146" cy="60" r="6" fill="var(--teal)"/><circle cx="62" cy="60" r="6" fill="var(--bronze)"/>
+          <text x="100" y="40" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">1 = chance</text>
+          <text x="62" y="84" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--bronze-deep)">&lt; 1</text><text x="146" y="84" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--teal-deep)">&gt; 1</text>
+        </svg>
+        <h4>Lift</h4>
+        <span class="f">conf / P(J) = P(I∩J) / (P(I)·P(J))</span>
+        <p>How much more often they appear together than if they were unrelated.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="22" y="26" width="70" height="30" rx="4" fill="var(--ink-faint)" opacity=".5"/><rect x="22" y="26" width="110" height="30" rx="4" fill="none" stroke="var(--bronze)" stroke-width="2"/>
+          <text x="100" y="78" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">actual − expected under independence</text>
+        </svg>
+        <h4>Leverage</h4>
+        <span class="f">P(I∩J) − P(I)·P(J)</span>
+        <p>The gap in the share of baskets. It is large for big staples even when lift is modest.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="100" y="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">(1 − P(J))</text>
+          <line x1="50" y1="42" x2="150" y2="42" stroke="var(--ink-faint)" stroke-width="1.5"/>
+          <text x="100" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--bronze-deep)">(1 − conf)</text>
+          <text x="100" y="82" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">no exceptions → infinite</text>
+        </svg>
+        <h4>Conviction</h4>
+        <span class="f">(1 − P(J)) / (1 − conf)</span>
+        <p>How far the rule depends on I. Larger means fewer baskets break it.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Three places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Small, mechanical, and worth doing without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · Four counts give every metric</h4>
+      <p>Count the baskets once, then plug in. No multiplying of raw counts except in lift and leverage.</p>
+      <div class="work">n = 12   X: 7   Y: 10   both: 6
+support    = 6/12             = 0.50
+confidence = 6/7              = 0.857
+lift       = 6·12 / (7·10)    = 1.03
+leverage   = 0.50 − (7/12)(10/12) = 0.014
+conviction = (1 − 10/12)/(1 − 0.857) = 1.17</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · What pruning saves</h4>
+      <p>One infrequent item removes every candidate that contains it.</p>
+      <div class="work">5 items → C(5,2) = 10 possible pairs
+item E is infrequent
+→ only C(4,2) = 6 pairs are counted
+the 4 pairs with E are never counted
+
+triples: all 3 of its pairs must be frequent,
+or the triple is pruned unseen</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · Rules from one itemset</h4>
+      <p>2ᵏ − 2 rules from k items. Same support; confidence divides by the left side.</p>
+      <div class="work">F = {A, B, C}, count 4   → 2³ − 2 = 6 rules
+A ⇒ BC  4/7 = 0.57     AB ⇒ C  4/6 = 0.67
+B ⇒ AC  4/10 = 0.40    AC ⇒ B  4/5 = 0.80
+C ⇒ AB  4/9 = 0.44     BC ⇒ A  4/7 = 0.57
+every rule has support 4/12</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>Association rules sit on counting and conditional probability.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · Preprocessing, M2</span>
+        <h4>A basket table is one-hot</h4>
+        <p>One 0/1 column per item, one row per basket: the same one-hot idea used for categories in regression.</p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of Decision Trees</span>
+        <h4>If-then rules, with and without a target</h4>
+        <p>A tree’s path is also an if-then rule, but it predicts a fixed label. Association rules have no target column. <a href="universe_trees.html">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Recommenders, M5</span>
+        <h4>“Also bought” with similarity added</h4>
+        <p>People who bought X also bought Y is a rule. Recommenders add who you are like, not just what goes together. <a href="universe_recommenders.html" data-galaxy="recommenders">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Naive Bayes, M14</span>
+        <h4>The same probability language</h4>
+        <p>Confidence is a conditional probability, and lift equal to 1 means independence. Bayes’ theorem turns the same ideas around.</p>
+      </div>
+
+    </div>
+  </div>
+  <div class="wrap whatsin">
+    <h2>What’s in it</h2>
+    <ul>
+      <li><strong>The chain</strong>, 13 steps in three groups:
+        <ul>
+          <li><strong>The rule and its counts:</strong> baskets and itemsets, the if-then rule, support, confidence.</li>
+          <li><strong>Judging a rule:</strong> why confidence can lie, lift, lift’s symmetry, leverage and conviction.</li>
+          <li><strong>Finding the rules:</strong> the explosion of itemsets, the subset property, Apriori, generating rules, real-scale notes.</li>
+        </ul></li>
+      <li><strong>Four instruments:</strong>
+        <ul>
+          <li><strong>Count a rule:</strong> pick the if and then sides over twelve baskets and read every metric.</li>
+          <li><strong>Prune the lattice:</strong> raise the minimum support and watch itemsets become frequent, infrequent or pruned unseen.</li>
+          <li><strong>Confidence lies:</strong> a common Y keeps lift near 1 even at high confidence.</li>
+          <li><strong>Rules from an itemset:</strong> every split of a frequent itemset, with one support and many confidences.</li>
+        </ul></li>
+      <li><strong>Toolbox:</strong> support, confidence, lift, leverage and conviction.</li>
+      <li><strong>Slippery spots:</strong> four counts to every metric, what pruning saves, and rules from one itemset.</li>
+      <li><strong>Threads:</strong> back to preprocessing, across to Decision Trees, forward to Recommenders and Naive Bayes.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html",trees:"universe_trees.html",rules:"universe_rules.html",recommenders:"universe_recommenders.html",validation:"universe_validation.html",classification:"universe_classification.html",linear:"universe_linear.html",logistic:"universe_logistic.html",ensembles:"universe_ensembles.html",timeseries:"universe_timeseries.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e));e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e));});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLASS_COL=["--bronze","--teal"];
+
+  function twoBlobs(seed,n,cA,cB,sd){
+    const rnd=mulberry32(seed), pts=[];
+    for(let i=0;i<n;i++){
+      const cls=i%2, c=cls?cB:cA;
+      pts.push({x:c[0]+gaussFrom(rnd)*sd, y:c[1]+gaussFrom(rnd)*sd, c:cls});
+    }
+    return pts;
+  }
+
+  /* ================================================================
+     Regression instruments
+  ================================================================ */
+  const MONO="IBM Plex Mono, monospace";
+  function T(parent,s,a){const t=el("text",a);t.textContent=s;parent.appendChild(t);return t;}
+  function L(parent,x1,y1,x2,y2,stroke,w,dash){
+    const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:stroke,"stroke-width":w||1};
+    if(dash) a["stroke-dasharray"]=dash;
+    const n=el("line",a); parent.appendChild(n); return n;
+  }
+  function pal(){
+    return {bg:css("--panel"),bg2:css("--panel-2"),grid:css("--panel-grid"),ink:css("--panel-ink"),soft:css("--panel-ink-soft"),
+            A:css("--bronze"),B:css("--teal"),hi:css("--warn")};
+  }
+  const sig=z=>1/(1+Math.exp(-z));
+
+  /* ================================================================
+     Association-rule instruments  (twelve toy baskets, five items)
+  ================================================================ */
+  const ITEMS=["A","B","C","D","E"];
+  const BASK=[["A","B","C"],["A","B"],["A","C","D"],["B","C"],["A","B","C","E"],["B","C","D"],
+              ["A","B","C"],["C","D","E"],["A","B"],["B","C","E"],["A","B","C","D"],["B","D"]];
+  const NB=BASK.length;
+  const hasAll=(b,set)=>set.every(i=>b.indexOf(i)>=0);
+  const cnt=set=>BASK.filter(b=>hasAll(b,set)).length;
+  function combos(arr,k){
+    const out=[];
+    (function rec(start,cur){
+      if(cur.length===k){out.push(cur.slice());return;}
+      for(let i=start;i<arr.length;i++){cur.push(arr[i]);rec(i+1,cur);cur.pop();}
+    })(0,[]);
+    return out;
+  }
+  function properSubsets(arr){
+    const out=[],n=arr.length;
+    for(let m=1;m<(1<<n)-1;m++){const s=[];for(let i=0;i<n;i++) if(m&(1<<i)) s.push(arr[i]);out.push(s);}
+    return out;
+  }
+  const uniq=a=>Array.from(new Set(a));
+  function setBtns(host,items,onclick){
+    host.innerHTML="";
+    return items.map(function(it){
+      const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent=it;
+      b.setAttribute("aria-pressed","false"); b.addEventListener("click",function(){onclick(it);}); host.appendChild(b); return b;
+    });
+  }
+  /* ================================================================
+     I1 · COUNT A RULE
+  ================================================================ */
+  (function rule(){
+    const svg=document.getElementById("rul-svg"), ro=document.getElementById("rul-readout");
+    let X=["A"], Y=["B"];
+    const xb=setBtns(document.getElementById("rul-xs"),ITEMS,function(it){
+      const k=X.indexOf(it); if(k>=0) X.splice(k,1); else {X.push(it); Y=Y.filter(v=>v!==it);} draw();});
+    const yb=setBtns(document.getElementById("rul-ys"),ITEMS,function(it){
+      const k=Y.indexOf(it); if(k>=0) Y.splice(k,1); else {Y.push(it); X=X.filter(v=>v!==it);} draw();});
+    function draw(){
+      const c=pal(); svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const cx=ci=>140+ci*58, ry=ri=>84+ri*31;
+      T(svg,"basket",{x:52,y:52,"font-family":MONO,"font-size":10,fill:c.soft});
+      ITEMS.forEach((it,ci)=>T(svg,it,{x:cx(ci),y:52,"text-anchor":"middle","font-family":MONO,"font-size":13,
+        fill:X.indexOf(it)>=0?c.A:(Y.indexOf(it)>=0?c.B:c.soft),"font-weight":"600"}));
+      const okXY=X.length>0&&Y.length>0;
+      BASK.forEach((b,ri)=>{
+        const hx=X.length>0&&hasAll(b,X), hb=hx&&Y.length>0&&hasAll(b,Y);
+        if(hb) svg.appendChild(el("rect",{x:40,y:ry(ri)-14,width:330,height:28,rx:5,fill:c.B,opacity:0.4}));
+        else if(hx) svg.appendChild(el("rect",{x:40,y:ry(ri)-14,width:330,height:28,rx:5,fill:c.A,opacity:0.22}));
+        T(svg,String(ri+1),{x:52,y:ry(ri)+4,"font-family":MONO,"font-size":10,fill:c.soft});
+        ITEMS.forEach((it,ci)=>{
+          if(b.indexOf(it)>=0) svg.appendChild(el("circle",{cx:cx(ci),cy:ry(ri),r:9,fill:X.indexOf(it)>=0?c.A:(Y.indexOf(it)>=0?c.B:c.ink)}));
+          else svg.appendChild(el("circle",{cx:cx(ci),cy:ry(ri),r:2,fill:c.grid}));
+        });
+      });
+      const nX=X.length?cnt(X):0, nY=Y.length?cnt(Y):0, nXY=okXY?cnt(X.concat(Y)):0;
+      T(svg,"shaded: has X     filled: has X and Y",{x:40,y:462,"font-family":MONO,"font-size":10,fill:c.soft});
+      const bx=470, bw=380;
+      T(svg,"counts: n = "+NB+"   X "+nX+"   Y "+nY+"   both "+nXY,{x:bx,y:52,"font-family":MONO,"font-size":12,fill:c.ink});
+      const sup=nXY/NB, conf=nX?nXY/nX:0, base=nY/NB;
+      [["support: both ÷ all",sup,c.A],["confidence: both ÷ with X",conf,c.B],["base rate of Y: Y ÷ all",base,c.soft]].forEach((r,i)=>{
+        const y=100+i*74;
+        T(svg,r[0],{x:bx,y:y,"font-family":MONO,"font-size":11,fill:c.ink});
+        svg.appendChild(el("rect",{x:bx,y:y+10,width:bw,height:20,rx:4,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:bx,y:y+10,width:Math.max(2,(okXY||i===2?r[1]:0)*bw),height:20,rx:4,fill:r[2]}));
+        T(svg,okXY||i===2?fmt(r[1],3):"—",{x:bx+bw+8,y:y+25,"font-family":MONO,"font-size":11,fill:c.ink});
+      });
+      const lift=(okXY&&nX&&nY)?conf/base:null;
+      T(svg,"lift",{x:bx,y:352,"font-family":MONO,"font-size":11,fill:c.ink});
+      const LX=v=>bx+Math.min(v,2)/2*bw;
+      L(svg,bx,386,bx+bw,386,c.grid,1.5);
+      [0,1,2].forEach(v=>{L(svg,LX(v),380,LX(v),392,c.soft,1);T(svg,String(v),{x:LX(v),y:410,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});});
+      L(svg,LX(1),366,LX(1),392,c.hi,1.4,"4 3"); T(svg,"1 = chance",{x:LX(1)+6,y:372,"font-family":MONO,"font-size":9,fill:c.hi});
+      if(lift!==null) svg.appendChild(el("circle",{cx:LX(lift),cy:386,r:8,fill:lift>1.05?c.B:(lift<0.95?c.hi:c.ink),stroke:c.bg,"stroke-width":1.5}));
+      if(!okXY) T(svg,"pick at least one item on each side",{x:bx,y:440,"font-family":MONO,"font-size":11,fill:c.hi});
+      if(!okXY||!nX||!nY){ readout(ro,[["rule",okXY?"no basket has X or Y":"pick items for X and Y"]]); }
+      else{
+        const lev=sup-(nX/NB)*base, conv=nXY===nX?"∞":fmt((1-base)/(1-conf),2);
+        readout(ro,[["rule",X.join("")+" → "+Y.join("")],["support",fmt(sup,3)],["confidence",fmt(conf,3)],
+                    ["lift",fmt(lift,2),lift>1.05?"teal":(lift<0.95?"warn":"")],["leverage",fmt(lev,3)],["conviction",conv]]);
+      }
+      xb.forEach((b,i)=>b.setAttribute("aria-pressed",X.indexOf(ITEMS[i])>=0?"true":"false"));
+      yb.forEach((b,i)=>b.setAttribute("aria-pressed",Y.indexOf(ITEMS[i])>=0?"true":"false"));
+    }
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I2 · PRUNE THE LATTICE  (min support, subset property, Apriori)
+  ================================================================ */
+  (function lattice(){
+    const svg=document.getElementById("lat-svg"), ro=document.getElementById("lat-readout");
+    const mIn=document.getElementById("lat-m"), mV=document.getElementById("lat-m-v");
+    const pairs=combos(ITEMS,2), triples=combos(ITEMS,3);
+    const key=s=>s.join("");
+    function draw(){
+      const c=pal(), m=+mIn.value; mV.textContent=m;
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const F1=ITEMS.filter(i=>cnt([i])>=m);
+      const st2={}, F2=[];
+      pairs.forEach(p=>{const cand=p.every(i=>F1.indexOf(i)>=0); const n=cnt(p);
+        st2[key(p)]=cand?(n>=m?"freq":"below"):"pruned"; if(cand&&n>=m) F2.push(key(p));});
+      const st3={}, F3=[];
+      triples.forEach(t=>{const cand=combos(t,2).every(q=>F2.indexOf(key(q))>=0); const n=cnt(t);
+        st3[key(t)]=cand?(n>=m?"freq":"below"):"pruned"; if(cand&&n>=m) F3.push(key(t));});
+      const rows=[
+        {y:48,sets:ITEMS.map(i=>[i]),st:i=>cnt(i)>=m?"freq":"below",label:"size 1"},
+        {y:178,sets:pairs,st:p=>st2[key(p)],label:"size 2"},
+        {y:308,sets:triples,st:t=>st3[key(t)],label:"size 3"}
+      ];
+      let counted=ITEMS.length, skipped=0;
+      rows.forEach((r,ri)=>{
+        T(svg,r.label,{x:12,y:r.y+26,"font-family":MONO,"font-size":10,fill:c.soft});
+        const n=r.sets.length, slot=(880-70)/n;
+        r.sets.forEach((s,i)=>{
+          const x=84+(i+0.5)*slot-36, state=r.st(s), cn=cnt(s);
+          if(ri>0){ if(state==="pruned") skipped++; else counted++; }
+          const rect=el("rect",{x:x,y:r.y,width:72,height:48,rx:8});
+          if(state==="freq"){rect.setAttribute("fill",c.A);}
+          else if(state==="below"){rect.setAttribute("fill","none");rect.setAttribute("stroke",c.B);rect.setAttribute("stroke-width","2");}
+          else{rect.setAttribute("fill","none");rect.setAttribute("stroke",c.grid);rect.setAttribute("stroke-width","1.6");rect.setAttribute("stroke-dasharray","5 4");}
+          svg.appendChild(rect);
+          T(svg,key(s),{x:x+36,y:r.y+21,"text-anchor":"middle","font-family":MONO,"font-size":13,"font-weight":"600",fill:state==="freq"?c.bg:(state==="pruned"?c.soft:c.ink)});
+          T(svg,state==="pruned"?"pruned":String(cn),{x:x+36,y:r.y+38,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:state==="freq"?c.bg:(state==="pruned"?c.soft:c.B)});
+        });
+      });
+      svg.appendChild(el("rect",{x:84,y:424,width:18,height:14,rx:3,fill:c.A}));
+      T(svg,"frequent (counted, at or above the minimum)",{x:108,y:436,"font-family":MONO,"font-size":10,fill:c.soft});
+      svg.appendChild(el("rect",{x:420,y:424,width:18,height:14,rx:3,fill:"none",stroke:c.B,"stroke-width":2}));
+      T(svg,"counted, below",{x:444,y:436,"font-family":MONO,"font-size":10,fill:c.soft});
+      svg.appendChild(el("rect",{x:600,y:424,width:18,height:14,rx:3,fill:"none",stroke:c.grid,"stroke-width":1.6,"stroke-dasharray":"4 3"}));
+      T(svg,"pruned: never counted",{x:624,y:436,"font-family":MONO,"font-size":10,fill:c.soft});
+      readout(ro,[["minimum support",m+" of "+NB+" = "+fmt(m/NB,2)],["frequent, size 1 / 2 / 3",F1.length+" / "+F2.length+" / "+F3.length],
+                  ["itemsets counted",String(counted)],["pruned unseen",String(skipped),skipped?"teal":""]]);
+    }
+    mIn.addEventListener("input",draw);
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I3 · CONFIDENCE LIES  (confidence against the base rate)
+  ================================================================ */
+  (function lies(){
+    const svg=document.getElementById("lie-svg"), ro=document.getElementById("lie-readout");
+    const xIn=document.getElementById("lie-x"), yIn=document.getElementById("lie-y"), cIn=document.getElementById("lie-c");
+    const xV=document.getElementById("lie-x-v"), yV=document.getElementById("lie-y-v"), cV=document.getElementById("lie-c-v");
+    function draw(){
+      const c=pal(), px=+xIn.value, py=+yIn.value;
+      const lo=Math.max(0,(px+py-1)/px), hi=Math.min(1,py/px);
+      let conf=+cIn.value; const clamped=conf<lo-1e-9||conf>hi+1e-9; conf=Math.max(lo,Math.min(hi,conf));
+      xV.textContent=px.toFixed(2); yV.textContent=py.toFixed(2); cV.textContent=conf.toFixed(2);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:400,fill:c.bg}));
+      const x0=250,x1=840,X=v=>x0+v*(x1-x0);
+      L(svg,x0,40,x0,230,c.grid,1.5);
+      [0,0.5,1].forEach(v=>{T(svg,String(v),{x:X(v),y:248,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});L(svg,X(v),230,X(v),236,c.soft,1);});
+      [["Y among all baskets",py,c.soft,60],["Y among baskets with X (confidence)",conf,c.B,130]].forEach(r=>{
+        T(svg,r[0],{x:x0-12,y:r[3]+24,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.ink});
+        svg.appendChild(el("rect",{x:x0,y:r[3],width:Math.max(2,r[1]*(x1-x0)),height:36,rx:5,fill:r[2]}));
+        T(svg,fmt(r[1],2),{x:X(r[1])+10,y:r[3]+24,"font-family":MONO,"font-size":12,fill:c.ink});
+      });
+      L(svg,X(py),50,X(py),176,c.hi,1.4,"4 4");
+      const lift=conf/py;
+      T(svg,"lift",{x:x0-12,y:318,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.ink});
+      const LX=v=>x0+Math.min(v,3)/3*(x1-x0);
+      L(svg,x0,314,x1,314,c.grid,1.5);
+      [0,1,2,3].forEach(v=>{L(svg,LX(v),308,LX(v),320,c.soft,1);T(svg,String(v),{x:LX(v),y:338,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});});
+      L(svg,LX(1),292,LX(1),320,c.hi,1.4,"4 3"); T(svg,"1 = no boost",{x:LX(1)+6,y:298,"font-family":MONO,"font-size":9,fill:c.hi});
+      svg.appendChild(el("circle",{cx:LX(lift),cy:314,r:9,fill:lift>1.1?c.B:(lift<0.9?c.hi:c.ink),stroke:c.bg,"stroke-width":1.5}));
+      const sup=px*conf, lev=sup-px*py, conv=conf>=0.9999?"∞":fmt((1-py)/(1-conf),2);
+      const verdict=lift>1.1?"X boosts Y":(lift<0.9?"X dampens Y":"no real boost");
+      readout(ro,[["support",fmt(sup,3)],["confidence",fmt(conf,2)],["lift",fmt(lift,2),lift>1.1?"teal":(lift<0.9?"warn":"")],
+                  ["leverage",fmt(lev,3)],["conviction",conv],["reading",verdict+(clamped?" (confidence limited to "+fmt(lo,2)+"–"+fmt(hi,2)+")":"")]]);
+    }
+    [xIn,yIn,cIn].forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I4 · RULES FROM AN ITEMSET
+  ================================================================ */
+  (function split(){
+    const svg=document.getElementById("spl-svg"), ro=document.getElementById("spl-readout");
+    const cIn=document.getElementById("spl-c"), cV=document.getElementById("spl-c-v");
+    const FS=[["A","B"],["B","C"],["A","B","C"],["B","C","D"],["A","C","D"]];
+    let sel=2;
+    const fb=setBtns(document.getElementById("spl-fs"),FS.map(f=>f.join("")),function(name){sel=FS.findIndex(f=>f.join("")===name);draw();});
+    function draw(){
+      const c=pal(), F=FS[sel], mc=+cIn.value; cV.textContent=mc.toFixed(2);
+      const nF=cnt(F);
+      const rules=properSubsets(F).map(I=>{const J=F.filter(i=>I.indexOf(i)<0), nI=cnt(I), nJ=cnt(J);
+        return {I:I,J:J,nI:nI,conf:nF/nI,lift:(nF*NB)/(nI*nJ)};}).sort((a,b)=>b.conf-a.conf);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      T(svg,"itemset "+F.join("")+": count "+nF+" of "+NB+"  →  every rule below has support "+fmt(nF/NB,3),{x:60,y:40,"font-family":MONO,"font-size":12,fill:c.ink});
+      const x0=250,x1=780,X=v=>x0+v*(x1-x0), rowH=Math.min(52,360/rules.length);
+      L(svg,x0,64,x0,64+rules.length*rowH,c.grid,1.5);
+      let strong=0;
+      rules.forEach((r,i)=>{
+        const y=70+i*rowH, ok=r.conf>=mc-1e-9; if(ok) strong++;
+        T(svg,r.I.join("")+" ⇒ "+r.J.join(""),{x:x0-12,y:y+rowH*0.5+2,"text-anchor":"end","font-family":MONO,"font-size":13,fill:ok?c.ink:c.soft,"font-weight":ok?"600":"400"});
+        svg.appendChild(el("rect",{x:x0,y:y+4,width:Math.max(2,r.conf*(x1-x0)),height:rowH-12,rx:4,fill:ok?c.A:c.grid}));
+        T(svg,nF+"/"+r.nI+" = "+fmt(r.conf,2)+"   lift "+fmt(r.lift,2),{x:X(r.conf)+10,y:y+rowH*0.5+3,"font-family":MONO,"font-size":11,fill:c.ink});
+      });
+      const yb=64+rules.length*rowH;
+      [0,0.5,1].forEach(v=>{T(svg,String(v),{x:X(v),y:yb+18,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});});
+      L(svg,X(mc),58,X(mc),yb+4,c.hi,1.8,"6 4"); T(svg,"min confidence",{x:X(mc)+6,y:58,"font-family":MONO,"font-size":10,fill:c.hi});
+      T(svg,"confidence = count of F ÷ count of the if side",{x:x0,y:yb+40,"font-family":MONO,"font-size":10,fill:c.soft});
+      readout(ro,[["itemset",F.join(", ")],["support, every rule",fmt(nF/NB,3)],["rules from it",String(rules.length)],
+                  ["strong rules",String(strong),strong?"teal":"warn"],["best rule",rules[0].I.join("")+" ⇒ "+rules[0].J.join("")+"  ("+fmt(rules[0].conf,2)+")"]]);
+      fb.forEach((b,i)=>b.setAttribute("aria-pressed",i===sel?"true":"false"));
+    }
+    cIn.addEventListener("input",draw);
+    REDRAW.push(draw); draw();
+  })();
+
+})();
+</script>
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"The chain",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["The rule and its counts", "Judging a rule", "Finding the rules"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("chain");
+})();
+</script>
+
+</body>
+</html>

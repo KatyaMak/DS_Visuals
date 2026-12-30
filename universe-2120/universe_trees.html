@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of Decision Trees</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of Decision Trees│
+  │  Siblings: PCA (done) · DBSCAN · Decision Trees · Naive Bayes · …    │
+  │  Shell kept identical to universe_pca.html: token block, masthead,   │
+  │  galaxy strip, section vocabulary, .instrument, footer.              │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6;          /* warm parchment — daytime ground */
+    --surface:#F1EAD8;
+    --surface-2:#F7F1E2;
+    --ink:#2C2318;
+    --ink-soft:#6E5C46;
+    --ink-faint:#94826A;
+    --bronze:#A66E33;       /* primary accent · class A / "near" */
+    --bronze-deep:#7A4E22;
+    --teal:#2F7D6B;         /* second accent · class B / "the other" */
+    --teal-deep:#1F5A4C;
+    --sky:#DCE9F0;          /* a breath of cool — mastheads, nav, hairlines */
+    --sky-soft:#E9F1F6;
+    --sky-line:#AEC8D6;
+    --rule:#C6A97C;
+    --rule-soft:#DAC49E;
+    --panel:#231B0E;        /* instrument canvas — a night window */
+    --panel-2:#2E2413;
+    --panel-grid:#463819;
+    --panel-ink:#ECD9AC;
+    --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14);
+    --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410;         /* Alchemist night, for free */
+      --surface:#221C13;
+      --surface-2:#2B2318;
+      --ink:#EFE6D2;
+      --ink-soft:#C6B594;
+      --ink-faint:#8E7C60;
+      --bronze:#D89B55;
+      --bronze-deep:#E7B87A;
+      --teal:#5FB6A0;
+      --teal-deep:#8BCBBA;
+      --sky:#22303A;
+      --sky-soft:#1B2831;
+      --sky-line:#3B5866;
+      --rule:#5A4526;
+      --rule-soft:#463619;
+      --panel:#0D0A05;
+      --panel-2:#161005;
+      --panel-grid:#382C18;
+      --panel-ink:#ECD9AC;
+      --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45);
+      --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{
+    font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);
+    text-wrap:balance;margin-bottom:.4rem;
+  }
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;
+  }
+  p{margin-bottom:1rem;}
+  p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;}
+  strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--sky-line);
+    background:
+      linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{
+    font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);
+    font-style:italic;max-width:32rem;
+  }
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{
+    font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);
+    padding-left:.7rem;font-style:italic;
+  }
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:var(--rule);outline-offset:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{position:relative;overflow:hidden;border-top:1px solid var(--sky-line);background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);padding:2.4rem 0 2.8rem;}
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+
+  .whatsin{margin-top:1.6rem;}
+  .whatsin h2{font-size:1.15rem;margin-bottom:.7rem;}
+  .whatsin > ul{columns:2;column-gap:3rem;list-style:none;}
+  .whatsin li{break-inside:avoid;font-size:.95rem;line-height:1.5;color:var(--ink-soft);margin-bottom:.45rem;}
+  .whatsin li ul{list-style:disc;margin:.3rem 0 .2rem 1.1rem;}
+  .whatsin li li{margin-bottom:.3rem;}
+  @media (max-width:760px){ .whatsin > ul{columns:1;} }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <span class="chip here">Decision Trees</span> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation & Regression Metrics</a> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 6</span>
+    <h1>The Galaxy of Decision Trees</h1>
+    <p class="ess">A decision tree predicts by asking <span class="key">one yes/no question at a time</span>. Each question is chosen to make the groups it creates as pure (or as tight) as possible, and the answer is read off the leaf you land in.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= THE CHAIN ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The chain</span>
+    <h2>From a flowchart to a grown tree</h2>
+    <p>Thirteen steps in three groups.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <div class="act-head">
+      <span class="k">Group 1</span>
+      <h3>What it is</h3>
+      <p class="q">A flowchart of questions, built greedily from data.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>A tree is a flowchart of questions</h4>
+        <p>Each internal node asks about one input. Each branch is an answer, each leaf is a prediction. Follow the answers from the top to a leaf.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What does a leaf predict?</p></div>
+      <div class="node reveal"><span class="num">2</span><h4>Same shape for classes and numbers</h4>
+        <p>A classification leaf predicts the <strong>majority class</strong> of its rows. A regression leaf predicts their <strong>average</strong>.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Who decides the questions?</p></div>
+      <div class="node reveal"><span class="num">3</span><h4>The questions come from the data</h4>
+        <p><strong>CART</strong> asks two-way questions, scored by Gini (classes) or MSE (numbers). <strong>ID3</strong> scores with entropy and may split into many branches.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Both grow the tree the same way.</p></div>
+      <div class="node reveal"><span class="num">4</span><h4>Greedy: one split at a time</h4>
+        <p>Try every candidate split, score each, keep the best, then repeat inside each new group. It never looks ahead.</p>
+        <p class="forces"><b>Opens</b> &nbsp;So we need a score.</p>
+        <a class="try" href="#i-split">try it · Build a split</a></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 2</span>
+      <h3>Scoring a split</h3>
+      <p class="q">One score per job: MSE, Gini, or entropy.</p>
+    </div>
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">5</span><h4>Regression: size-weighted MSE</h4>
+        <p>A node predicts its average; its error is the MSE around it. A split scores <code>n_L/n · MSE_L + n_R/n · MSE_R</code>. The smallest wins.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Which cut points do we try?</p></div>
+      <div class="node teal reveal"><span class="num">6</span><h4>Candidate cut points</h4>
+        <p>Sort the <em>distinct</em> values and cut at the midpoints: m distinct values give m − 1 cuts. Equal values can never be separated.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Classes need a different score.</p></div>
+      <div class="node teal reveal"><span class="num">7</span><h4>Classification: Gini</h4>
+        <p><code>Gini = 1 − Σ pₖ²</code>. Zero means pure; the most mixed two-class node is 0.5. A split scores the size-weighted Gini of its groups. Smallest wins.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Entropy does the same job, differently.</p>
+        <a class="try" href="#i-impurity">try it · Impurity curves</a></div>
+      <div class="node teal reveal"><span class="num">8</span><h4>Entropy and information gain</h4>
+        <p><code>Info = −Σ pₖ log₂ pₖ</code>: 0 when pure, 1 at most for two classes. <code>Gain = Info before − weighted Info after</code>. Largest gain wins.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Which shapes of split are allowed?</p>
+        <a class="try" href="#i-pick">try it · Pick the question</a></div>
+      <div class="node teal reveal"><span class="num">9</span><h4>What counts as a valid split</h4>
+        <p>CART: always exactly two groups. ID3: one branch per value, each attribute used once per path. Course convention: a categorical cut follows the listed order.</p>
+        <p class="forces"><b>Opens</b> &nbsp;When do we stop?</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 3</span>
+      <h3>Growing it well</h3>
+      <p class="q">When to stop, and what the dials do.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">10</span><h4>When to stop</h4>
+        <p>A pure node, too few rows, or a maximum depth. ID3 also stops when no attributes are left; then use the majority class.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What do those dials do?</p></div>
+      <div class="node reveal"><span class="num">11</span><h4>Depth trades bias for variance</h4>
+        <p>Too shallow underfits. Too deep gives each row its own leaf and memorises noise. Maximum depth and minimum node size are the dials.</p>
+        <p class="forces"><b>Opens</b> &nbsp;See it on held-out points.</p>
+        <a class="try" href="#i-grow">try it · Grow &amp; overfit</a></div>
+      <div class="node reveal"><span class="num">12</span><h4>scikit-learn runs CART</h4>
+        <p><code>DecisionTreeClassifier</code> (<code>criterion='gini'</code> or <code>'entropy'</code>) and <code>DecisionTreeRegressor</code>. Both always build two-way trees; there is no ID3 class.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What are trees good and bad at?</p></div>
+      <div class="node reveal"><span class="num">13</span><h4>Strengths and limits</h4>
+        <p>No scaling needed, mixed input types, readable rules. But a small change in the data can change the whole tree. Ensembles fix that.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Four things to turn with your hands</h2>
+    <p>Each is wired to a link in the chain.</p>
+  </div>
+
+  <div class="wrap">
+
+    <!-- I1 · BUILD A SPLIT -->
+    <div class="instrument" id="i-split">
+      <header>
+        <span class="tag">Links 4–6 · scoring a regression split</span>
+        <h3>Build a split</h3>
+        <p>Slide the cut across the points. The left and right averages, their MSE and the weighted score update. The curve shows the score at every cut, with the best marked.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="spl-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A scatter of points with a vertical cut line and the average of each side, next to a curve of the weighted MSE at every possible cut."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="spl-cut">cut number <b><span id="spl-cut-v">12</span></b></label>
+          <input type="range" id="spl-cut" min="1" max="23" value="12" step="1" /></div>
+        <button class="btn" id="spl-best" type="button">jump to best cut</button>
+        <button class="btn" id="spl-new" type="button">new data</button>
+      </div>
+      <div class="readout" id="spl-readout"></div>
+    </div>
+
+    <!-- I2 · IMPURITY CURVES -->
+    <div class="instrument" id="i-impurity">
+      <header>
+        <span class="tag">Links 7–8 · Gini and entropy</span>
+        <h3>Impurity curves</h3>
+        <p>Slide the share of class A in a node of 16 rows. Both scores peak at an even mix and fall to zero when the node is pure.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="imp-svg" viewBox="0 0 920 400" role="img"
+        aria-label="A grid of sixteen dots in two classes next to curves of Gini and entropy against the share of class A, with the current value marked."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="imp-a">rows in class A <b><span id="imp-a-v">8</span></b> of 16</label>
+          <input type="range" id="imp-a" min="0" max="16" value="8" step="1" /></div>
+      </div>
+      <div class="readout" id="imp-readout"></div>
+    </div>
+
+    <!-- I3 · PICK THE QUESTION -->
+    <div class="instrument" id="i-pick">
+      <header>
+        <span class="tag">Links 7–9 · choosing the first question</span>
+        <h3>Pick the question</h3>
+        <p>Choose which attribute to ask about first. Each value becomes a branch, and the bars show how much each question reduces the mix. Switch between Gini and entropy: the ranking usually agrees.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="pck-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A small table of twelve rows, the groups formed by splitting on the chosen attribute, and bars comparing the three attributes."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>split on</label>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn" id="pck-0" type="button" aria-pressed="true">Sky</button>
+            <button class="btn" id="pck-1" type="button" aria-pressed="false">Wind</button>
+            <button class="btn" id="pck-2" type="button" aria-pressed="false">Temp</button>
+          </div></div>
+        <div class="ctl"><label>score with</label>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn" id="pck-gini" type="button" aria-pressed="true">Gini</button>
+            <button class="btn" id="pck-ent" type="button" aria-pressed="false">entropy</button>
+          </div></div>
+      </div>
+      <div class="readout" id="pck-readout"></div>
+    </div>
+
+    <!-- I4 · GROW & OVERFIT -->
+    <div class="instrument" id="i-grow">
+      <header>
+        <span class="tag">Link 11 · depth trades bias for variance</span>
+        <h3>Grow &amp; overfit</h3>
+        <p>Raise the maximum depth and watch the regions fit the training points (filled). Training accuracy keeps climbing; accuracy on held-out points (rings) peaks, then falls. Add label noise to make it worse.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="grw-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A two-class scatter with the tree's shaded regions, next to a plot of training and test accuracy against maximum depth."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="grw-d">maximum depth <b><span id="grw-d-v">2</span></b></label>
+          <input type="range" id="grw-d" min="0" max="8" value="2" step="1" /></div>
+        <button class="btn" id="grw-noise" type="button" aria-pressed="false">more label noise</button>
+        <button class="btn" id="grw-new" type="button">new data</button>
+      </div>
+      <div class="readout" id="grw-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The toolbox</span>
+    <h2>Five ideas underneath every split</h2>
+    <p>Each is one operation with a plain reading.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="100" y1="20" x2="55" y2="52" stroke="var(--ink-faint)" stroke-width="1.5"/>
+          <line x1="100" y1="20" x2="145" y2="52" stroke="var(--ink-faint)" stroke-width="1.5"/>
+          <line x1="145" y1="52" x2="122" y2="78" stroke="var(--ink-faint)" stroke-width="1.5"/>
+          <line x1="145" y1="52" x2="168" y2="78" stroke="var(--ink-faint)" stroke-width="1.5"/>
+          <circle cx="100" cy="20" r="8" fill="var(--bronze)"/><circle cx="145" cy="52" r="8" fill="var(--bronze)"/>
+          <rect x="47" y="45" width="16" height="16" rx="3" fill="var(--teal)"/><rect x="114" y="71" width="16" height="14" rx="3" fill="var(--teal)"/><rect x="160" y="71" width="16" height="14" rx="3" fill="var(--teal)"/>
+        </svg>
+        <h4>Node, branch, leaf</h4>
+        <span class="f">question → answer → prediction</span>
+        <p>Nodes ask, branches answer, leaves predict.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="14" y1="46" x2="186" y2="46" stroke="var(--bronze)" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle cx="34" cy="26" r="4" fill="var(--teal)"/><circle cx="64" cy="68" r="4" fill="var(--teal)"/><circle cx="96" cy="34" r="4" fill="var(--teal)"/>
+          <circle cx="128" cy="62" r="4" fill="var(--teal)"/><circle cx="164" cy="40" r="4" fill="var(--teal)"/>
+          <line x1="34" y1="26" x2="34" y2="46" stroke="var(--ink-faint)" stroke-width="1"/><line x1="64" y1="68" x2="64" y2="46" stroke="var(--ink-faint)" stroke-width="1"/>
+          <line x1="96" y1="34" x2="96" y2="46" stroke="var(--ink-faint)" stroke-width="1"/><line x1="128" y1="62" x2="128" y2="46" stroke="var(--ink-faint)" stroke-width="1"/>
+        </svg>
+        <h4>Mean and MSE</h4>
+        <span class="f">ŷ = mean(y) · MSE = mean (y − ŷ)²</span>
+        <p>A leaf predicts the average of its rows; MSE is the spread around it.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="20" y="30" width="100" height="28" rx="3" fill="var(--bronze)"/><rect x="120" y="30" width="60" height="28" rx="3" fill="var(--teal)"/>
+          <text x="70" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--surface)">p = 0.62</text>
+          <text x="150" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--surface)">0.38</text>
+          <text x="100" y="78" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">1 − 0.62² − 0.38² ≈ 0.47</text>
+        </svg>
+        <h4>Gini</h4>
+        <span class="f">1 − Σ pₖ²</span>
+        <p>The chance two rows drawn from the node have different classes. 0 is pure.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="20" y1="72" x2="180" y2="72" stroke="var(--ink-faint)" stroke-width="1"/>
+          <path d="M20 72 C 50 10, 150 10, 180 72" fill="none" stroke="var(--bronze)" stroke-width="2.5"/>
+          <text x="100" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">p = 0 … 1</text>
+        </svg>
+        <h4>Entropy</h4>
+        <span class="f">−Σ pₖ log₂ pₖ</span>
+        <p>Average surprise, in bits. 0 when pure, 1 for an even two-class mix.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="16" y="26" width="104" height="30" rx="3" fill="none" stroke="var(--bronze)" stroke-width="2"/><rect x="128" y="26" width="56" height="30" rx="3" fill="none" stroke="var(--teal)" stroke-width="2"/>
+          <text x="68" y="45" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--bronze-deep)">n_L</text>
+          <text x="156" y="45" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--teal-deep)">n_R</text>
+          <text x="100" y="78" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">bigger group, bigger weight</text>
+        </svg>
+        <h4>Weighted average</h4>
+        <span class="f">Σ (nⱼ / n) · scoreⱼ</span>
+        <p>A split’s score is each group’s score, weighted by its share of the rows.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Three places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Small, mechanical, and worth doing without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · Count the candidate cuts</h4>
+      <p>Distinct values only, then one cut between each neighbouring pair.</p>
+      <div class="work">values:    1, 2, 2, 3, 5
+distinct:  1, 2, 3, 5      (m = 4)
+cuts:      1.5, 2.5, 4.0   (m − 1 = 3)
+
+the two 2s can never be separated</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · A weighted Gini by hand</h4>
+      <p>Score each group, then weight by its share of the rows.</p>
+      <div class="work">node: 6 A, 4 B  →  Gini = 1 − 0.6² − 0.4² = 0.48
+
+split:  left (5 A, 1 B), right (1 A, 3 B)
+left   = 1 − (5/6)² − (1/6)² = 0.278
+right  = 1 − (1/4)² − (3/4)² = 0.375
+weighted = 0.6·0.278 + 0.4·0.375 = 0.317</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · Entropy and gain, same split</h4>
+      <p>Same node and split, scored in bits. Gain is before minus after.</p>
+      <div class="work">before = −0.6·log₂0.6 − 0.4·log₂0.4 = 0.971
+left   = 0.650      right = 0.811
+after  = 0.6·0.650 + 0.4·0.811 = 0.715
+gain   = 0.971 − 0.715 = 0.256</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>Trees sit next to k-NN and in front of ensembles.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back" id="thread-knn">
+        <span class="dir">← back to · The Galaxy of k-NN</span>
+        <h4>Two assumption-free methods</h4>
+        <p>Both do classification and regression without distribution assumptions. k-NN keeps the data; a tree keeps rules. <a href="universe_knn.html" data-galaxy="knn">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · Regression, M7–M9</span>
+        <h4>A step function, not a line</h4>
+        <p>A regression tree predicts one average per leaf, so it captures jumps and interactions. It cannot extrapolate beyond the data the way a line can.</p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Ensembles, M12</span>
+        <h4>The cure for one unstable tree</h4>
+        <p>Random forests average many trees; boosting stacks small ones. Both build on the tree you just grew.</p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Validation and metrics, M10–M11</span>
+        <h4>Depth is a hyperparameter</h4>
+        <p>Choose maximum depth and minimum node size on held-out data. M11 metrics then judge the leaves’ predictions.</p>
+      </div>
+
+    </div>
+  </div>
+  <div class="wrap whatsin">
+    <h2>What’s in it</h2>
+    <ul>
+      <li><strong>The chain</strong>, 13 steps in three groups:
+        <ul>
+          <li><strong>What it is:</strong> flowchart, class vs number leaves, CART vs ID3, greedy splitting.</li>
+          <li><strong>Scoring a split:</strong> size-weighted MSE, candidate cut points, Gini, entropy and information gain, valid splits.</li>
+          <li><strong>Growing it well:</strong> when to stop, depth trading bias for variance, scikit-learn runs CART, strengths and limits.</li>
+        </ul></li>
+      <li><strong>Four instruments:</strong>
+        <ul>
+          <li><strong>Build a split:</strong> slide or drag a cut across the points and watch the two averages, their MSE and the weighted score. A curve shows the score at every cut, with the best marked.</li>
+          <li><strong>Impurity curves:</strong> Gini and entropy against the share of class A in a node.</li>
+          <li><strong>Pick the question:</strong> a 12-row table, choose which attribute to split on, switch between Gini and entropy. The bars compare all three attributes.</li>
+          <li><strong>Grow &amp; overfit:</strong> a two-input tree grown live. Raise the maximum depth, with filled points for training and rings for held-out. Training accuracy climbs while held-out accuracy peaks and then falls.</li>
+        </ul></li>
+      <li><strong>Toolbox:</strong> node/branch/leaf, mean and MSE, Gini, entropy, and the weighted average.</li>
+      <li><strong>Slippery spots:</strong> counting candidate cuts, a weighted Gini by hand, and entropy and gain on the same split.</li>
+      <li><strong>Threads:</strong> back to k-NN and to regression, forward to ensembles (M12) and to validation (M10–M11).</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html",trees:"universe_trees.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e));e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e));});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLASS_COL=["--bronze","--teal"];
+
+  function twoBlobs(seed,n,cA,cB,sd){
+    const rnd=mulberry32(seed), pts=[];
+    for(let i=0;i<n;i++){
+      const cls=i%2, c=cls?cB:cA;
+      pts.push({x:c[0]+gaussFrom(rnd)*sd, y:c[1]+gaussFrom(rnd)*sd, c:cls});
+    }
+    return pts;
+  }
+
+  /* ================================================================
+     Decision-tree instruments
+  ================================================================ */
+  const MONO="IBM Plex Mono, monospace";
+  function T(parent,s,a){const t=el("text",a);t.textContent=s;parent.appendChild(t);return t;}
+  function L(parent,x1,y1,x2,y2,stroke,w,dash){
+    const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:stroke,"stroke-width":w||1};
+    if(dash) a["stroke-dasharray"]=dash;
+    const n=el("line",a); parent.appendChild(n); return n;
+  }
+  function pal(){
+    return {bg:css("--panel"),bg2:css("--panel-2"),grid:css("--panel-grid"),ink:css("--panel-ink"),soft:css("--panel-ink-soft"),
+            A:css("--bronze"),B:css("--teal"),hi:css("--warn")};
+  }
+
+  /* ================================================================
+     I1 · BUILD A SPLIT  (regression, one input)
+  ================================================================ */
+  (function split(){
+    const svg=document.getElementById("spl-svg"), ro=document.getElementById("spl-readout");
+    const cutIn=document.getElementById("spl-cut"), cutV=document.getElementById("spl-cut-v");
+    const P={x0:60,x1:560,y0:30,y1:420}, Q={x0:650,x1:890,y0:30,y1:420};
+    let seed=7, pts=[], W=[], best=1, base=0;
+    function mean(a){let m=0;a.forEach(p=>m+=p.y);return a.length?m/a.length:0;}
+    function mse(a){const m=mean(a);let s=0;a.forEach(p=>s+=(p.y-m)*(p.y-m));return a.length?s/a.length:0;}
+    function gen(){
+      const rnd=mulberry32(seed); pts=[];
+      for(let i=0;i<24;i++){const x=0.4+rnd()*9.2;const b=x<4?19:(x<7.5?11:4);pts.push({x:x,y:b+gaussFrom(rnd)*2.6});}
+      pts.sort((a,b)=>a.x-b.x);
+      base=mse(pts); W=[null]; best=1;
+      for(let k=1;k<pts.length;k++){
+        const Lh=pts.slice(0,k), Rh=pts.slice(k);
+        W[k]=(Lh.length*mse(Lh)+Rh.length*mse(Rh))/pts.length;
+        if(W[k]<W[best]) best=k;
+      }
+    }
+    const cx=k=>(pts[k-1].x+pts[k].x)/2;
+    const X=v=>P.x0+v/10*(P.x1-P.x0);
+    const Y=v=>P.y1-(v+2)/30*(P.y1-P.y0);
+    function draw(){
+      const c=pal(), n=pts.length, k=+cutIn.value; cutV.textContent=k;
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      T(svg,"x",{x:P.x1,y:P.y1+22,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"y",{x:P.x0-10,y:P.y0+4,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+      const Lh=pts.slice(0,k), Rh=pts.slice(k), cut=cx(k);
+      const mL=mean(Lh), mR=mean(Rh);
+      L(svg,P.x0,Y(mL),X(cut),Y(mL),c.A,3,"7 5"); L(svg,X(cut),Y(mR),P.x1,Y(mR),c.B,3,"7 5");
+      L(svg,X(cut),P.y0,X(cut),P.y1,c.ink,1.6);
+      pts.forEach((p,i)=>svg.appendChild(el("circle",{cx:X(p.x),cy:Y(p.y),r:5.5,fill:i<k?c.A:c.B,stroke:c.bg,"stroke-width":1.5})));
+      const bx=X(cx(best));
+      svg.appendChild(el("path",{d:"M"+bx+","+(P.y1+2)+" l-7,12 h14 z",fill:c.hi}));
+      T(svg,"best cut",{x:bx,y:P.y1+30,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.hi});
+      // right panel: weighted MSE at every cut
+      const ymax=base*1.08, QX=i=>Q.x0+(i-1)/(n-2)*(Q.x1-Q.x0), QY=v=>Q.y1-v/ymax*(Q.y1-Q.y0);
+      L(svg,Q.x0,Q.y1,Q.x1,Q.y1,c.grid,1.5); L(svg,Q.x0,Q.y0,Q.x0,Q.y1,c.grid,1.5);
+      T(svg,"weighted MSE at each cut",{x:Q.x0,y:Q.y0-10,"font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"cut number",{x:Q.x1,y:Q.y1+22,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,Q.x0,QY(base),Q.x1,QY(base),c.soft,1.2,"4 4");
+      T(svg,"no split",{x:Q.x1,y:QY(base)-6,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      let d="";
+      for(let i=1;i<n;i++) d+=(i===1?"M":"L")+QX(i)+","+QY(W[i]);
+      svg.appendChild(el("path",{d:d,fill:"none",stroke:c.B,"stroke-width":2.2}));
+      for(let i=1;i<n;i++) svg.appendChild(el("circle",{cx:QX(i),cy:QY(W[i]),r:2.6,fill:c.B}));
+      svg.appendChild(el("circle",{cx:QX(best),cy:QY(W[best]),r:8,fill:"none",stroke:c.hi,"stroke-width":2}));
+      svg.appendChild(el("circle",{cx:QX(k),cy:QY(W[k]),r:6,fill:c.ink,stroke:c.bg,"stroke-width":1.5}));
+      readout(ro,[
+        ["cut at",fmt(cut,2)],["left rows",String(Lh.length)],["right rows",String(Rh.length)],
+        ["MSE left",fmt(mse(Lh),1)],["MSE right",fmt(mse(Rh),1)],
+        ["weighted",fmt(W[k],1),k===best?"teal":""],["no split",fmt(base,1)],["best cut",fmt(cx(best),2),"teal"]
+      ]);
+    }
+    cutIn.addEventListener("input",draw);
+    document.getElementById("spl-best").addEventListener("click",function(){cutIn.value=best;draw();});
+    document.getElementById("spl-new").addEventListener("click",function(){seed++;gen();cutIn.value=12;draw();});
+    dragSVG(svg,function(v){
+      if(v[0]>P.x1+20) return;
+      const x=(v[0]-P.x0)/(P.x1-P.x0)*10; let bk=1,bd=1e9;
+      for(let k=1;k<pts.length;k++){const dd=Math.abs(cx(k)-x);if(dd<bd){bd=dd;bk=k;}}
+      cutIn.value=bk; draw();
+    });
+    REDRAW.push(draw); gen(); draw();
+  })();
+
+  /* ================================================================
+     I2 · IMPURITY CURVES  (Gini and entropy)
+  ================================================================ */
+  (function impurity(){
+    const svg=document.getElementById("imp-svg"), ro=document.getElementById("imp-readout");
+    const aIn=document.getElementById("imp-a"), aV=document.getElementById("imp-a-v");
+    const N=16, C={x0:440,x1:880,y0:40,y1:340};
+    const gini=p=>1-p*p-(1-p)*(1-p);
+    const ent=p=>(p<=0||p>=1)?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p);
+    const CX=p=>C.x0+p*(C.x1-C.x0), CY=v=>C.y1-v*(C.y1-C.y0);
+    function draw(){
+      const c=pal(), a=+aIn.value, p=a/N; aV.textContent=a;
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:0,y:0,width:920,height:400,fill:c.bg}));
+      T(svg,"the node: 16 rows",{x:70,y:44,"font-family":MONO,"font-size":11,fill:c.soft});
+      for(let i=0;i<N;i++){
+        const col=i%4,row=Math.floor(i/4);
+        svg.appendChild(el("circle",{cx:90+col*72,cy:100+row*62,r:22,fill:i<a?c.A:c.B,stroke:c.bg,"stroke-width":2}));
+      }
+      T(svg,"class A",{x:70,y:372,"font-family":MONO,"font-size":11,fill:c.A});
+      T(svg,"class B",{x:170,y:372,"font-family":MONO,"font-size":11,fill:c.B});
+      L(svg,C.x0,C.y1,C.x1,C.y1,c.grid,1.5); L(svg,C.x0,C.y0,C.x0,C.y1,c.grid,1.5);
+      [0,0.5,1].forEach(v=>{
+        L(svg,C.x0-4,CY(v),C.x0,CY(v),c.soft,1);
+        T(svg,String(v),{x:C.x0-10,y:CY(v)+4,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+        L(svg,CX(v),C.y1,CX(v),C.y1+5,c.soft,1);
+        T(svg,String(v),{x:CX(v),y:C.y1+19,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});
+      });
+      T(svg,"share of class A in the node",{x:C.x1,y:C.y1+38,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+      let dg="",de="";
+      for(let i=0;i<=100;i++){const q=i/100;dg+=(i?"L":"M")+CX(q)+","+CY(gini(q));de+=(i?"L":"M")+CX(q)+","+CY(ent(q));}
+      svg.appendChild(el("path",{d:de,fill:"none",stroke:c.B,"stroke-width":2.6}));
+      svg.appendChild(el("path",{d:dg,fill:"none",stroke:c.A,"stroke-width":2.6}));
+      T(svg,"entropy (max 1)",{x:CX(0.5),y:CY(1)-10,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:c.B});
+      T(svg,"Gini (max 0.5)",{x:CX(0.5),y:CY(0.5)+22,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:c.A});
+      L(svg,CX(p),C.y0,CX(p),C.y1,c.ink,1.2,"4 4");
+      svg.appendChild(el("circle",{cx:CX(p),cy:CY(gini(p)),r:6,fill:c.A,stroke:c.bg,"stroke-width":1.5}));
+      svg.appendChild(el("circle",{cx:CX(p),cy:CY(ent(p)),r:6,fill:c.B,stroke:c.bg,"stroke-width":1.5}));
+      readout(ro,[["share of A",fmt(p,3)],["Gini",fmt(gini(p),3)],["entropy (bits)",fmt(ent(p),3)],["pure?",(a===0||a===N)?"yes":"no",(a===0||a===N)?"teal":""]]);
+    }
+    aIn.addEventListener("input",draw);
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I3 · PICK THE QUESTION  (categorical, one branch per value)
+  ================================================================ */
+  (function pick(){
+    const svg=document.getElementById("pck-svg"), ro=document.getElementById("pck-readout");
+    const ROWS=[
+      ["Clear","Calm","Mild","Go"],["Clear","Calm","Hot","Go"],["Clear","Windy","Mild","Go"],["Clear","Windy","Cool","Stay"],
+      ["Cloudy","Calm","Cool","Go"],["Cloudy","Windy","Mild","Stay"],["Cloudy","Calm","Hot","Go"],["Rain","Calm","Cool","Stay"],
+      ["Rain","Windy","Mild","Stay"],["Rain","Calm","Mild","Go"],["Rain","Windy","Hot","Stay"],["Cloudy","Windy","Cool","Stay"]
+    ];
+    const ATT=[{n:"Sky",v:["Clear","Cloudy","Rain"]},{n:"Wind",v:["Calm","Windy"]},{n:"Temp",v:["Cool","Mild","Hot"]}];
+    let sel=0, crit="gini";
+    const btn=[0,1,2].map(i=>document.getElementById("pck-"+i));
+    const bG=document.getElementById("pck-gini"), bE=document.getElementById("pck-ent");
+    function counts(rs){let g=0,s=0;rs.forEach(r=>{if(r[3]==="Go")g++;else s++;});return [g,s];}
+    function imp(cn){
+      const n=cn[0]+cn[1]; if(!n) return 0; const p=cn[0]/n,q=cn[1]/n;
+      if(crit==="gini") return 1-p*p-q*q;
+      return (p>0?-p*Math.log2(p):0)+(q>0?-q*Math.log2(q):0);
+    }
+    function score(a){
+      const groups=ATT[a].v.map(v=>{const rs=ROWS.filter(r=>r[a]===v);const cn=counts(rs);return {v:v,rows:rs,c:cn,imp:imp(cn)};});
+      let w=0; groups.forEach(g=>w+=g.rows.length/ROWS.length*g.imp);
+      return {groups:groups,weighted:w,red:imp(counts(ROWS))-w};
+    }
+    function draw(){
+      const c=pal(); svg.innerHTML="";
+      svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const S=[0,1,2].map(score); let bestA=0; S.forEach((s,i)=>{if(s.red>S[bestA].red+1e-9) bestA=i;});
+      // table
+      const colX=[40,112,184,262];
+      ["Sky","Wind","Temp","Label"].forEach((h,i)=>T(svg,h,{x:colX[i],y:34,"font-family":MONO,"font-size":11,fill:i===sel?c.ink:c.soft,"font-weight":i===sel?"600":"400"}));
+      svg.appendChild(el("rect",{x:colX[sel]-8,y:44,width:68,height:12*30+10,rx:5,fill:c.bg2,opacity:0.9}));
+      ROWS.forEach((r,ri)=>{
+        const y=70+ri*30;
+        for(let i=0;i<3;i++) T(svg,r[i],{x:colX[i],y:y,"font-family":MONO,"font-size":12,fill:i===sel?c.ink:c.soft});
+        T(svg,r[3],{x:colX[3],y:y,"font-family":MONO,"font-size":12,fill:r[3]==="Go"?c.A:c.B,"font-weight":"600"});
+      });
+      // groups
+      const cur=S[sel];
+      T(svg,"split on "+ATT[sel].n+": one branch per value",{x:360,y:34,"font-family":MONO,"font-size":11,fill:c.soft});
+      cur.groups.forEach((g,gi)=>{
+        const y=56+gi*134;
+        svg.appendChild(el("rect",{x:360,y:y,width:290,height:118,rx:8,fill:c.bg2,stroke:c.grid,"stroke-width":1.2}));
+        T(svg,ATT[sel].n+" = "+g.v+"  ·  "+g.rows.length+" rows",{x:376,y:y+26,"font-family":MONO,"font-size":12,fill:c.ink});
+        let k=0;
+        g.rows.forEach(r=>{svg.appendChild(el("circle",{cx:384+k*30,cy:y+60,r:10,fill:r[3]==="Go"?c.A:c.B}));k++;});
+        T(svg,(crit==="gini"?"Gini ":"entropy ")+fmt(g.imp,3),{x:376,y:y+98,"font-family":MONO,"font-size":12,fill:g.imp<0.01?c.hi:c.soft});
+      });
+      // bars
+      T(svg,(crit==="gini"?"drop in Gini":"information gain"),{x:690,y:34,"font-family":MONO,"font-size":11,fill:c.soft});
+      const maxv=crit==="gini"?0.5:1, bw=190;
+      S.forEach((s,i)=>{
+        const y=80+i*110;
+        T(svg,ATT[i].n,{x:690,y:y,"font-family":MONO,"font-size":12,fill:i===sel?c.ink:c.soft,"font-weight":i===sel?"600":"400"});
+        svg.appendChild(el("rect",{x:690,y:y+10,width:bw,height:20,rx:4,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:690,y:y+10,width:Math.max(2,s.red/maxv*bw),height:20,rx:4,fill:i===sel?c.A:c.grid}));
+        T(svg,fmt(s.red,3),{x:690+bw+8,y:y+25,"font-family":MONO,"font-size":12,fill:c.ink});
+        if(i===bestA) T(svg,"best",{x:690,y:y+48,"font-family":MONO,"font-size":10,fill:c.hi});
+      });
+      readout(ro,[
+        ["before",fmt(imp(counts(ROWS)),3)],["after (weighted)",fmt(cur.weighted,3)],
+        [crit==="gini"?"drop":"gain",fmt(cur.red,3),sel===bestA?"teal":""],["best question",ATT[bestA].n,"teal"]
+      ]);
+      btn.forEach((b,i)=>b.setAttribute("aria-pressed",i===sel?"true":"false"));
+      bG.setAttribute("aria-pressed",crit==="gini"?"true":"false"); bE.setAttribute("aria-pressed",crit==="gini"?"false":"true");
+    }
+    btn.forEach((b,i)=>b.addEventListener("click",function(){sel=i;draw();}));
+    bG.addEventListener("click",function(){crit="gini";draw();});
+    bE.addEventListener("click",function(){crit="ent";draw();});
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I4 · GROW & OVERFIT  (two inputs, Gini, axis-aligned splits)
+  ================================================================ */
+  (function grow(){
+    const svg=document.getElementById("grw-svg"), ro=document.getElementById("grw-readout");
+    const dIn=document.getElementById("grw-d"), dV=document.getElementById("grw-d-v");
+    const nBtn=document.getElementById("grw-noise"), newBtn=document.getElementById("grw-new");
+    const P={x0:50,x1:510,y0:25,y1:445}, Q={x0:600,x1:890,y0:50,y1:400}, MAXD=8;
+    let seed=11, noisy=false, train=[], test=[], curve=[];
+    function gen(){
+      const rnd=mulberry32(seed);
+      function mk(n){
+        const a=[];
+        for(let i=0;i<n;i++){
+          const x=rnd()*10, y=rnd()*10, r=rnd();
+          let cl=((x<5)!==(y<5))?1:0;
+          if(r<(noisy?0.2:0.06)) cl=1-cl;
+          a.push({x:x,y:y,c:cl});
+        }
+        return a;
+      }
+      train=mk(70); test=mk(70);
+      curve=[]; for(let d=0;d<=MAXD;d++){const t=build(d);curve.push([acc(t,train),acc(t,test)]);}
+    }
+    function gini(n,c1){if(!n)return 0;const p=c1/n;return 1-p*p-(1-p)*(1-p);}
+    function build(maxD){return buildNode(train.map((_,i)=>i),0,[0,10,0,10],maxD);}
+    function buildNode(idx,depth,box,maxD){
+      const n=idx.length; let c1=0; idx.forEach(i=>c1+=train[i].c);
+      const node={leaf:true,cls:c1*2>n?1:0,box:box};
+      if(depth>=maxD||c1===0||c1===n||n<2) return node;
+      let best=null;
+      for(let f=0;f<2;f++){
+        const key=f?"y":"x";
+        const vals=Array.from(new Set(idx.map(i=>train[i][key]))).sort((a,b)=>a-b);
+        for(let k=0;k<vals.length-1;k++){
+          const t=(vals[k]+vals[k+1])/2; let nl=0,l1=0;
+          idx.forEach(i=>{if(train[i][key]<=t){nl++;l1+=train[i].c;}});
+          const nr=n-nl, s=(nl*gini(nl,l1)+nr*gini(nr,c1-l1))/n;
+          if(!best||s<best.s-1e-12) best={f:f,t:t,s:s};
+        }
+      }
+      if(!best) return node;
+      const key=best.f?"y":"x";
+      const li=idx.filter(i=>train[i][key]<=best.t), ri=idx.filter(i=>train[i][key]>best.t);
+      const lb=best.f?[box[0],box[1],box[2],best.t]:[box[0],best.t,box[2],box[3]];
+      const rb=best.f?[box[0],box[1],best.t,box[3]]:[best.t,box[1],box[2],box[3]];
+      return {leaf:false,f:best.f,t:best.t,box:box,l:buildNode(li,depth+1,lb,maxD),r:buildNode(ri,depth+1,rb,maxD)};
+    }
+    function predict(t,p){while(!t.leaf){t=(p[t.f?"y":"x"]<=t.t)?t.l:t.r;}return t.cls;}
+    function acc(t,data){let ok=0;data.forEach(p=>{if(predict(t,p)===p.c)ok++;});return ok/data.length;}
+    function leaves(t){return t.leaf?1:leaves(t.l)+leaves(t.r);}
+    const X=v=>P.x0+v/10*(P.x1-P.x0), Y=v=>P.y1-v/10*(P.y1-P.y0);
+    function draw(){
+      const c=pal(), d=+dIn.value; dV.textContent=d;
+      const tree=build(d), col=cl=>cl?c.B:c.A;
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      (function paint(t){
+        if(t.leaf){
+          svg.appendChild(el("rect",{x:X(t.box[0]),y:Y(t.box[3]),width:X(t.box[1])-X(t.box[0]),height:Y(t.box[2])-Y(t.box[3]),fill:col(t.cls),opacity:0.2}));
+        }else{paint(t.l);paint(t.r);}
+      })(tree);
+      (function lines(t){
+        if(t.leaf) return;
+        if(t.f===0) L(svg,X(t.t),Y(t.box[3]),X(t.t),Y(t.box[2]),c.soft,1.4);
+        else L(svg,X(t.box[0]),Y(t.t),X(t.box[1]),Y(t.t),c.soft,1.4);
+        lines(t.l);lines(t.r);
+      })(tree);
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:c.grid,"stroke-width":1.5}));
+      train.forEach(p=>svg.appendChild(el("circle",{cx:X(p.x),cy:Y(p.y),r:4.6,fill:col(p.c),stroke:c.bg,"stroke-width":1.2})));
+      test.forEach(p=>svg.appendChild(el("circle",{cx:X(p.x),cy:Y(p.y),r:4.6,fill:"none",stroke:col(p.c),"stroke-width":1.8})));
+      T(svg,"filled = training   ring = held out",{x:P.x0,y:P.y1+20,"font-family":MONO,"font-size":10,fill:c.soft});
+      // accuracy vs depth
+      const QX=k=>Q.x0+k/MAXD*(Q.x1-Q.x0), QY=v=>Q.y1-(v-0.4)/0.6*(Q.y1-Q.y0);
+      L(svg,Q.x0,Q.y1,Q.x1,Q.y1,c.grid,1.5); L(svg,Q.x0,Q.y0,Q.x0,Q.y1,c.grid,1.5);
+      T(svg,"accuracy by maximum depth",{x:Q.x0,y:Q.y0-14,"font-family":MONO,"font-size":11,fill:c.soft});
+      [0.5,0.75,1].forEach(v=>{
+        L(svg,Q.x0-4,QY(v),Q.x0,QY(v),c.soft,1);
+        T(svg,String(v),{x:Q.x0-8,y:QY(v)+4,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      });
+      for(let k=0;k<=MAXD;k+=2){T(svg,String(k),{x:QX(k),y:Q.y1+18,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});}
+      let dt="",de="";
+      curve.forEach((v,k)=>{dt+=(k?"L":"M")+QX(k)+","+QY(v[0]);de+=(k?"L":"M")+QX(k)+","+QY(v[1]);});
+      svg.appendChild(el("path",{d:dt,fill:"none",stroke:c.ink,"stroke-width":2,"stroke-dasharray":"6 4"}));
+      svg.appendChild(el("path",{d:de,fill:"none",stroke:c.hi,"stroke-width":2.6}));
+      T(svg,"training",{x:Q.x1,y:QY(curve[MAXD][0])-8,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.ink});
+      T(svg,"held out",{x:Q.x1,y:QY(curve[MAXD][1])+16,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.hi});
+      L(svg,QX(d),Q.y0,QX(d),Q.y1,c.soft,1,"3 4");
+      svg.appendChild(el("circle",{cx:QX(d),cy:QY(curve[d][0]),r:5,fill:c.ink,stroke:c.bg,"stroke-width":1.5}));
+      svg.appendChild(el("circle",{cx:QX(d),cy:QY(curve[d][1]),r:5,fill:c.hi,stroke:c.bg,"stroke-width":1.5}));
+      let bd=0; curve.forEach((v,k)=>{if(v[1]>curve[bd][1]+1e-9) bd=k;});
+      readout(ro,[
+        ["max depth",String(d)],["leaves",String(leaves(tree))],
+        ["training accuracy",fmt(curve[d][0]*100,0)+"%"],["held-out accuracy",fmt(curve[d][1]*100,0)+"%",d===bd?"teal":"warn"],
+        ["best depth (held out)",String(bd),"teal"]
+      ]);
+      nBtn.setAttribute("aria-pressed",noisy?"true":"false");
+    }
+    dIn.addEventListener("input",draw);
+    nBtn.addEventListener("click",function(){noisy=!noisy;gen();draw();});
+    newBtn.addEventListener("click",function(){seed++;gen();draw();});
+    REDRAW.push(draw); gen(); draw();
+  })();
+
+})();
+</script>
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"The chain",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["What it is", "Scoring a split", "Growing it well"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("chain");
+})();
+</script>
+</body>
+</html>

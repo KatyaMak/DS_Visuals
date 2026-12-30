@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2105 Linear Algebra Cheat-Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+:root{
+  --app-bg:#E7E6E0;
+  --paper:#FCFCFA;
+  --ink:#1B1D21;
+  --ink-soft:#5A5F67;
+  --rule:#DEDCD3;
+  --rule-strong:#B7B4A8;
+  --accent:#1F5673;
+  --accent-deep:#16414f;
+  --accent-soft:#E6EDF0;
+  --warn:#A2472C;
+  --warn-soft:#F2E4DE;
+  --code-bg:#F4F3ED;
+}
+:root:not([data-theme="light"]){
+  @media (prefers-color-scheme:dark){
+    --app-bg:#0E1013;
+    --paper:#191C20;
+    --ink:#E7E7E1;
+    --ink-soft:#9CA1A8;
+    --rule:#31353B;
+    --rule-strong:#4B5058;
+    --accent:#6FB2D2;
+    --accent-deep:#9BccE2;
+    --accent-soft:#1E3A47;
+    --warn:#DA8C70;
+    --warn-soft:#3A2620;
+    --code-bg:#12151A;
+  }
+}
+:root[data-theme="dark"]{
+  --app-bg:#0E1013;
+  --paper:#191C20;
+  --ink:#E7E7E1;
+  --ink-soft:#9CA1A8;
+  --rule:#31353B;
+  --rule-strong:#4B5058;
+  --accent:#6FB2D2;
+  --accent-deep:#9BccE2;
+  --accent-soft:#1E3A47;
+  --warn:#DA8C70;
+  --warn-soft:#3A2620;
+  --code-bg:#12151A;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--app-bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  font-size:10.5px;
+  line-height:1.5;
+}
+
+/* ---- screen toolbar ---- */
+.toolbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  padding:10px 16px;
+  background:color-mix(in srgb,var(--app-bg) 88%,transparent);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--rule-strong);
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:11px;
+}
+.toolbar b{font-weight:500;letter-spacing:.02em}
+.toolbar .sp{flex:1}
+.btn{
+  font:inherit;color:var(--paper);background:var(--accent);
+  border:0;border-radius:5px;padding:7px 13px;cursor:pointer;
+  letter-spacing:.03em;
+}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule-strong)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toolbar .hint{color:var(--ink-soft)}
+
+main{display:flex;flex-direction:column;align-items:center;gap:26px;padding:26px 16px 60px}
+
+/* ---- sheet ---- */
+.sheet{
+  position:relative;
+  width:8.5in;min-height:11in;
+  padding:.55in .55in .8in;
+  background:var(--paper);
+  border:1px solid var(--rule-strong);
+  box-shadow:0 6px 26px rgba(0,0,0,.13);
+}
+
+.head{display:flex;align-items:flex-start;gap:16px;padding-bottom:9px;border-bottom:2px solid var(--accent)}
+.head .num{
+  font-family:"Spectral",Georgia,serif;font-weight:600;font-size:40px;line-height:.9;
+  color:var(--accent);letter-spacing:-.02em;
+}
+.head .ttl{flex:1}
+.head h1{
+  margin:0;font-family:"Spectral",Georgia,serif;font-weight:600;font-size:24px;
+  letter-spacing:-.01em;text-wrap:balance;
+}
+.head .sub{margin-top:2px;color:var(--ink-soft);font-size:10px}
+.head .src{
+  font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--ink-soft);
+  text-align:right;padding-top:4px;letter-spacing:.02em;white-space:nowrap;
+}
+
+.body{column-count:2;column-gap:.36in;margin-top:12px}
+.lede{
+  column-span:all;margin:0 0 12px;
+  font-size:11px;line-height:1.55;color:var(--ink-soft);
+  border-left:2px solid var(--rule-strong);padding-left:10px;text-wrap:pretty;
+}
+.wide{column-span:all}
+
+.block{break-inside:avoid;margin:0 0 13px}
+h2{
+  margin:0 0 5px;font-family:"Spectral",Georgia,serif;font-weight:600;font-size:14px;
+  letter-spacing:-.005em;
+}
+h2 .tag{
+  font-family:"IBM Plex Mono",monospace;font-size:8.5px;font-weight:500;color:var(--accent);
+  letter-spacing:.06em;vertical-align:2px;margin-left:5px;
+}
+h3{
+  margin:9px 0 3px;font-size:9px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--ink-soft);
+}
+p{margin:4px 0}
+ul{margin:4px 0;padding-left:15px}
+li{margin:2px 0}
+b,strong{font-weight:600}
+.k{color:var(--accent-deep);font-weight:600}
+.muted{color:var(--ink-soft)}
+
+/* ---- math ---- */
+.eq{
+  font-family:"Spectral",Georgia,serif;font-size:12px;line-height:1.9;
+  font-variant-numeric:tabular-nums;
+}
+.eq i{font-style:italic}
+.v{font-style:italic}
+.eqbox{
+  break-inside:avoid;margin:6px 0;padding:6px 9px;
+  background:var(--accent-soft);border-radius:4px;
+  font-family:"Spectral",Georgia,serif;font-size:12px;line-height:1.85;
+}
+.eqbox.tight{line-height:1.5}
+sub{font-size:.72em;line-height:0}
+sup{font-size:.72em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:-.55em;margin:0 .18em}
+.frac>span:first-child{border-bottom:1.2px solid currentColor;padding:0 .35em}
+.frac>span:last-child{padding:0 .35em}
+.rad{border-top:1.2px solid currentColor;padding:1px .2em 0}
+.mat{
+  display:inline-grid;grid-template-columns:repeat(var(--c,2),auto);
+  gap:.12em .62em;padding:.16em .5em;position:relative;vertical-align:middle;
+  font-variant-numeric:tabular-nums;text-align:center;
+}
+.mat::before,.mat::after{content:"";position:absolute;top:1px;bottom:1px;width:.3em;border:1.5px solid currentColor}
+.mat::before{left:0;border-right:0}
+.mat::after{right:0;border-left:0}
+
+.note{
+  break-inside:avoid;margin:7px 0;padding:6px 9px;font-size:10px;
+  background:var(--warn-soft);border-left:2px solid var(--warn);border-radius:0 4px 4px 0;
+}
+.note .lbl{color:var(--warn);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:8.5px}
+
+table.mini{border-collapse:collapse;width:100%;margin:5px 0;font-size:9.5px}
+table.mini th,table.mini td{border:1px solid var(--rule-strong);padding:3px 5px;text-align:left;vertical-align:top}
+table.mini th{background:var(--accent-soft);font-weight:600}
+table.mini code{font-family:"IBM Plex Mono",monospace;font-size:9px}
+
+pre.code{
+  break-inside:avoid;margin:5px 0 8px;padding:7px 9px;
+  background:var(--code-bg);border:1px solid var(--rule-strong);border-radius:4px;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:8.6px;line-height:1.6;
+  white-space:pre;overflow-x:auto;color:var(--ink);
+}
+pre.code .c{color:var(--ink-soft)}
+pre.code .fn{color:var(--accent-deep)}
+.appx h2{color:var(--accent-deep)}
+
+/* ---- figures ---- */
+figure{margin:8px 0;break-inside:avoid}
+svg.fig{display:block;width:100%;height:auto;max-height:2.5in}
+svg.fig.tall{max-height:2.15in}
+figcaption{
+  margin-top:4px;font-size:9px;line-height:1.45;color:var(--ink-soft);
+  font-family:"IBM Plex Sans",sans-serif;text-wrap:pretty;
+}
+.fig text{font-family:"IBM Plex Mono",monospace;fill:var(--ink)}
+
+.foot{
+  position:absolute;left:.55in;right:.55in;bottom:.4in;
+  display:flex;justify-content:space-between;
+  font-family:"IBM Plex Mono",monospace;font-size:8px;color:var(--ink-soft);
+  border-top:1px solid var(--rule);padding-top:5px;letter-spacing:.02em;
+}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- print : flow naturally, readable size, break only where needed ---- */
+@page{size:letter;margin:.6in}
+@media print{
+  :root{
+    --app-bg:#fff;--paper:#fff;--ink:#000;--ink-soft:#444;
+    --rule:#cfcdc4;--rule-strong:#9a978c;
+    --accent:#1F5673;--accent-deep:#16414f;--accent-soft:#e9eff2;
+    --warn:#9a3f26;--warn-soft:#f3e6e0;--code-bg:#f4f3ed;
+  }
+  .no-print{display:none!important}
+  html,body{background:#fff}
+  body{font-size:11px}
+  main{display:block;padding:0;gap:0}
+  .sheet{
+    display:block;width:auto;max-width:100%;min-height:0;height:auto;
+    margin:0 0 6px;padding:0;border:0;box-shadow:none;
+  }
+  .appx{break-before:page}          /* code companion starts its own page */
+  .head{break-inside:avoid}
+  h1,h2{break-after:avoid}
+  .block,figure,.eqbox,.note,table.mini,pre.code{break-inside:avoid}
+  .foot{display:none}              /* per-section footers add clutter mid-flow */
+  svg.fig{max-height:2.6in}
+  pre.code{white-space:pre-wrap;overflow-x:visible}
+}
+</style>
+
+<div class="toolbar no-print">
+  <b>2105 · Linear Algebra Cheat-Sheet</b>
+  <span class="hint">Print / PDF flows to ~4 pages at readable size · button fails? press Ctrl+P (⌘P)</span>
+  <span class="sp"></span>
+  <button class="btn ghost" id="theme" type="button">theme</button>
+  <button class="btn" id="print" type="button">Print / Save as PDF</button>
+</div>
+
+<main>
+
+<!-- ============================== SHEET 1 ============================== -->
+<article class="sheet">
+  <div class="head">
+    <div class="num">1</div>
+    <div class="ttl">
+      <h1>Vectors</h1>
+      <div class="sub">Lists, arrows, length, and the dot product</div>
+    </div>
+    <div class="src">source · M01<br>Linear Algebra</div>
+  </div>
+
+  <div class="body">
+    <p class="lede">A <b>vector</b> is an ordered list of numbers — equivalently a point in space, or an arrow from the origin with a direction and a length. Everything below is “multiply matching parts, then maybe add.”</p>
+
+    <div class="block">
+      <h2>Notation</h2>
+      <div class="eq"><b>v</b> = (<i>v</i><sub>1</sub>, <i>v</i><sub>2</sub>, …, <i>v</i><sub>n</sub>)</div>
+      <ul>
+        <li><i>n</i> components → lives in <i>n</i>-dimensional space</li>
+        <li>written <b>v</b>, <span class="v">v&#8407;</span>, or as a column</li>
+        <li>a plain number (not a vector) is a <b>scalar</b></li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Add &amp; subtract <span class="tag">COMPONENTWISE</span></h2>
+      <div class="eq"><b>a</b> ± <b>b</b> = (<i>a</i><sub>1</sub>±<i>b</i><sub>1</sub>, <i>a</i><sub>2</sub>±<i>b</i><sub>2</sub>, …)</div>
+      <p><b>Geometric:</b> slide a copy of <b>b</b> onto the tip of <b>a</b> (tip-to-tail). <b>a</b> − <b>b</b> points from the tip of <b>b</b> to the tip of <b>a</b>.</p>
+      <figure>
+        <svg class="fig" viewBox="0 0 300 220" role="img" aria-label="Tip-to-tail vector addition of (3,1) and (1,2) giving (4,3)">
+          <defs>
+            <marker id="f1ink" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="var(--ink)"/></marker>
+            <marker id="f1soft" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="var(--ink-soft)"/></marker>
+            <marker id="f1acc" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8.5,3.5 L0,7 Z" fill="var(--accent)"/></marker>
+          </defs>
+          <g stroke="var(--rule)" stroke-width="1">
+            <path d="M88,30 V192 M126,30 V192 M164,30 V192 M202,30 V192 M240,30 V192"/>
+            <path d="M50,154 H280 M50,116 H280 M50,78 H280 M50,40 H280"/>
+          </g>
+          <path d="M50,192 H284 M50,192 V26" stroke="var(--ink)" stroke-width="1.3" fill="none"/>
+          <g fill="var(--ink-soft)" font-size="8" text-anchor="middle">
+            <text x="88" y="204">1</text><text x="126" y="204">2</text><text x="164" y="204">3</text><text x="202" y="204">4</text><text x="240" y="204">5</text>
+          </g>
+          <g fill="var(--ink-soft)" font-size="8" text-anchor="end">
+            <text x="44" y="157">1</text><text x="44" y="119">2</text><text x="44" y="81">3</text>
+          </g>
+          <line x1="50" y1="192" x2="164" y2="154" stroke="var(--ink)" stroke-width="2" marker-end="url(#f1ink)"/>
+          <line x1="164" y1="154" x2="200" y2="80" stroke="var(--ink-soft)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#f1soft)"/>
+          <line x1="50" y1="192" x2="200" y2="80" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#f1acc)"/>
+          <g font-size="9"><text x="150" y="150" fill="var(--ink)">a</text><text x="186" y="112" fill="var(--ink-soft)">b</text><text x="112" y="128" fill="var(--accent)">a + b</text></g>
+        </svg>
+        <figcaption><b>a</b> = (3, 1), &nbsp;<b>b</b> = (1, 2) &nbsp;→&nbsp; <b>a</b> + <b>b</b> = (4, 3).</figcaption>
+      </figure>
+    </div>
+
+    <div class="block">
+      <h2>Scale by a scalar</h2>
+      <div class="eq"><i>k</i> · <b>v</b> = (<i>k v</i><sub>1</sub>, <i>k v</i><sub>2</sub>, …)</div>
+      <ul>
+        <li>length changes by |<i>k</i>|, the line (angle) stays</li>
+        <li>|<i>k</i>| &lt; 1 shrinks · <i>k</i> &lt; 0 flips to the opposite direction</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Norm — length <span class="tag">= ONE NUMBER</span></h2>
+      <div class="eq">‖<b>v</b>‖ = √<span class="rad"><i>v</i><sub>1</sub><sup>2</sup> + <i>v</i><sub>2</sub><sup>2</sup> + … + <i>v</i><sub>n</sub><sup>2</sup></span></div>
+      <p>It’s the <b>Pythagorean theorem</b>: the components are the legs, ‖<b>v</b>‖ is the hypotenuse.</p>
+      <figure>
+        <svg class="fig" viewBox="0 0 300 220" role="img" aria-label="Right triangle with legs 4 and 3 and hypotenuse 5">
+          <defs><marker id="f2acc" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8.5,3.5 L0,7 Z" fill="var(--accent)"/></marker></defs>
+          <path d="M56,190 H250 M56,190 V32" stroke="var(--ink)" stroke-width="1.3" fill="none"/>
+          <g fill="var(--ink-soft)" font-size="8" text-anchor="middle">
+            <text x="90" y="202">1</text><text x="124" y="202">2</text><text x="158" y="202">3</text><text x="192" y="202">4</text><text x="226" y="202">5</text>
+          </g>
+          <path d="M56,190 H192 V88" stroke="var(--ink)" stroke-width="1.6" fill="none"/>
+          <path d="M182,190 V180 H192" stroke="var(--ink)" stroke-width="1" fill="none"/>
+          <line x1="56" y1="190" x2="192" y2="88" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#f2acc)"/>
+          <g font-size="9"><text x="120" y="203" fill="var(--ink-soft)">4</text><text x="197" y="144" fill="var(--ink-soft)">3</text><text x="96" y="126" fill="var(--accent)">‖v‖ = 5</text></g>
+        </svg>
+        <figcaption>‖(4, 3)‖ = √(4<sup>2</sup> + 3<sup>2</sup>) = √25 = 5.</figcaption>
+      </figure>
+    </div>
+
+    <div class="block">
+      <h2>Dot product <span class="tag">TWO WAYS, SAME NUMBER</span></h2>
+      <div class="eqbox">
+        <b>Algebraic</b> &nbsp; <b>a</b> · <b>b</b> = Σ <i>a<sub>i</sub>b<sub>i</sub></i> = <i>a</i><sub>1</sub><i>b</i><sub>1</sub> + <i>a</i><sub>2</sub><i>b</i><sub>2</sub> + …<br>
+        <b>Geometric</b> &nbsp; <b>a</b> · <b>b</b> = ‖<b>a</b>‖ ‖<b>b</b>‖ cos <i>θ</i>
+      </div>
+      <p>Multiply matching components, then <b>sum</b> → a single number. Reads as <i>“how much the two point the same way,”</i> weighted by their lengths.</p>
+      <p><b>Projection</b> of <b>b</b> onto <b>a</b> has length <b>a</b>·<b>b</b> ⁄ ‖<b>a</b>‖.</p>
+      <figure>
+        <svg class="fig" viewBox="0 0 300 220" role="img" aria-label="Projection of vector b onto vector a with angle theta">
+          <defs>
+            <marker id="f3ink" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="var(--ink)"/></marker>
+            <marker id="f3acc" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8.5,3.5 L0,7 Z" fill="var(--accent)"/></marker>
+          </defs>
+          <path d="M54,190 H284 M54,190 V34" stroke="var(--ink)" stroke-width="1.2" fill="none"/>
+          <line x1="54" y1="190" x2="210" y2="151" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="144" y1="100" x2="160" y2="163" stroke="var(--ink-soft)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <line x1="54" y1="190" x2="174" y2="160" stroke="var(--ink)" stroke-width="2" marker-end="url(#f3ink)"/>
+          <line x1="54" y1="190" x2="144" y2="100" stroke="var(--ink)" stroke-width="2" marker-end="url(#f3ink)"/>
+          <line x1="54" y1="190" x2="160" y2="163" stroke="var(--accent)" stroke-width="3"/>
+          <polygon points="160,163 152.2,161.1 150.3,168.9 158.1,170.8" fill="none" stroke="var(--ink-soft)" stroke-width="1"/>
+          <path d="M79,183.7 A26 26 0 0 0 72.4,171.6" stroke="var(--ink-soft)" stroke-width="1" fill="none"/>
+          <g font-size="9">
+            <text x="178" y="166" fill="var(--ink)">a</text>
+            <text x="130" y="96" fill="var(--ink)">b</text>
+            <text x="92" y="182" fill="var(--ink-soft)">θ</text>
+            <text x="95" y="205" fill="var(--accent)">projection</text>
+          </g>
+        </svg>
+        <figcaption><b>a</b> = (4, 1), <b>b</b> = (3, 3): &nbsp;<b>a</b>·<b>b</b> = 4·3 + 1·3 = 15. &nbsp;‖<b>a</b>‖ = √17 ≈ 4.12, so projection ≈ 15 ⁄ 4.12 ≈ 3.64; &nbsp;cos <i>θ</i> ≈ 0.86 → <i>θ</i> ≈ 31°.</figcaption>
+      </figure>
+    </div>
+
+    <div class="block">
+      <h2>Perpendicular test</h2>
+      <div class="eqbox tight"><b>a</b> · <b>b</b> = 0 &nbsp; ⇔ &nbsp; <b>a</b> ⊥ <b>b</b> &nbsp;&nbsp;<span class="muted">(cos 90° = 0)</span></div>
+      <p>Zero dot product = no shared direction. This is what “orthogonal” and “independent” are built on.</p>
+    </div>
+
+    <div class="block">
+      <h2>Three “multiplications” — don’t mix them up</h2>
+      <table class="mini">
+        <tr><th>symbol</th><th>name</th><th>output</th><th>rule</th></tr>
+        <tr><td><code>a · b</code></td><td>dot</td><td>scalar</td><td>multiply matching, <b>then sum</b></td></tr>
+        <tr><td><code>a * b</code></td><td>elementwise <span class="muted">(Hadamard)</span></td><td>vector</td><td>multiply matching, <b>no sum</b></td></tr>
+        <tr><td><code>a × b</code></td><td>cross</td><td>vector ⊥ both</td><td>3-D only — <b>not used in 2105</b></td></tr>
+      </table>
+      <p class="muted">The × symbol is reserved for cross product. Matrix products are written with no symbol at all.</p>
+    </div>
+  </div>
+
+  <div class="foot"><span>CMPINF 2105 · Mathematical &amp; Statistical Foundations for Data Science</span><span>Linear algebra reference · 1 / 5</span></div>
+</article>
+
+<!-- ============================== SHEET 2 ============================== -->
+<article class="sheet">
+  <div class="head">
+    <div class="num">2</div>
+    <div class="ttl">
+      <h1>Matrices &amp; Multiplication</h1>
+      <div class="sub">Shape, transpose, and the row · column rule</div>
+    </div>
+    <div class="src">source · M01<br>Linear Algebra</div>
+  </div>
+
+  <div class="body">
+    <p class="lede">A <b>matrix</b> is a grid of numbers. Read it as a stack of <b>row vectors</b> or a set of <b>column vectors</b> — whichever the task needs. It either stores data, or it acts as a function (a <b>linear map</b>).</p>
+
+    <div class="block">
+      <h2>Shape &amp; indexing</h2>
+      <ul>
+        <li>an <b><i>m</i> × <i>n</i></b> matrix = <i>m</i> rows, <i>n</i> columns &nbsp;<span class="muted">(rows first, always)</span></li>
+        <li><i>M</i><sub><i>ij</i></sub> = entry in row <i>i</i>, column <i>j</i></li>
+        <li>a vector is an <i>n</i> × 1 matrix · a higher-D grid is a <b>tensor</b></li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Names to know</h2>
+      <table class="mini">
+        <tr><th>identity <i>I</i></th><td>1s on the main diagonal, 0s elsewhere. <i>I M</i> = <i>M</i> — acts like the number 1.</td></tr>
+        <tr><th>diagonal</th><td>nonzero only on the main diagonal.</td></tr>
+        <tr><th>symmetric</th><td><i>M</i><sub><i>ij</i></sub> = <i>M</i><sub><i>ji</i></sub> — mirror image across the main diagonal; unchanged by transpose.</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <h2>Transpose <span class="tag">M<sup>T</sup></span></h2>
+      <p>Reflect every entry across the <b>main diagonal</b> (top-left → bottom-right). Row <i>i</i> becomes column <i>i</i>.</p>
+      <div class="eqbox tight">(<i>M</i><sup>T</sup>)<sup>T</sup> = <i>M</i> &nbsp;·&nbsp; an <i>m</i> × <i>n</i> becomes <i>n</i> × <i>m</i> &nbsp;·&nbsp; a row vector ↔ a column vector</div>
+      <figure>
+        <svg class="fig" viewBox="0 0 320 180" role="img" aria-label="Transpose of a 3 by 2 matrix by reflection across the main diagonal">
+          <defs><marker id="f4a" markerWidth="9" markerHeight="9" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="var(--ink-soft)"/></marker></defs>
+          <g font-size="9" fill="var(--ink-soft)"><text x="40" y="26">M &nbsp;(3 × 2)</text><text x="190" y="42">M&#8202;<tspan font-size="7" dy="-4">T</tspan> &nbsp;(2 × 3)</text></g>
+          <!-- M grid -->
+          <g stroke="var(--rule-strong)" stroke-width="1" fill="none">
+            <rect x="40" y="35" width="30" height="30"/><rect x="70" y="35" width="30" height="30"/>
+            <rect x="40" y="65" width="30" height="30"/><rect x="70" y="65" width="30" height="30"/>
+            <rect x="40" y="95" width="30" height="30"/><rect x="70" y="95" width="30" height="30"/>
+          </g>
+          <rect x="40" y="35" width="30" height="30" fill="var(--accent-soft)"/><rect x="70" y="65" width="30" height="30" fill="var(--accent-soft)"/>
+          <line x1="40" y1="35" x2="100" y2="95" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <g font-size="12" fill="var(--ink)" text-anchor="middle" font-family="IBM Plex Mono">
+            <text x="55" y="55">1</text><text x="85" y="55">2</text>
+            <text x="55" y="85">3</text><text x="85" y="85">4</text>
+            <text x="55" y="115">5</text><text x="85" y="115">6</text>
+          </g>
+          <!-- MT grid -->
+          <g stroke="var(--rule-strong)" stroke-width="1" fill="none">
+            <rect x="190" y="50" width="30" height="30"/><rect x="220" y="50" width="30" height="30"/><rect x="250" y="50" width="30" height="30"/>
+            <rect x="190" y="80" width="30" height="30"/><rect x="220" y="80" width="30" height="30"/><rect x="250" y="80" width="30" height="30"/>
+          </g>
+          <rect x="190" y="50" width="30" height="30" fill="var(--accent-soft)"/><rect x="220" y="80" width="30" height="30" fill="var(--accent-soft)"/>
+          <line x1="190" y1="50" x2="250" y2="110" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <g font-size="12" fill="var(--ink)" text-anchor="middle" font-family="IBM Plex Mono">
+            <text x="205" y="70">1</text><text x="235" y="70">3</text><text x="265" y="70">5</text>
+            <text x="205" y="100">2</text><text x="235" y="100">4</text><text x="265" y="100">6</text>
+          </g>
+          <path d="M92,46 C130,30 175,40 205,58" stroke="var(--ink-soft)" stroke-width="1.1" fill="none" marker-end="url(#f4a)"/>
+          <path d="M58,74 C110,140 200,120 232,104" stroke="var(--ink-soft)" stroke-width="1.1" fill="none" marker-end="url(#f4a)"/>
+        </svg>
+        <figcaption>Entry (<i>i</i>, <i>j</i>) moves to (<i>j</i>, <i>i</i>). Diagonal entries (shaded) stay put. &nbsp;3 × 2 → 2 × 3.</figcaption>
+      </figure>
+    </div>
+
+    <div class="block">
+      <h2>Matrix × vector <span class="tag">A x</span></h2>
+      <h3>Row picture</h3>
+      <p>output entry <i>i</i> = (row <i>i</i> of <i>A</i>) · <b>x</b>. A bundle of dot products.</p>
+      <h3>Column picture</h3>
+      <div class="eq"><i>A</i><b>x</b> = <i>x</i><sub>1</sub>·col<sub>1</sub>(<i>A</i>) + <i>x</i><sub>2</sub>·col<sub>2</sub>(<i>A</i>) + …</div>
+      <p>a weighted sum of <i>A</i>’s columns. Same answer, grouped differently.</p>
+    </div>
+
+    <div class="block">
+      <h2>Matrix × matrix <span class="tag">A B</span></h2>
+      <div class="eqbox">(<i>A B</i>)<sub><i>ij</i></sub> = (row <i>i</i> of <i>A</i>) · (column <i>j</i> of <i>B</i>)</div>
+      <p>a whole grid of dot products. <b>Inner dimensions must match:</b></p>
+      <div class="eq" style="text-align:center">(<i>m</i> × <span class="k">k</span>)(<span class="k">k</span> × <i>n</i>) = (<i>m</i> × <i>n</i>)</div>
+      <ul>
+        <li>written <i>A B</i>, no symbol &nbsp;<span class="muted">(never <i>A</i> × <i>B</i>)</span></li>
+        <li>order matters: <i>A B</i> ≠ <i>B A</i> in general</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Matrices as transformations</h2>
+      <table class="mini">
+        <tr><th>rotate by <i>θ</i></th><td><span class="mat" style="--c:2"><span>cos θ</span><span>−sin θ</span><span>sin θ</span><span>cos θ</span></span></td></tr>
+        <tr><th>scale by <i>a</i></th><td><span class="mat" style="--c:2"><span>a</span><span>0</span><span>0</span><span>a</span></span> &nbsp;<span class="muted">a &lt; 0 reflects through the origin</span></td></tr>
+        <tr><th>shear</th><td><span class="mat" style="--c:2"><span>1</span><span>a</span><span>0</span><span>1</span></span> horizontal &nbsp; <span class="mat" style="--c:2"><span>1</span><span>0</span><span>b</span><span>1</span></span> vertical</td></tr>
+      </table>
+      <figure>
+        <svg class="fig" viewBox="0 0 300 210" role="img" aria-label="A triangle rotated 30 degrees about the origin">
+          <defs><marker id="f5acc" markerWidth="9" markerHeight="9" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="var(--accent)"/></marker>
+          <marker id="f5soft" markerWidth="9" markerHeight="9" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="var(--ink-soft)"/></marker></defs>
+          <path d="M20,150 H288 M150,20 V202" stroke="var(--rule-strong)" stroke-width="1" fill="none"/>
+          <polygon points="150,150 218,150 150,99" fill="none" stroke="var(--ink-soft)" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <polygon points="150,150 208.9,116 124.5,105.8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <line x1="150" y1="150" x2="184" y2="150" stroke="var(--ink-soft)" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#f5soft)"/>
+          <line x1="150" y1="150" x2="179.4" y2="133" stroke="var(--accent)" stroke-width="2" marker-end="url(#f5acc)"/>
+          <path d="M190,150 A40 40 0 0 0 184.6,130" stroke="var(--ink-soft)" stroke-width="1" fill="none"/>
+          <g font-size="9"><text x="196" y="141" fill="var(--ink-soft)">30°</text><text x="150" y="166" fill="var(--ink-soft)">original</text><text x="96" y="118" fill="var(--accent)">rotated</text></g>
+        </svg>
+        <figcaption><i>R</i>(30°) = <span class="mat" style="--c:2;font-size:10px"><span>0.866</span><span>−0.5</span><span>0.5</span><span>0.866</span></span>. &nbsp;Every point turns 30° about the origin; (0, 1.5) → (−0.75, 1.30). &nbsp;<b>Angles are in radians</b> — convert degrees first.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="foot"><span>CMPINF 2105 · Mathematical &amp; Statistical Foundations for Data Science</span><span>Linear algebra reference · 2 / 5</span></div>
+</article>
+
+<!-- ============================== SHEET 3 ============================== -->
+<article class="sheet">
+  <div class="head">
+    <div class="num">3</div>
+    <div class="ttl">
+      <h1>Solving Square Systems</h1>
+      <div class="sub">Elimination, the inverse, and the determinant</div>
+    </div>
+    <div class="src">source · M02<br>Linear Systems</div>
+  </div>
+
+  <div class="body">
+    <p class="lede"><i>n</i> equations, <i>n</i> unknowns → a <b>square</b> matrix <i>M</i> acting on an unknown vector. Solve by elimination; the by-product is <i>M</i><sup>−1</sup>.</p>
+
+    <div class="block">
+      <h2>System ↔ matrix</h2>
+      <div class="eqbox tight"><i>M</i> <b>p</b> = <b>c</b> &nbsp;&nbsp;<span class="muted">— <i>M</i>, <b>c</b> known · <b>p</b> unknown</span></div>
+      <p>Each equation is one row: &nbsp;(row <i>i</i> of <i>M</i>) · <b>p</b> = <i>c<sub>i</sub></i>.</p>
+    </div>
+
+    <div class="block">
+      <h2>Gaussian elimination <span class="tag">= ROW REDUCTION = BACKSOLVING</span></h2>
+      <p><b>Only two moves, ever:</b></p>
+      <ol style="margin:4px 0;padding-left:16px">
+        <li><b>divide</b> a row by a number → put a <span class="k">1</span> on the diagonal</li>
+        <li><b>subtract</b> (multiplier) × another row from a row → put a <span class="k">0</span> somewhere</li>
+      </ol>
+      <p>The multiplier is whatever number currently sits where you want the 0.</p>
+      <p><b>Forward sweep</b> — go down the diagonal, clear <i>below</i> each pivot. <b>Back sweep</b> — go up, clear <i>above</i>. End: diagonal all 1s, rest 0s → read off <b>p</b>.</p>
+    </div>
+
+    <div class="block">
+      <h2>Inverse via the augmented matrix</h2>
+      <div class="eqbox">write [ <i>M</i> │ <i>I</i> ] &nbsp;→ row-reduce until the left side is <i>I</i> &nbsp;→ &nbsp;[ <i>I</i> │ <i>M</i><sup>−1</sup> ]</div>
+      <div class="eq"><i>M</i><sup>−1</sup><i>M</i> = <i>I</i> &nbsp;&nbsp; and &nbsp;&nbsp; <b>p</b> = <i>M</i><sup>−1</sup><b>c</b></div>
+      <p class="muted">Notation: <i>M</i><sup>−1</sup> because <i>M</i>·<i>M</i><sup>−1</sup> behaves like <i>M</i>/<i>M</i> — but the result is <i>I</i>, not 1.</p>
+    </div>
+
+    <div class="block">
+      <h2>2 × 2 inverse <span class="tag">MEMORIZE</span></h2>
+      <div class="eqbox">
+        <i>M</i> = <span class="mat" style="--c:2"><span>a</span><span>b</span><span>c</span><span>d</span></span>
+        &nbsp;→&nbsp;
+        <i>M</i><sup>−1</sup> =
+        <span class="frac"><span>1</span><span><i>ad</i> − <i>bc</i></span></span>
+        <span class="mat" style="--c:2"><span>d</span><span>−b</span><span>−c</span><span>a</span></span>
+      </div>
+      <p>Swap the diagonal, negate the off-diagonal, divide by the determinant.</p>
+    </div>
+
+    <div class="block">
+      <h2>Determinant</h2>
+      <div class="eqbox tight">2 × 2: &nbsp; det <i>M</i> = <i>ad</i> − <i>bc</i></div>
+      <p><b>Geometric:</b> the area (2-D) / volume (3-D) of the shape the unit square/cube maps to — the factor <i>M</i> scales area by. det = 2 → areas double; det &lt; 0 → orientation flips.</p>
+      <figure>
+        <svg class="fig" viewBox="0 0 300 220" role="img" aria-label="Parallelogram from columns (3,0) and (1,2) has area 6; a degenerate case has determinant 0">
+          <defs><marker id="f6ink" markerWidth="9" markerHeight="9" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="var(--ink)"/></marker>
+          <marker id="f6warn" markerWidth="9" markerHeight="9" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="var(--warn)"/></marker></defs>
+          <path d="M50,175 H265 M50,175 V40" stroke="var(--ink)" stroke-width="1.2" fill="none"/>
+          <g fill="var(--ink-soft)" font-size="8" text-anchor="middle"><text x="80" y="187">1</text><text x="110" y="187">2</text><text x="140" y="187">3</text><text x="170" y="187">4</text></g>
+          <polygon points="50,175 140,175 170,115 80,115" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <line x1="50" y1="175" x2="140" y2="175" stroke="var(--ink)" stroke-width="2" marker-end="url(#f6ink)"/>
+          <line x1="50" y1="175" x2="80" y2="115" stroke="var(--ink)" stroke-width="2" marker-end="url(#f6ink)"/>
+          <text x="96" y="152" font-size="11" fill="var(--accent-deep)">det = 6</text>
+          <text x="86" y="167" font-size="8.5" fill="var(--ink-soft)">= area</text>
+          <!-- degenerate inset -->
+          <g>
+            <line x1="205" y1="70" x2="271" y2="37" stroke="var(--warn)" stroke-width="2.4" marker-end="url(#f6warn)"/>
+            <line x1="205" y1="70" x2="243" y2="51" stroke="var(--warn)" stroke-width="2.4"/>
+            <text x="200" y="90" font-size="9" fill="var(--warn)">det = 0</text>
+            <text x="200" y="101" font-size="7.5" fill="var(--ink-soft)">area 0 → no inverse</text>
+          </g>
+        </svg>
+        <figcaption>Columns (3, 0) and (1, 2) → det = 3·2 − 1·0 = <b>6</b> = the parallelogram’s area. &nbsp;If one column is a multiple of the other, the shape collapses to a line: det = 0.</figcaption>
+      </figure>
+    </div>
+
+    <div class="block">
+      <div class="note">
+        <div class="lbl">when there is no unique solution</div>
+        <ul style="margin:4px 0 0;padding-left:15px">
+          <li><b>fewer equations than unknowns</b> → infinitely many solutions (a whole line/plane of them)</li>
+          <li><b>a row that’s a combination of others</b> → no new info → stuck</li>
+          <li>both show up as <b>det <i>M</i> = 0</b> → <i>M</i> is <b>singular</b>: the map collapses a dimension, so it can’t be reversed</li>
+          <li>floating point: <i>M</i><sup>−1</sup><i>M</i> shows 1e−17 off the diagonal — rounding noise, effectively 0</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>CMPINF 2105 · Mathematical &amp; Statistical Foundations for Data Science</span><span>Linear algebra reference · 3 / 5</span></div>
+</article>
+
+<!-- ============================== SHEET 4 ============================== -->
+<article class="sheet">
+  <div class="head">
+    <div class="num">4</div>
+    <div class="ttl">
+      <h1>Eigenvectors</h1>
+      <div class="sub">The directions a matrix doesn’t rotate</div>
+    </div>
+    <div class="src">source · M01<br>Linear Algebra</div>
+  </div>
+
+  <div class="body">
+    <p class="lede">Most vectors get <b>rotated</b> when a matrix acts on them. An <b>eigenvector</b> is one that doesn’t — it stays on its own line and only stretches or shrinks.</p>
+
+    <figure class="wide">
+      <svg class="fig tall" viewBox="0 0 560 240" role="img" aria-label="For M = [[2,1],[1,2]], the vector (1,1) stays on its line while (1,0) rotates">
+        <defs>
+          <marker id="f7ink" markerWidth="9" markerHeight="9" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="var(--ink)"/></marker>
+          <marker id="f7acc" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8.5,3.5 L0,7 Z" fill="var(--accent)"/></marker>
+          <marker id="f7warn" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8.5,3.5 L0,7 Z" fill="var(--warn)"/></marker>
+        </defs>
+        <path d="M70,210 H300 M70,210 V30" stroke="var(--ink)" stroke-width="1.2" fill="none"/>
+        <line x1="70" y1="210" x2="252" y2="28" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="70" y1="210" x2="238" y2="210" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="70" y1="210" x2="112" y2="168" stroke="var(--ink)" stroke-width="2" marker-end="url(#f7ink)"/>
+        <line x1="70" y1="210" x2="196" y2="84" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#f7acc)"/>
+        <line x1="70" y1="210" x2="112" y2="210" stroke="var(--ink)" stroke-width="2" marker-end="url(#f7ink)"/>
+        <line x1="70" y1="210" x2="154" y2="168" stroke="var(--warn)" stroke-width="2.6" marker-end="url(#f7warn)"/>
+        <path d="M120,204 A20 20 0 0 0 132,183" stroke="var(--warn)" stroke-width="1.1" fill="none" marker-end="url(#f7warn)"/>
+        <g font-size="10">
+          <text x="104" y="164" fill="var(--ink)">v</text>
+          <text x="168" y="80" fill="var(--accent)">M v = 3v</text>
+          <text x="110" y="224" fill="var(--ink)">w</text>
+          <text x="150" y="158" fill="var(--warn)">M w</text>
+          <text x="214" y="42" fill="var(--ink-soft)">span of v</text>
+        </g>
+        <g font-family="IBM Plex Mono" font-size="10.5" fill="var(--ink)">
+          <text x="322" y="72">M = [ 2  1 ;  1  2 ]</text>
+          <text x="322" y="104">v = (1,1)  →  M v = (3,3) = 3v</text>
+          <text x="322" y="121" fill="var(--accent-deep)">→ stays on its line,  λ = 3</text>
+          <text x="322" y="153">w = (1,0)  →  M w = (2,1)</text>
+          <text x="322" y="170" fill="var(--warn)">→ rotates off its line: not eigen</text>
+        </g>
+      </svg>
+      <figcaption>An eigenvector keeps its direction — <i>M</i> only rescales it. Every other vector gets rotated.</figcaption>
+    </figure>
+
+    <div class="block">
+      <h2>Definition</h2>
+      <div class="eqbox"><i>M</i> <b>v</b> = <i>λ</i> <b>v</b> , &nbsp; <b>v</b> ≠ <b>0</b></div>
+      <ul>
+        <li><b>v</b> — the direction that survives unchanged</li>
+        <li><i>λ</i> (eigenvalue) — the scale factor along it: |<i>λ</i>| &gt; 1 stretch · |<i>λ</i>| &lt; 1 shrink · <i>λ</i> &lt; 0 flip</li>
+        <li>infinitely many <b>v</b> per <i>λ</i> (same direction, any length) — NumPy returns the one with ‖<b>v</b>‖ = 1</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Finding them by hand <span class="tag">2×2</span></h2>
+      <ol style="margin:4px 0;padding-left:16px">
+        <li>form <i>M</i> − <i>λI</i> &nbsp;<span class="muted">(subtract <i>λ</i> down the diagonal)</span></li>
+        <li>set <b>det(<i>M</i> − <i>λI</i>) = 0</b> → the characteristic equation (a polynomial in <i>λ</i>)</li>
+        <li>solve it for the eigenvalues <i>λ</i><sub>1</sub>, <i>λ</i><sub>2</sub>, …</li>
+        <li>for each <i>λ</i>, solve (<i>M</i> − <i>λI</i>) <b>v</b> = <b>0</b> for the direction</li>
+      </ol>
+      <div class="eqbox tight">
+        <i>M</i> = <span class="mat" style="--c:2"><span>2</span><span>1</span><span>1</span><span>2</span></span>
+        &nbsp; det <span class="mat" style="--c:2"><span>2−λ</span><span>1</span><span>1</span><span>2−λ</span></span> = (2−<i>λ</i>)<sup>2</sup> − 1 = 0<br>
+        → &nbsp;(2−<i>λ</i>)<sup>2</sup> = 1 &nbsp; → &nbsp; <i>λ</i> = 1 or 3<br>
+        <i>λ</i> = 3: (<i>M</i>−3<i>I</i>)<b>v</b> = <b>0</b> → <i>v</i><sub>1</sub> = <i>v</i><sub>2</sub> → <b>v</b> = (1, 1)<br>
+        <i>λ</i> = 1: &nbsp;<i>v</i><sub>1</sub> = −<i>v</i><sub>2</sub> → <b>v</b> = (1, −1)
+      </div>
+      <p class="muted">Bigger than 2 × 2: use <span style="font-family:'IBM Plex Mono',monospace">np.linalg.eig</span> — the hand method gets ugly fast.</p>
+    </div>
+
+    <div class="block">
+      <h2>Symmetric matrices are special</h2>
+      <ul>
+        <li>if <i>M</i> = <i>M</i><sup>T</sup> (<i>n</i> × <i>n</i>), it has <i>n</i> eigenvectors that are all <b>mutually perpendicular</b></li>
+        <li>take any two → their dot product is 0</li>
+        <li>they form a rotated coordinate system — <i>M</i>’s <b>eigenspace</b> — the “natural axes” of the data</li>
+      </ul>
+      <div class="note" style="background:var(--accent-soft);border-color:var(--accent)">
+        <div class="lbl" style="color:var(--accent-deep)">why it matters — PCA</div>
+        The eigenvectors of a correlation matrix are the directions the data actually varies along. Keep the few with the largest <i>λ</i> → fewer dimensions, most of the information.
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>CMPINF 2105 · Mathematical &amp; Statistical Foundations for Data Science</span><span>Linear algebra reference · 4 / 5</span></div>
+</article>
+
+<!-- ============================== SHEET 5 ============================== -->
+<article class="sheet">
+  <div class="head">
+    <div class="num">5</div>
+    <div class="ttl">
+      <h1>Rectangular Systems &amp; Least Squares</h1>
+      <div class="sub">When you can’t hit the target — find the closest miss</div>
+    </div>
+    <div class="src">source · M03<br>Intro to OLS Regression</div>
+  </div>
+
+  <div class="body">
+    <p class="lede">More equations than unknowns (<i>n</i> &gt; <i>p</i>): <i>M</i> is a tall rectangle, so <i>M</i><sup>−1</sup> doesn’t exist. <i>M</i> <b>x</b> = <b>y</b> has no exact solution — so solve for the best approximation.</p>
+
+    <div class="block">
+      <h2>The setup <span class="tag">OVERDETERMINED</span></h2>
+      <ul>
+        <li><i>M</i> is <i>n</i> × <i>p</i> with <i>n</i> &gt; <i>p</i> &nbsp;<span class="muted">(many observations, few unknowns)</span></li>
+        <li>rectangular matrices have <b>no inverse</b> → can’t backsolve directly</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>The transpose trick → normal equations</h2>
+      <p>Multiply both sides by <i>M</i><sup>T</sup>:</p>
+      <div class="eqbox">
+        <i>M</i><sup>T</sup><i>M</i> <b>x</b> = <i>M</i><sup>T</sup><b>y</b> &nbsp;&nbsp;<span class="muted">— <i>M</i><sup>T</sup><i>M</i> is <i>p</i> × <i>p</i>, square, invertible</span><br>
+        <b><i>x&#770;</i> = (<i>M</i><sup>T</sup><i>M</i>)<sup>−1</sup> <i>M</i><sup>T</sup> <b>y</b></b>
+      </div>
+      <ul>
+        <li><i>x&#770;</i> (with the hat) = an <b>estimate</b>, not an exact answer</li>
+        <li>works only if <i>M</i>’s columns are <b>linearly independent</b> — otherwise <i>M</i><sup>T</sup><i>M</i> is singular too</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>What “best” means</h2>
+      <div class="eqbox tight">residual &nbsp;<i>r<sub>i</sub></i> = actual <i>y<sub>i</sub></i> − predicted <i>y&#770;<sub>i</sub></i> &nbsp;&nbsp;<span class="muted">(vertical gap: point → line)</span></div>
+      <p><b>Least squares</b> = the <i>x&#770;</i> that makes Σ <i>r<sub>i</sub></i><sup>2</sup> as small as possible. No other answer gives a smaller total squared miss.</p>
+      <figure>
+        <svg class="fig" viewBox="0 0 300 220" role="img" aria-label="Five data points with the best-fit line y = 2 + 3x and vertical residual segments">
+          <defs><marker id="f8acc" markerWidth="9" markerHeight="9" refX="6.5" refY="3.2" orient="auto"><path d="M0,0 L8,3.2 L0,6.4 Z" fill="var(--accent)"/></marker></defs>
+          <path d="M52,196 H288 M52,196 V24" stroke="var(--ink)" stroke-width="1.2" fill="none"/>
+          <g fill="var(--ink-soft)" font-size="8" text-anchor="middle"><text x="92" y="208">1</text><text x="132" y="208">2</text><text x="172" y="208">3</text><text x="212" y="208">4</text><text x="252" y="208">5</text></g>
+          <g fill="var(--ink-soft)" font-size="8" text-anchor="end"><text x="47" y="154">5</text><text x="47" y="109">10</text><text x="47" y="64">15</text></g>
+          <line x1="52" y1="178" x2="272" y2="32" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#f8acc)"/>
+          <g stroke="var(--warn)" stroke-width="1.6">
+            <line x1="92" y1="142" x2="92" y2="151"/><line x1="132" y1="133" x2="132" y2="124"/>
+            <line x1="172" y1="106" x2="172" y2="97"/><line x1="212" y1="61" x2="212" y2="70"/>
+          </g>
+          <g fill="var(--ink)"><circle cx="92" cy="142" r="3"/><circle cx="132" cy="133" r="3"/><circle cx="172" cy="106" r="3"/><circle cx="212" cy="61" r="3"/><circle cx="252" cy="43" r="3"/></g>
+          <text x="104" y="70" font-size="10" fill="var(--accent-deep)">y = 2 + 3x</text>
+          <text x="216" y="94" font-size="8.5" fill="var(--warn)">residual</text>
+        </svg>
+        <figcaption>Points (1, 6) (2, 7) (3, 10) (4, 15) (5, 17) → best fit <b>y = 2 + 3x</b>, &nbsp;Σ residual<sup>2</sup> = 1 + 1 + 1 + 1 + 0 = 4. No other line beats it.</figcaption>
+      </figure>
+    </div>
+
+    <div class="block">
+      <h2>R<sup>2</sup> — how good is the fit</h2>
+      <div class="eqbox">
+        <i>R</i><sup>2</sup> = 1 −
+        <span class="frac"><span>Σ (<i>y<sub>i</sub></i> − <i>y&#770;<sub>i</sub></i>)<sup>2</sup></span><span>Σ (<i>y<sub>i</sub></i> − <i>y&#772;</i>)<sup>2</sup></span></span>
+      </div>
+      <ul>
+        <li>the fraction of the variation in <b>y</b> that the fit explains</li>
+        <li>ranges 0 → 1; &nbsp;<i>R</i><sup>2</sup> = 1 → the line hits every point</li>
+        <li class="muted">home-price example: 4 features → <i>R</i><sup>2</sup> ≈ 0.53; adding 2 more → ≈ 0.65</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Fitting a line to data <span class="tag">SAME MACHINERY</span></h2>
+      <p>Want <i>y</i> = <i>β</i><sub>0</sub> + <i>β</i><sub>1</sub><i>x</i>. Write it as <i>y</i> = <i>β</i><sub>0</sub>·1 + <i>β</i><sub>1</sub>·<i>x</i> and build <i>M</i> from a column of 1s and a column of <i>x</i>:</p>
+      <div class="eqbox tight"><i>M</i> = [ <b>1</b> &nbsp; <b>x</b> ] &nbsp;→&nbsp; solve <i>x&#770;</i> = (<i>M</i><sup>T</sup><i>M</i>)<sup>−1</sup><i>M</i><sup>T</sup><b>y</b> &nbsp;→&nbsp; (<i>β</i><sub>0</sub>, <i>β</i><sub>1</sub>)</div>
+      <p><i>β</i><sub>1</sub> = slope, &nbsp;<i>β</i><sub>0</sub> = intercept.</p>
+    </div>
+
+    <div class="block">
+      <h2>Fitting a curve</h2>
+      <p>Quadratic <i>y</i> = <i>β</i><sub>0</sub> + <i>β</i><sub>1</sub><i>x</i> + <i>β</i><sub>2</sub><i>x</i><sup>2</sup> → add a column of <i>x</i><sup>2</sup>:</p>
+      <div class="eqbox tight"><i>M</i> = [ <b>1</b> &nbsp; <b>x</b> &nbsp; <b>x<sup>2</sup></b> ]</div>
+      <p>Any polynomial: one column per power. Same solve.</p>
+      <div class="note">
+        <div class="lbl">coefficient instability</div>
+        Adding or removing columns can swing the coefficients a lot — even flip a sign. The overall fit improves, but individual coefficients get unreliable.
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>CMPINF 2105 · Mathematical &amp; Statistical Foundations for Data Science</span><span>Linear algebra reference · 5 / 5</span></div>
+</article>
+
+<!-- ============================== SHEET 6 · CODE ============================== -->
+<article class="sheet appx">
+  <div class="head">
+    <div class="num">6</div>
+    <div class="ttl">
+      <h1>NumPy &middot; SymPy Companion</h1>
+      <div class="sub">The operations on pages 1&ndash;5, in code</div>
+    </div>
+    <div class="src">companion &middot; not part<br>of the poster</div>
+  </div>
+
+  <div class="body">
+    <p class="lede">Generic snippets &mdash; copy, swap in your own arrays. <b>NumPy</b> for fast numeric work; <b>SymPy</b> when you want exact fractions instead of <span style="font-family:'IBM Plex Mono',monospace">0.4285&hellip;</span></p>
+
+    <div class="block">
+      <h2>Setup</h2>
+<pre class="code">import numpy as np</pre>
+    </div>
+
+    <div class="block">
+      <h2>Vectors <span class="tag">PAGE 1</span></h2>
+<pre class="code">a = np.array([3, 1])
+b = np.array([1, 2])
+
+a + b            <span class="c"># add   -&gt; [4 3]</span>
+a - b            <span class="c"># subtract</span>
+3 * a            <span class="c"># scale by a scalar</span>
+
+np.linalg.norm(a)          <span class="c"># length  ||a||</span>
+a @ b                      <span class="c"># dot product -&gt; scalar</span>
+np.dot(a, b)               <span class="c"># same thing</span>
+a * b                      <span class="c"># ELEMENTWISE, not the dot</span>
+
+a / np.linalg.norm(a)      <span class="c"># unit vector</span>
+
+<span class="c"># angle between a and b</span>
+c = a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+theta = np.arccos(c)       <span class="c"># radians</span>
+np.degrees(theta)          <span class="c"># -&gt; degrees</span></pre>
+    </div>
+
+    <div class="block">
+      <h2>Matrices <span class="tag">PAGE 2</span></h2>
+<pre class="code">M = np.array([[1, 2],
+              [3, 4]])
+
+M.shape          <span class="c"># (rows, cols)</span>
+M[0, 1]          <span class="c"># entry row 0, col 1</span>
+M[1, :]          <span class="c"># row 1</span>
+M[:, 0]          <span class="c"># column 0</span>
+
+M.T                        <span class="c"># transpose</span>
+np.eye(3)                  <span class="c"># 3x3 identity</span>
+np.zeros((2, 3))
+np.ones((2, 3))
+np.diag([1, 2, 3])         <span class="c"># build a diagonal matrix</span>
+np.diag(M)                 <span class="c"># ...or pull the diagonal out</span>
+
+M @ x            <span class="c"># matrix x vector</span>
+A @ B            <span class="c"># matrix x matrix</span>
+
+np.allclose(M, M.T)        <span class="c"># is it symmetric?</span>
+
+<span class="c"># rotation by 30 degrees</span>
+t = np.radians(30)
+R = np.array([[np.cos(t), -np.sin(t)],
+              [np.sin(t),  np.cos(t)]])</pre>
+    </div>
+
+    <div class="block">
+      <h2>Square systems &nbsp;M p = c <span class="tag">PAGE 3</span></h2>
+<pre class="code">p = np.linalg.solve(M, c)  <span class="c"># solve M p = c  (use this)</span>
+
+np.linalg.inv(M)           <span class="c"># inverse  M^-1</span>
+np.linalg.inv(M) @ c       <span class="c"># the long way to the same p</span>
+
+np.linalg.det(M)           <span class="c"># ~0  =&gt; singular, no inverse</span>
+
+<span class="c"># clean the 1e-17 float noise</span>
+np.round(np.linalg.inv(M) @ M, 10)</pre>
+    </div>
+
+    <div class="block">
+      <h2>Eigenvectors <span class="tag">PAGE 4</span></h2>
+<pre class="code"><span class="c"># vecs[:, i] goes with vals[i]; columns have length 1</span>
+vals, vecs = np.linalg.eig(M)
+
+<span class="c"># symmetric M: real values, ascending order</span>
+vals, vecs = np.linalg.eigh(M)</pre>
+    </div>
+
+    <div class="block">
+      <h2>Least squares &nbsp;<span class="muted">(M tall: n &gt; p)</span> <span class="tag">PAGE 5</span></h2>
+<pre class="code"><span class="c"># normal equations, by hand</span>
+x_hat = np.linalg.inv(M.T @ M) @ M.T @ y
+
+<span class="c"># same answer, more stable</span>
+x_hat, *_ = np.linalg.lstsq(M, y, rcond=None)
+
+y_hat = M @ x_hat          <span class="c"># predictions</span>
+
+<span class="c"># R^2</span>
+ss_res = np.sum((y - y_hat) ** 2)
+ss_tot = np.sum((y - y.mean()) ** 2)
+r2 = 1 - ss_res / ss_tot
+
+<span class="c"># fit a line   y = b0 + b1 x</span>
+M = np.column_stack([np.ones_like(x), x])
+b0, b1 = np.linalg.lstsq(M, y, rcond=None)[0]
+
+<span class="c"># fit a parabola   y = b0 + b1 x + b2 x^2</span>
+M = np.column_stack([np.ones_like(x), x, x**2])
+<span class="c"># shortcut: np.polyfit(x, y, 2)</span></pre>
+    </div>
+
+    <div class="block">
+      <h2>SymPy &mdash; exact answers <span class="tag">PAGE 3 COMPANION</span></h2>
+<pre class="code">import sympy as sp
+
+M = sp.Matrix([[1, 2],
+               [3, 7]])
+
+M.inv()          <span class="c"># exact fractions, not 0.4285...</span>
+M.det()
+M.T
+M.rref()         <span class="c"># row-reduced echelon form</span>
+M.eigenvals()    <span class="c"># {eigenvalue: multiplicity}</span>
+M.eigenvects()   <span class="c"># values + eigenvectors</span></pre>
+    </div>
+  </div>
+
+  <div class="foot"><span>CMPINF 2105 · NumPy &middot; SymPy companion</span><span>print pages 1&ndash;5 for the poster</span></div>
+</article>
+
+</main>
+
+<script>
+  document.getElementById('print').addEventListener('click', function(){ window.print(); });
+  (function(){
+    var root = document.documentElement, btn = document.getElementById('theme');
+    var order = ['light','dark'], cur = null;
+    try { cur = localStorage.getItem('la-theme'); } catch(e){}
+    if (cur) root.setAttribute('data-theme', cur);
+    btn.addEventListener('click', function(){
+      var now = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', now);
+      try { localStorage.setItem('la-theme', now); } catch(e){}
+    });
+  })();
+</script>
+
+<!-- back to the front page: same button on every satellite -->
+<style>
+  .back-home{position:fixed;left:1rem;bottom:1rem;z-index:4;padding:.55rem 1rem;border-radius:999px;
+    font:500 13px/1.2 "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.04em;text-decoration:none;
+    background:#F7F1E2;color:#7A4E22;border:1px solid #A66E33;box-shadow:0 4px 14px rgba(44,35,24,.22);}
+  .back-home:hover{background:#7A4E22;color:#F7F1E2;}
+  .back-home:focus-visible{outline:2px solid #2F7D6B;outline-offset:2px;}
+  @media screen{body{padding-bottom:5rem;}}
+  @media print{.back-home{display:none;}}
+</style>
+<a class="back-home" href="../../index.html">&larr; DS Visuals</a>

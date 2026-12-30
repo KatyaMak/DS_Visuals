@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of Classification Metrics</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of Classification Metri│
+  │  Siblings: PCA (done) · DBSCAN · Decision Trees · Naive Bayes · …    │
+  │  Shell kept identical to universe_pca.html: token block, masthead,   │
+  │  galaxy strip, section vocabulary, .instrument, footer.              │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6;          /* warm parchment — daytime ground */
+    --surface:#F1EAD8;
+    --surface-2:#F7F1E2;
+    --ink:#2C2318;
+    --ink-soft:#6E5C46;
+    --ink-faint:#94826A;
+    --bronze:#A66E33;       /* primary accent · class A / "near" */
+    --bronze-deep:#7A4E22;
+    --teal:#2F7D6B;         /* second accent · class B / "the other" */
+    --teal-deep:#1F5A4C;
+    --sky:#DCE9F0;          /* a breath of cool — mastheads, nav, hairlines */
+    --sky-soft:#E9F1F6;
+    --sky-line:#AEC8D6;
+    --rule:#C6A97C;
+    --rule-soft:#DAC49E;
+    --panel:#231B0E;        /* instrument canvas — a night window */
+    --panel-2:#2E2413;
+    --panel-grid:#463819;
+    --panel-ink:#ECD9AC;
+    --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14);
+    --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410;         /* Alchemist night, for free */
+      --surface:#221C13;
+      --surface-2:#2B2318;
+      --ink:#EFE6D2;
+      --ink-soft:#C6B594;
+      --ink-faint:#8E7C60;
+      --bronze:#D89B55;
+      --bronze-deep:#E7B87A;
+      --teal:#5FB6A0;
+      --teal-deep:#8BCBBA;
+      --sky:#22303A;
+      --sky-soft:#1B2831;
+      --sky-line:#3B5866;
+      --rule:#5A4526;
+      --rule-soft:#463619;
+      --panel:#0D0A05;
+      --panel-2:#161005;
+      --panel-grid:#382C18;
+      --panel-ink:#ECD9AC;
+      --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45);
+      --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{
+    font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);
+    text-wrap:balance;margin-bottom:.4rem;
+  }
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;
+  }
+  p{margin-bottom:1rem;}
+  p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;}
+  strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--sky-line);
+    background:
+      linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{
+    font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);
+    font-style:italic;max-width:32rem;
+  }
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{
+    font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);
+    padding-left:.7rem;font-style:italic;
+  }
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:var(--rule);outline-offset:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{position:relative;overflow:hidden;border-top:1px solid var(--sky-line);background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);padding:2.4rem 0 2.8rem;}
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+
+  .whatsin{margin-top:1.6rem;}
+  .whatsin h2{font-size:1.15rem;margin-bottom:.7rem;}
+  .whatsin > ul{columns:2;column-gap:3rem;list-style:none;}
+  .whatsin li{break-inside:avoid;font-size:.95rem;line-height:1.5;color:var(--ink-soft);margin-bottom:.45rem;}
+  .whatsin li ul{list-style:disc;margin:.3rem 0 .2rem 1.1rem;}
+  .whatsin li li{margin-bottom:.3rem;}
+  @media (max-width:760px){ .whatsin > ul{columns:1;} }
+
+  .g3{--gc:var(--warn);}
+  .assume-wrap{margin-top:1.2rem;}
+  .alegend{display:flex;flex-wrap:wrap;gap:1.4rem;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.7rem;}
+  .alegend i{display:inline-block;width:.9rem;height:.6rem;border-radius:2px;margin-right:.4rem;vertical-align:middle;}
+  .alegend i.tr{background:var(--bronze);} .alegend i.va{background:var(--teal);} .alegend i.te{background:var(--warn);}
+  .aband{margin-bottom:.95rem;}
+  .aband-t{font-family:"Cinzel",serif;font-size:.9rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);margin-bottom:.45rem;}
+  .aband-t em{font-family:"EB Garamond",serif;font-style:italic;font-weight:400;color:var(--ink-soft);font-size:.92rem;}
+  .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,15rem));gap:.8rem;}
+  .acards.five{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .scard{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:.45rem .7rem .65rem;}
+  .scard svg{display:block;width:100%;height:auto;margin-bottom:.15rem;}
+  .scard .tr{fill:var(--bronze);} .scard .va{fill:var(--teal);} .scard .te{fill:var(--warn);}
+  .scard .lb{font-family:"IBM Plex Mono",monospace;font-size:7px;fill:var(--ink-soft);}
+  .scard h4{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;margin-bottom:.1rem;}
+  .scard p{font-size:.8rem;line-height:1.35;color:var(--ink-soft);margin:0;}
+  @media (max-width:900px){ .acards.five{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));} }
+
+  .assume{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;}
+  .acard{background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--bronze);border-radius:6px;padding:.8rem .9rem .9rem;}
+  .acard.bonus{border-top-color:var(--teal);}
+  .acard h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.25rem;color:var(--ink);}
+  .acard .what{font-size:.88rem;color:var(--ink-soft);font-style:italic;margin-bottom:.45rem;}
+  .acard dl{display:grid;grid-template-columns:4.2rem 1fr;gap:.25rem .6rem;}
+  .acard dt{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);padding-top:.22rem;}
+  .acard dd{font-size:.82rem;line-height:1.35;color:var(--ink-soft);}
+  .assume-wrap h2{font-size:1.15rem;margin-bottom:.7rem;}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <a class="chip" href="universe_trees.html" data-galaxy="trees">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation & Regression Metrics</a> <span class="chip here">Classification Metrics</span> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 11</span>
+    <h1>The Galaxy of Classification Metrics</h1>
+    <p class="ess">Classification metrics judge a yes/no (or many-class) model by <span class="key">counting its four kinds of outcome</span>. Accuracy, precision, recall and F1 each answer a different question, and averaging across classes is a choice.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= THE CHAIN ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The chain</span>
+    <h2>From four counts to a fair score</h2>
+    <p>Sixteen steps in four groups.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <div class="act-head">
+      <span class="k">Group 1</span>
+      <h3>Counting the outcomes</h3>
+      <p class="q">Four kinds of answer, one table, one easy score.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>Four outcomes of a yes/no</h4>
+        <p>The <em>second</em> word is the label the model gave (positive = yes). The <em>first</em> word says whether that label was right. So: TP, FP, FN, TN.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Put all four in one table.</p></div>
+      <div class="node reveal"><span class="num">2</span><h4>The confusion matrix</h4>
+        <p>Rows are the <strong>actual</strong> class, columns the <strong>predicted</strong> class. Top row: TP and FN. Bottom row: FP and TN. The diagonal is everything the model got right.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What is the simplest score from it?</p>
+        <a class="try" href="#i-lab">try it · Confusion lab</a></div>
+      <div class="node reveal"><span class="num">3</span><h4>Accuracy and error rate</h4>
+        <p><code>accuracy = (TP + TN) / all</code> and <code>error rate = 1 − accuracy</code>. Easy, but when one class is rare a lazy model can look excellent.</p>
+        <p class="forces"><b>Opens</b> &nbsp;We need metrics that look at one side at a time.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 2</span>
+      <h3>Four lenses and two blends</h3>
+      <p class="q">Precision, recall, specificity, then F1 and balanced accuracy.</p>
+    </div>
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">4</span><h4>Precision: exactness</h4>
+        <p><code>TP / (TP + FP)</code>. Of everything the model <em>called</em> positive, how much really is? It reads down the “predicted yes” column.</p>
+        <p class="forces"><b>Opens</b> &nbsp;The mirror question.</p></div>
+      <div class="node teal reveal"><span class="num">5</span><h4>Recall: completeness</h4>
+        <p><code>TP / (TP + FN)</code>, also <em>sensitivity</em> or true positive rate. Of everything that really <em>is</em> positive, how much did the model find? It reads along the “actual yes” row.</p>
+        <p class="forces"><b>Opens</b> &nbsp;And the negative side?</p></div>
+      <div class="node teal reveal"><span class="num">6</span><h4>Specificity: recall for the negatives</h4>
+        <p><code>TN / (TN + FP)</code>, the true negative rate. Of everything that really is negative, how much did the model correctly leave alone? It reads along the “actual no” row.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Can we push one up without hurting another?</p></div>
+      <div class="node teal reveal"><span class="num">7</span><h4>Precision and recall pull apart</h4>
+        <p>Cast a wider net and recall rises, but more false alarms cut precision. Label only the sure cases and precision rises, but you miss some. “Everyone is positive” gives perfect recall and poor precision.</p>
+        <p class="forces"><b>Opens</b> &nbsp;So blend them.</p>
+        <a class="try" href="#i-net">try it · Cast the net</a></div>
+      <div class="node teal reveal"><span class="num">8</span><h4>F1: one number for both</h4>
+        <p>The harmonic mean of precision and recall: <code>F1 = 2·TP / (2·TP + FP + FN)</code>. It is high only if <em>both</em> are high. Good for imbalanced classes, or when you want one number to tune.</p>
+        <p class="forces"><b>Opens</b> &nbsp;A blend that treats the classes equally.</p></div>
+      <div class="node teal reveal"><span class="num">9</span><h4>Balanced accuracy</h4>
+        <p><code>(sensitivity + specificity) / 2</code>. Each class gets equal weight, so a model cannot score well just by favouring the majority class.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What if there are three classes?</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 3</span>
+      <h3>More than two classes</h3>
+      <p class="q">One class at a time, then a choice of average.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">10</span><h4>One class at a time</h4>
+        <p>Treat one class as “positive” and lump the rest as “negative.” For class k: <strong>TP</strong> is the diagonal cell, <strong>FP</strong> the rest of its column, <strong>FN</strong> the rest of its row, <strong>TN</strong> everything else.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Then the usual metrics, per class.</p>
+        <a class="try" href="#i-class">try it · One class at a time</a></div>
+      <div class="node reveal"><span class="num">11</span><h4>Per-class precision, recall, F1, support</h4>
+        <p>The same formulas, once per class. <strong>Support</strong> is the number of true instances of that class (its row total). TN is not needed.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Squeeze them into one number.</p></div>
+      <div class="node reveal"><span class="num">12</span><h4>Macro, weighted, micro</h4>
+        <p><strong>Macro</strong>: plain average, every class equal (sensitive to imbalance). <strong>Weighted</strong>: weighted by support. <strong>Micro</strong>: pool all TP, FP, FN first, then compute (the instance-level view).</p>
+        <p class="forces"><b>Opens</b> &nbsp;See how the choice changes the answer.</p>
+        <a class="try" href="#i-avg">try it · Three averages</a></div>
+      <div class="node reveal"><span class="num">13</span><h4>In scikit-learn</h4>
+        <p><code>confusion_matrix(y_test, y_pred)</code> gives the table. <code>classification_report(y_test, y_pred)</code> prints precision, recall, F1 and support per class, plus the macro and weighted averages.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 4</span>
+      <h3>Threshold-based</h3>
+      <p class="q">Scores, a movable cut-off, and a curve over all of them.</p>
+    </div>
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">14</span><h4>Scores first, labels second</h4>
+        <p>Many models output a score or probability. A <strong>cut-off</strong> turns it into yes/no, and every cut-off makes its own confusion matrix, so every metric above depends on it.</p>
+        </div>
+      <div class="node teal reveal"><span class="num">15</span><h4>The ROC curve</h4>
+        <p>For every cut-off, plot the true positive rate (recall) against the false positive rate (1 − specificity). Up and to the left is better; the diagonal is guessing.</p>
+        <p class="forces"><b>Opens</b> &nbsp;One number for the whole curve.</p>
+        <a class="try" href="#i-roc">try it · ROC curve</a></div>
+      <div class="node teal reveal"><span class="num">16</span><h4>AUC: the area under the curve</h4>
+        <p>0.5 is guessing, 1 is perfect. It equals the chance that a random positive scores above a random negative, and it ignores the cut-off. With very rare positives it can look too rosy, so check precision too.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Five things to turn with your hands</h2>
+    <p>Each is wired to a link in the chain.</p>
+  </div>
+
+  <div class="wrap">
+
+    <!-- I1 · CONFUSION LAB -->
+    <div class="instrument" id="i-lab">
+      <header>
+        <span class="tag">Links 1–6, 8–9 · the table and every metric</span>
+        <h3>Confusion lab</h3>
+        <p>Set the four counts. Choose a metric to see which cells go on top (bronze outline) and which on the bottom (teal outline). Try the presets: a lazy model on a rare class can score 95% accuracy.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="lab-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A two-by-two confusion matrix with highlighted numerator and denominator cells for the chosen metric, and bars for six metrics."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="lab-tp">TP <b><span id="lab-tp-v">40</span></b></label><input type="range" id="lab-tp" min="0" max="200" value="40" step="1" /></div>
+        <div class="ctl"><label for="lab-fn">FN <b><span id="lab-fn-v">10</span></b></label><input type="range" id="lab-fn" min="0" max="200" value="10" step="1" /></div>
+        <div class="ctl"><label for="lab-fp">FP <b><span id="lab-fp-v">15</span></b></label><input type="range" id="lab-fp" min="0" max="400" value="15" step="1" /></div>
+        <div class="ctl"><label for="lab-tn">TN <b><span id="lab-tn-v">135</span></b></label><input type="range" id="lab-tn" min="0" max="400" value="135" step="1" /></div>
+      </div>
+      <div class="presets" id="lab-metric">
+        <button type="button" data-m="acc" aria-pressed="true">accuracy</button>
+        <button type="button" data-m="prec" aria-pressed="false">precision</button>
+        <button type="button" data-m="rec" aria-pressed="false">recall</button>
+        <button type="button" data-m="spec" aria-pressed="false">specificity</button>
+      </div>
+      <div class="presets" id="lab-presets">
+        <button type="button" data-p="even" aria-pressed="false">preset: both classes common</button>
+        <button type="button" data-p="lazy" aria-pressed="false">preset: rare class, always “no”</button>
+        <button type="button" data-p="careful" aria-pressed="false">preset: rare class, careful</button>
+        <button type="button" data-p="all" aria-pressed="false">preset: everyone “yes”</button>
+      </div>
+      <div class="readout" id="lab-readout"></div>
+    </div>
+
+    <!-- I2 · CAST THE NET -->
+    <div class="instrument" id="i-net">
+      <header>
+        <span class="tag">Link 7 · precision and recall pull apart</span>
+        <h3>Cast the net</h3>
+        <p>Each case gets a score; the model says “yes” above the cut-off. Lower the cut-off to catch more positives (recall up) and watch the false alarms drag precision down. Fewer positives make precision harder still.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="net-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A histogram of scores for actual positives and actual negatives with a cut-off line, and bars for precision, recall and F1."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="net-t">“yes” above the score <b><span id="net-t-v">0.50</span></b></label>
+          <input type="range" id="net-t" min="0.05" max="0.95" value="0.5" step="0.01" /></div>
+        <div class="ctl teal"><label for="net-p">share that are really positive <b><span id="net-p-v">0.25</span></b></label>
+          <input type="range" id="net-p" min="0.05" max="0.5" value="0.25" step="0.01" /></div>
+        <div class="ctl"><label for="net-s">how well scores separate them <b><span id="net-s-v">0.30</span></b></label>
+          <input type="range" id="net-s" min="0.1" max="0.6" value="0.3" step="0.01" /></div>
+      </div>
+      <div class="readout" id="net-readout"></div>
+    </div>
+
+    <!-- I3 · ONE CLASS AT A TIME -->
+    <div class="instrument" id="i-class">
+      <header>
+        <span class="tag">Links 10–11 · multiclass, one-vs-rest</span>
+        <h3>One class at a time</h3>
+        <p>A three-class confusion matrix. Pick a class: its diagonal cell is TP, the rest of its column is FP, the rest of its row is FN, and everything else is TN. The metrics follow.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="cls-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A three-by-three confusion matrix coloured by true positive, false positive, false negative and true negative for the chosen class."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>treat as “positive”</label>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn" id="cls-0" type="button" aria-pressed="true">class A</button>
+            <button class="btn" id="cls-1" type="button" aria-pressed="false">class B</button>
+            <button class="btn" id="cls-2" type="button" aria-pressed="false">class C</button>
+          </div></div>
+      </div>
+      <div class="readout" id="cls-readout"></div>
+    </div>
+
+    <!-- I4 · THREE AVERAGES -->
+    <div class="instrument" id="i-avg">
+      <header>
+        <span class="tag">Link 12 · macro, weighted and micro</span>
+        <h3>Three averages</h3>
+        <p>Bars are each class’s score; the lines are the three averages. Shrink class A (which has the weakest precision) and watch macro get dragged down while weighted and micro barely notice.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="avg-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Per-class bars for precision, recall or F1 with horizontal lines for the macro, weighted and micro averages."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="avg-a">size of class A (× the original) <b><span id="avg-a-v">0.4</span></b></label>
+          <input type="range" id="avg-a" min="0.2" max="3" value="0.4" step="0.1" /></div>
+        <div class="ctl"><label>metric</label>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn" id="avg-p" type="button" aria-pressed="true">precision</button>
+            <button class="btn" id="avg-r" type="button" aria-pressed="false">recall</button>
+            <button class="btn" id="avg-f" type="button" aria-pressed="false">F1</button>
+          </div></div>
+      </div>
+      <div class="readout" id="avg-readout"></div>
+    </div>
+
+
+    <!-- I5 · ROC CURVE -->
+    <div class="instrument" id="i-roc">
+      <header>
+        <span class="tag">Links 14–16 · scores, ROC and AUC</span>
+        <h3>ROC curve</h3>
+        <p>Each cut-off gives one point: (false positive rate, true positive rate). The curve is all of them, and AUC is the area under it. Make the positives rarer: AUC does not move, but precision collapses.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="roc-svg" viewBox="0 0 920 470" role="img"
+        aria-label="An ROC curve with a movable point for the chosen cut-off, a diagonal for guessing, and bars for true positive rate, false positive rate, precision and AUC."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="roc-t">“yes” above the score <b><span id="roc-t-v">0.50</span></b></label>
+          <input type="range" id="roc-t" min="0.05" max="0.95" value="0.5" step="0.01" /></div>
+        <div class="ctl"><label for="roc-s">how well scores separate them <b><span id="roc-s-v">0.30</span></b></label>
+          <input type="range" id="roc-s" min="0" max="0.7" value="0.3" step="0.01" /></div>
+        <div class="ctl teal"><label for="roc-p">share that are really positive <b><span id="roc-p-v">0.25</span></b></label>
+          <input type="range" id="roc-p" min="0.02" max="0.5" value="0.25" step="0.01" /></div>
+      </div>
+      <div class="readout" id="roc-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The toolbox</span>
+    <h2>Five ideas underneath every score</h2>
+    <p>Each is one operation with a plain reading.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="52" y="12" width="46" height="30" rx="4" fill="var(--bronze)" opacity=".6"/><rect x="102" y="12" width="46" height="30" rx="4" fill="var(--warn)" opacity=".5"/>
+          <rect x="52" y="46" width="46" height="30" rx="4" fill="var(--teal)" opacity=".5"/><rect x="102" y="46" width="46" height="30" rx="4" fill="var(--ink-faint)" opacity=".5"/>
+          <text x="75" y="31" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">TP</text><text x="125" y="31" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">FN</text>
+          <text x="75" y="65" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">FP</text><text x="125" y="65" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">TN</text>
+        </svg>
+        <h4>Confusion matrix</h4>
+        <span class="f">rows actual · columns predicted</span>
+        <p>The four outcomes in one table; the diagonal is what the model got right.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="30" y="14" width="40" height="62" rx="4" fill="none" stroke="var(--bronze)" stroke-width="2"/><rect x="30" y="14" width="40" height="30" rx="4" fill="var(--bronze)" opacity=".5"/>
+          <rect x="84" y="14" width="86" height="30" rx="4" fill="none" stroke="var(--teal)" stroke-width="2"/><rect x="84" y="14" width="40" height="30" rx="4" fill="var(--teal)" opacity=".5"/>
+          <text x="50" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--bronze-deep)">precision: a column</text><text x="130" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--teal-deep)">recall: a row</text>
+        </svg>
+        <h4>Precision and recall</h4>
+        <span class="f">TP/(TP+FP) · TP/(TP+FN)</span>
+        <p>The same TP over two different totals: the predicted-yes column, or the actual-yes row.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="30" y="20" width="140" height="20" rx="4" fill="var(--ink-faint)" opacity=".4"/><rect x="30" y="50" width="140" height="20" rx="4" fill="none" stroke="var(--teal)" stroke-width="2"/><rect x="30" y="50" width="112" height="20" rx="4" fill="var(--teal)" opacity=".5"/>
+          <text x="30" y="14" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">actual positives: recall</text><text x="30" y="84" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--teal-deep)">actual negatives: specificity</text>
+        </svg>
+        <h4>Specificity</h4>
+        <span class="f">TN / (TN + FP)</span>
+        <p>Recall for the negatives: the true negative rate.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="100" y="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">2 · P · R</text>
+          <line x1="60" y1="42" x2="140" y2="42" stroke="var(--ink-faint)" stroke-width="1.5"/>
+          <text x="100" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--bronze-deep)">P + R</text>
+          <text x="100" y="82" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">harmonic mean: low if either is low</text>
+        </svg>
+        <h4>F1</h4>
+        <span class="f">2·TP / (2·TP + FP + FN)</span>
+        <p>Precision and recall in one number, high only when both are.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="30" y="22" width="60" height="44" rx="4" fill="var(--bronze)" opacity=".7"/><rect x="110" y="40" width="60" height="26" rx="4" fill="var(--teal)" opacity=".7"/>
+          <text x="60" y="48" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink)">sensitivity</text><text x="140" y="56" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink)">specificity</text>
+          <text x="100" y="84" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">their average</text>
+        </svg>
+        <h4>Balanced accuracy</h4>
+        <span class="f">(sensitivity + specificity) / 2</span>
+        <p>Equal weight to each class, so the majority cannot carry the score.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Three places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Small, mechanical, and worth doing without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · Read every metric off one matrix</h4>
+      <p>Same four counts, six different denominators.</p>
+      <div class="work">TP 40   FN 10      (actual yes: 50)
+FP 15   TN 135     (actual no: 150)      n = 200
+
+accuracy    = (40 + 135) / 200     = 0.875
+precision   = 40 / (40 + 15)       = 0.727
+recall      = 40 / (40 + 10)       = 0.800
+specificity = 135 / (135 + 15)     = 0.900
+F1          = 80 / (80 + 15 + 10)  = 0.762
+balanced    = (0.800 + 0.900) / 2  = 0.850</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · The accuracy trap</h4>
+      <p>A model that always says “no” on a rare class.</p>
+      <div class="work">400 cases, 20 positive (5%)
+always “no”:  TP 0, FN 20, FP 0, TN 380
+
+accuracy    = 380 / 400   = 0.95
+recall      = 0 / 20      = 0
+balanced    = (0 + 1) / 2 = 0.50
+
+high accuracy, and not one positive found</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · Macro, weighted, micro by hand</h4>
+      <p>Per-class precision, then three ways to combine.</p>
+      <div class="work">class A B C:  P = 0.606  0.758  0.882
+support        =  30    30    40   (100)
+
+macro    = (0.606+0.758+0.882)/3        = 0.749
+weighted = (30·0.606+30·0.758+40·0.882)/100 = 0.762
+micro    = (20+25+30) / 100 correct     = 0.750
+
+micro precision = micro recall = accuracy</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>These metrics are the scoreboard for every classifier in the course.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Logistic Regression</span>
+        <h4>The matrix and the threshold</h4>
+        <p>There, moving the threshold already moved the confusion matrix and the baseline. Here each count gets a name and a metric. <a href="universe_logistic.html" data-galaxy="logistic">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of Association Rules</span>
+        <h4>Confidence is precision</h4>
+        <p>The confidence of X → Y is the share of baskets with X that also have Y: the same ratio as precision, TP over TP + FP. <a href="universe_rules.html" data-galaxy="rules">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Validation</span>
+        <h4>Score on rows it has not seen</h4>
+        <p>All of this belongs on held-out data. A stratified split keeps a rare class in every fold. <a href="universe_validation.html" data-galaxy="validation">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Naive Bayes, M14 · Ensembles, M12</span>
+        <h4>Models that output a probability</h4>
+        <p>Naive Bayes and many ensembles give a probability, so a cut-off, a ROC curve and an AUC apply to them too.</p>
+      </div>
+
+    </div>
+  </div>
+  <div class="wrap whatsin">
+    <h2>What’s in it</h2>
+    <ul>
+      <li><strong>The chain</strong>, 16 steps in four groups:
+        <ul>
+          <li><strong>Counting the outcomes:</strong> the four outcomes, the confusion matrix, accuracy and error rate.</li>
+          <li><strong>Four lenses and two blends:</strong> precision, recall, specificity, how precision and recall pull apart, F1, balanced accuracy.</li>
+          <li><strong>More than two classes:</strong> one class at a time, per-class metrics and support, macro, weighted and micro averages, scikit-learn.</li>
+          <li><strong>Threshold-based:</strong> scores and cut-offs, the ROC curve, AUC.</li>
+        </ul></li>
+      <li><strong>Five instruments:</strong>
+        <ul>
+          <li><strong>Confusion lab:</strong> set the four counts, see which cells make each metric, and try the “lazy model” preset.</li>
+          <li><strong>Cast the net:</strong> a cut-off on scores, and how it trades recall against precision.</li>
+          <li><strong>One class at a time:</strong> a three-class matrix coloured as TP, FP, FN and TN for the class you pick.</li>
+          <li><strong>Three averages:</strong> macro, weighted and micro against class size.</li>
+          <li><strong>ROC curve:</strong> a movable cut-off on a ROC curve, AUC, and why AUC ignores how rare the positives are.</li>
+        </ul></li>
+      <li><strong>Toolbox:</strong> the confusion matrix, precision and recall, specificity, F1, and balanced accuracy.</li>
+      <li><strong>Slippery spots:</strong> every metric off one matrix, the accuracy trap, and the three averages by hand.</li>
+      <li><strong>Threads:</strong> back to Logistic Regression and Validation, across to Association Rules, forward to Naive Bayes and Ensembles.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html",trees:"universe_trees.html",rules:"universe_rules.html",recommenders:"universe_recommenders.html",validation:"universe_validation.html",classification:"universe_classification.html",linear:"universe_linear.html",logistic:"universe_logistic.html",ensembles:"universe_ensembles.html",timeseries:"universe_timeseries.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e));e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e));});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLASS_COL=["--bronze","--teal"];
+
+  function twoBlobs(seed,n,cA,cB,sd){
+    const rnd=mulberry32(seed), pts=[];
+    for(let i=0;i<n;i++){
+      const cls=i%2, c=cls?cB:cA;
+      pts.push({x:c[0]+gaussFrom(rnd)*sd, y:c[1]+gaussFrom(rnd)*sd, c:cls});
+    }
+    return pts;
+  }
+
+  /* ================================================================
+     Regression instruments
+  ================================================================ */
+  const MONO="IBM Plex Mono, monospace";
+  function T(parent,s,a){const t=el("text",a);t.textContent=s;parent.appendChild(t);return t;}
+  function L(parent,x1,y1,x2,y2,stroke,w,dash){
+    const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:stroke,"stroke-width":w||1};
+    if(dash) a["stroke-dasharray"]=dash;
+    const n=el("line",a); parent.appendChild(n); return n;
+  }
+  function pal(){
+    return {bg:css("--panel"),bg2:css("--panel-2"),grid:css("--panel-grid"),ink:css("--panel-ink"),soft:css("--panel-ink-soft"),
+            A:css("--bronze"),B:css("--teal"),hi:css("--warn")};
+  }
+  const sig=z=>1/(1+Math.exp(-z));
+
+  /* ================================================================
+     Classification-metric instruments
+  ================================================================ */
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  function mets(tp,fp,fn,tn){
+    const n=tp+fp+fn+tn;
+    const acc=n?(tp+tn)/n:null, prec=(tp+fp)?tp/(tp+fp):null, rec=(tp+fn)?tp/(tp+fn):null, spec=(tn+fp)?tn/(tn+fp):null;
+    const f1=(2*tp+fp+fn)?2*tp/(2*tp+fp+fn):null, bal=(rec!==null&&spec!==null)?(rec+spec)/2:null;
+    return {n:n,acc:acc,prec:prec,rec:rec,spec:spec,f1:f1,bal:bal};
+  }
+  const pc=(v,d)=>v===null?"—":fmt(v,d===undefined?3:d);
+
+  /* ================================================================
+     I1 · CONFUSION LAB
+  ================================================================ */
+  (function lab(){
+    const svg=document.getElementById("lab-svg"), ro=document.getElementById("lab-readout");
+    const IDS=["tp","fn","fp","tn"], inp={}, val={};
+    IDS.forEach(k=>{inp[k]=document.getElementById("lab-"+k);val[k]=document.getElementById("lab-"+k+"-v");inp[k].addEventListener("input",draw);});
+    const mb=[].slice.call(document.querySelectorAll("#lab-metric button")), pb=[].slice.call(document.querySelectorAll("#lab-presets button"));
+    let metric="acc";
+    const PRE={even:[60,20,20,100],lazy:[0,20,0,380],careful:[12,8,4,376],all:[20,0,380,0]};
+    pb.forEach(b=>b.addEventListener("click",function(){const p=PRE[b.dataset.p];["tp","fn","fp","tn"].forEach((k,i)=>{inp[k].value=p[i];});draw();}));
+    mb.forEach(b=>b.addEventListener("click",function(){metric=b.dataset.m;draw();}));
+    function draw(){
+      const c=pal(), tp=+inp.tp.value, fn=+inp.fn.value, fp=+inp.fp.value, tn=+inp.tn.value;
+      IDS.forEach(k=>val[k].textContent=inp[k].value);
+      const m=mets(tp,fp,fn,tn);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const x0=160,y0=110,cw=150,ch=104;
+      T(svg,"predicted yes",{x:x0+cw/2,y:y0-14,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"predicted no",{x:x0+cw*1.5,y:y0-14,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"actual yes",{x:x0-12,y:y0+ch/2+4,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"actual no",{x:x0-12,y:y0+ch*1.5+4,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+      const cells=[{k:"tp",v:tp,x:0,y:0,col:c.A},{k:"fn",v:fn,x:1,y:0,col:c.hi},{k:"fp",v:fp,x:0,y:1,col:c.hi},{k:"tn",v:tn,x:1,y:1,col:c.B}];
+      const NUM={acc:["tp","tn"],prec:["tp"],rec:["tp"],spec:["tn"]}, DEN={acc:["tp","fn","fp","tn"],prec:["tp","fp"],rec:["tp","fn"],spec:["fp","tn"]};
+      cells.forEach(cl=>{
+        const x=x0+cl.x*cw, y=y0+cl.y*ch, inN=NUM[metric].indexOf(cl.k)>=0, inD=DEN[metric].indexOf(cl.k)>=0;
+        svg.appendChild(el("rect",{x:x+3,y:y+3,width:cw-6,height:ch-6,rx:10,fill:cl.col,opacity:inN?0.5:(inD?0.28:0.1),stroke:inN?c.A:(inD?c.B:c.grid),"stroke-width":inN?4:(inD?3:1),"stroke-dasharray":(!inN&&inD)?"7 5":""}));
+        T(svg,String(cl.v),{x:x+cw/2,y:y+ch/2+10,"text-anchor":"middle","font-family":MONO,"font-size":30,fill:c.ink,"font-weight":"600"});
+        T(svg,cl.k.toUpperCase(),{x:x+14,y:y+24,"font-family":MONO,"font-size":11,fill:c.soft});
+      });
+      T(svg,String(tp+fp),{x:x0+cw/2,y:y0+ch*2+22,"text-anchor":"middle","font-family":MONO,"font-size":12,fill:c.soft});
+      T(svg,String(fn+tn),{x:x0+cw*1.5,y:y0+ch*2+22,"text-anchor":"middle","font-family":MONO,"font-size":12,fill:c.soft});
+      T(svg,String(tp+fn),{x:x0+cw*2+16,y:y0+ch/2+4,"font-family":MONO,"font-size":12,fill:c.soft});
+      T(svg,String(fp+tn),{x:x0+cw*2+16,y:y0+ch*1.5+4,"font-family":MONO,"font-size":12,fill:c.soft});
+      T(svg,"n = "+m.n,{x:x0+cw*2+16,y:y0+ch*2+22,"font-family":MONO,"font-size":12,fill:c.ink});
+      const F={acc:["(TP + TN) ÷ all",tp+tn,m.n,m.acc],prec:["TP ÷ (TP + FP)",tp,tp+fp,m.prec],rec:["TP ÷ (TP + FN)",tp,tp+fn,m.rec],spec:["TN ÷ (TN + FP)",tn,tn+fp,m.spec]}[metric];
+      T(svg,F[0]+" = "+F[1]+" ÷ "+F[2]+" = "+pc(F[3]),{x:x0,y:y0+ch*2+60,"font-family":MONO,"font-size":13,fill:c.ink});
+      T(svg,"bronze outline = on top    teal dashed = on the bottom",{x:x0,y:y0+ch*2+84,"font-family":MONO,"font-size":10,fill:c.soft});
+      const bx=640,bw=230;
+      T(svg,"every metric from the same four counts",{x:bx,y:40,"font-family":MONO,"font-size":11,fill:c.soft});
+      [["accuracy",m.acc,c.A],["precision",m.prec,c.A],["recall (sensitivity)",m.rec,c.B],["specificity",m.spec,c.B],["F1",m.f1,c.soft],["balanced accuracy",m.bal,c.soft]].forEach((r,i)=>{
+        const y=66+i*60;
+        T(svg,r[0],{x:bx,y:y,"font-family":MONO,"font-size":11,fill:c.ink});
+        svg.appendChild(el("rect",{x:bx,y:y+8,width:bw,height:20,rx:4,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:bx,y:y+8,width:Math.max(r[1]===null?0:2,(r[1]||0)*bw),height:20,rx:4,fill:r[2]}));
+        T(svg,pc(r[1]),{x:bx+bw+8,y:y+23,"font-family":MONO,"font-size":11,fill:c.ink});
+      });
+      const lazy=m.acc!==null&&m.acc>0.9&&(m.rec!==null&&m.rec<0.2);
+      readout(ro,[["accuracy",pc(m.acc),lazy?"warn":""],["precision",pc(m.prec)],["recall",pc(m.rec)],["specificity",pc(m.spec)],["F1",pc(m.f1)],["balanced accuracy",pc(m.bal),lazy?"warn":""]]);
+      mb.forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===metric?"true":"false"));
+    }
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I2 · CAST THE NET
+  ================================================================ */
+  (function net(){
+    const svg=document.getElementById("net-svg"), ro=document.getElementById("net-readout");
+    const tIn=document.getElementById("net-t"), pIn=document.getElementById("net-p"), sIn=document.getElementById("net-s");
+    const tV=document.getElementById("net-t-v"), pV=document.getElementById("net-p-v"), sV=document.getElementById("net-s-v");
+    const N=400, rnd=mulberry32(91), ZP=[], ZN=[]; for(let i=0;i<N;i++){ZP.push(gaussFrom(rnd));ZN.push(gaussFrom(rnd));}
+    const P={x0:60,x1:560,y0:40,y1:400}, NB=20, clip=v=>Math.max(0,Math.min(0.9999,v));
+    function draw(){
+      const c=pal(), t=+tIn.value, pv=+pIn.value, sp=+sIn.value; tV.textContent=t.toFixed(2); pV.textContent=pv.toFixed(2); sV.textContent=sp.toFixed(2);
+      const nP=Math.round(N*pv), pos=ZP.slice(0,nP).map(z=>clip(0.5+sp/2+0.15*z)), neg=ZN.slice(0,N-nP).map(z=>clip(0.5-sp/2+0.15*z));
+      const tp=pos.filter(v=>v>=t).length, fn=nP-tp, fp=neg.filter(v=>v>=t).length, tn=N-nP-fp, m=mets(tp,fp,fn,tn);
+      const bp=new Array(NB).fill(0), bn=new Array(NB).fill(0);
+      pos.forEach(v=>bp[Math.floor(v*NB)]++); neg.forEach(v=>bn[Math.floor(v*NB)]++);
+      const mx=Math.max.apply(null,bp.concat(bn)), bw=(P.x1-P.x0)/NB, X=v=>P.x0+v*(P.x1-P.x0);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      svg.appendChild(el("rect",{x:X(t),y:P.y0,width:P.x1-X(t),height:P.y1-P.y0,fill:c.A,opacity:0.08}));
+      T(svg,"score given to each case: actual positives (bronze) and actual negatives (teal)",{x:P.x0,y:P.y0-14,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5);
+      for(let k=0;k<NB;k++){
+        const hn=bn[k]/mx*(P.y1-P.y0-10), hp=bp[k]/mx*(P.y1-P.y0-10);
+        svg.appendChild(el("rect",{x:P.x0+k*bw+1,y:P.y1-hn,width:bw/2-1,height:hn,fill:c.B,opacity:0.85}));
+        svg.appendChild(el("rect",{x:P.x0+k*bw+bw/2,y:P.y1-hp,width:bw/2-1,height:hp,fill:c.A,opacity:0.95}));
+      }
+      [0,0.5,1].forEach(v=>T(svg,String(v),{x:X(v),y:P.y1+18,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft}));
+      L(svg,X(t),P.y0,X(t),P.y1,c.hi,2.4,"6 4"); T(svg,"“yes” from here →",{x:X(t)+6,y:P.y0+14,"font-family":MONO,"font-size":11,fill:c.hi});
+      const bx=620,bw2=240;
+      T(svg,"what the net catches",{x:bx,y:60,"font-family":MONO,"font-size":11,fill:c.soft});
+      [["recall",m.rec,c.B],["precision",m.prec,c.A],["F1",m.f1,c.soft]].forEach((r,i)=>{
+        const y=96+i*82;
+        T(svg,r[0],{x:bx,y:y,"font-family":MONO,"font-size":12,fill:c.ink});
+        svg.appendChild(el("rect",{x:bx,y:y+10,width:bw2,height:26,rx:5,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:bx,y:y+10,width:Math.max(r[1]===null?0:2,(r[1]||0)*bw2),height:26,rx:5,fill:r[2]}));
+        T(svg,pc(r[1]),{x:bx+bw2+8,y:y+29,"font-family":MONO,"font-size":12,fill:c.ink});
+      });
+      readout(ro,[["TP",String(tp)],["FP",String(fp),fp>tp?"warn":""],["FN",String(fn)],["TN",String(tn)],["precision",pc(m.prec),"teal"],["recall",pc(m.rec),"teal"],["F1",pc(m.f1)]]);
+    }
+    [tIn,pIn,sIn].forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     Shared three-class matrix
+  ================================================================ */
+  const CM0=[[20,6,4],[5,25,0],[8,2,30]], CN=["A","B","C"];
+  function perClass(M){
+    return CN.map((nm,k)=>{
+      let tp=M[k][k], fp=0, fn=0, tot=0, row=0;
+      for(let i=0;i<3;i++){row+=M[k][i];for(let j=0;j<3;j++){tot+=M[i][j];if(i!==k&&j===k)fp+=M[i][k];}}
+      fn=row-tp; const tn=tot-tp-fp-fn;
+      return {nm:nm,tp:tp,fp:fp,fn:fn,tn:tn,sup:row,m:mets(tp,fp,fn,tn)};
+    });
+  }
+
+  /* ================================================================
+     I3 · ONE CLASS AT A TIME
+  ================================================================ */
+  (function oneClass(){
+    const svg=document.getElementById("cls-svg"), ro=document.getElementById("cls-readout");
+    const bs=[0,1,2].map(i=>document.getElementById("cls-"+i));
+    let k=0;
+    bs.forEach((b,i)=>b.addEventListener("click",function(){k=i;draw();}));
+    function draw(){
+      const c=pal(), pcs=perClass(CM0), cur=pcs[k];
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const x0=230,y0=90,cw=130,ch=82;
+      T(svg,"predicted",{x:x0+cw*1.5,y:48,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:c.soft});
+      CN.forEach((n,j)=>T(svg,n,{x:x0+cw*(j+0.5),y:y0-12,"text-anchor":"middle","font-family":MONO,"font-size":13,fill:j===k?c.A:c.soft,"font-weight":"600"}));
+      CN.forEach((n,i)=>T(svg,"actual "+n,{x:x0-14,y:y0+ch*(i+0.5)+4,"text-anchor":"end","font-family":MONO,"font-size":12,fill:i===k?c.A:c.soft,"font-weight":i===k?"600":"400"}));
+      for(let i=0;i<3;i++) for(let j=0;j<3;j++){
+        let type="tn"; if(i===k&&j===k) type="tp"; else if(j===k) type="fp"; else if(i===k) type="fn";
+        const col={tp:c.A,fp:c.hi,fn:c.B,tn:c.grid}[type];
+        svg.appendChild(el("rect",{x:x0+j*cw+3,y:y0+i*ch+3,width:cw-6,height:ch-6,rx:9,fill:col,opacity:type==="tn"?0.4:0.5,stroke:type==="tn"?c.grid:col,"stroke-width":type==="tp"?3.5:1.5}));
+        T(svg,String(CM0[i][j]),{x:x0+j*cw+cw/2,y:y0+i*ch+ch/2+9,"text-anchor":"middle","font-family":MONO,"font-size":26,fill:c.ink,"font-weight":"600"});
+        T(svg,type.toUpperCase(),{x:x0+j*cw+12,y:y0+i*ch+22,"font-family":MONO,"font-size":10,fill:type==="tn"?c.soft:c.ink});
+      }
+      const ly=y0+ch*3+34;
+      [["TP · the diagonal cell",c.A],["FP · rest of the column",c.hi],["FN · rest of the row",c.B],["TN · everything else",c.grid]].forEach((l,i)=>{
+        svg.appendChild(el("rect",{x:x0+i*176-10,y:ly-10,width:14,height:12,rx:3,fill:l[1]}));
+        T(svg,l[0],{x:x0+i*176+10,y:ly,"font-family":MONO,"font-size":9,fill:c.soft});
+      });
+      T(svg,"class "+CN[k]+" as “positive”:  TP "+cur.tp+"   FP "+cur.fp+"   FN "+cur.fn+"   TN "+cur.tn,{x:x0-60,y:ly+30,"font-family":MONO,"font-size":12,fill:c.ink});
+      readout(ro,[["class",CN[k]],["TP",String(cur.tp)],["FP",String(cur.fp)],["FN",String(cur.fn)],["TN",String(cur.tn)],
+                  ["precision",pc(cur.m.prec),"teal"],["recall",pc(cur.m.rec),"teal"],["F1",pc(cur.m.f1)],["support",String(cur.sup)]]);
+      bs.forEach((b,i)=>b.setAttribute("aria-pressed",i===k?"true":"false"));
+    }
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I4 · THREE AVERAGES
+  ================================================================ */
+  (function averages(){
+    const svg=document.getElementById("avg-svg"), ro=document.getElementById("avg-readout");
+    const aIn=document.getElementById("avg-a"), aV=document.getElementById("avg-a-v");
+    const bp=document.getElementById("avg-p"), br=document.getElementById("avg-r"), bf=document.getElementById("avg-f");
+    let metric="prec";
+    bp.addEventListener("click",function(){metric="prec";draw();}); br.addEventListener("click",function(){metric="rec";draw();}); bf.addEventListener("click",function(){metric="f1";draw();});
+    aIn.addEventListener("input",draw);
+    function draw(){
+      const c=pal(), s=+aIn.value; aV.textContent=s.toFixed(1);
+      const M=CM0.map(r=>r.slice()); M[0]=M[0].map(v=>Math.round(v*s));
+      const pcs=perClass(M), vals=pcs.map(p=>p.m[metric]||0), sup=pcs.map(p=>p.sup), tot=sup.reduce((a,b)=>a+b,0);
+      const macro=mean(vals), weighted=vals.reduce((a,v,i)=>a+v*sup[i],0)/tot;
+      const TP=pcs.reduce((a,p)=>a+p.tp,0), FP=pcs.reduce((a,p)=>a+p.fp,0), FN=pcs.reduce((a,p)=>a+p.fn,0);
+      const micro={prec:TP/(TP+FP),rec:TP/(TP+FN),f1:2*TP/(2*TP+FP+FN)}[metric];
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const P={x0:80,x1:620,y0:50,y1:380}, Y=v=>P.y1-v*(P.y1-P.y0);
+      const NAME={prec:"precision",rec:"recall",f1:"F1"}[metric];
+      T(svg,NAME+" for each class, and three ways to average it",{x:P.x0,y:34,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      [0,0.5,1].forEach(v=>T(svg,String(v),{x:P.x0-8,y:Y(v)+4,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft}));
+      vals.forEach((v,i)=>{
+        const x=P.x0+40+i*160, w=90, h=v*(P.y1-P.y0);
+        svg.appendChild(el("rect",{x:x,y:P.y1-h,width:w,height:h,rx:5,fill:i===0?c.A:c.B,opacity:0.85}));
+        T(svg,fmt(v,3),{x:x+w/2,y:P.y1-h-8,"text-anchor":"middle","font-family":MONO,"font-size":12,fill:c.ink});
+        T(svg,"class "+CN[i],{x:x+w/2,y:P.y1+18,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:c.ink});
+        T(svg,"support "+sup[i],{x:x+w/2,y:P.y1+34,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});
+      });
+      [["macro",macro,c.hi,"7 4"],["weighted",weighted,c.ink,"2 4"],["micro",micro,c.soft,"12 4"]].forEach((a,i)=>{
+        L(svg,P.x0,Y(a[1]),P.x1,Y(a[1]),a[2],2.2,a[3]);
+        T(svg,a[0]+" "+fmt(a[1],3),{x:P.x1+10,y:Y(weighted)+4+(i-1)*16,"font-family":MONO,"font-size":11,fill:a[2]});
+      });
+      readout(ro,[["class A size","×"+s.toFixed(1)+" ("+sup[0]+" rows)"],["macro",fmt(macro,3),"warn"],["weighted",fmt(weighted,3),"teal"],["micro",fmt(micro,3)],
+                  ["macro − weighted",fmt(macro-weighted,3)]]);
+      bp.setAttribute("aria-pressed",metric==="prec"?"true":"false"); br.setAttribute("aria-pressed",metric==="rec"?"true":"false"); bf.setAttribute("aria-pressed",metric==="f1"?"true":"false");
+    }
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I5 · ROC CURVE
+  ================================================================ */
+  (function rocCurve(){
+    const svg=document.getElementById("roc-svg"), ro=document.getElementById("roc-readout");
+    const tIn=document.getElementById("roc-t"), sIn=document.getElementById("roc-s"), pIn=document.getElementById("roc-p");
+    const tV=document.getElementById("roc-t-v"), sV=document.getElementById("roc-s-v"), pV=document.getElementById("roc-p-v");
+    const N=400, rnd=mulberry32(91), ZP=[], ZN=[]; for(let i=0;i<N;i++){ZP.push(gaussFrom(rnd));ZN.push(gaussFrom(rnd));}
+    const clip=v=>Math.max(0,Math.min(0.9999,v)), P={x0:90,x1:430,y0:50,y1:390};
+    function draw(){
+      const c=pal(), t=+tIn.value, sp=+sIn.value, pv=+pIn.value; tV.textContent=t.toFixed(2); sV.textContent=sp.toFixed(2); pV.textContent=pv.toFixed(2);
+      const nP=Math.round(N*pv), nN=N-nP;
+      const pos=ZP.slice(0,nP).map(z=>clip(0.5+sp/2+0.15*z)), neg=ZN.slice(0,nN).map(z=>clip(0.5-sp/2+0.15*z));
+      const ths=Array.from(new Set(pos.concat(neg))).sort((a,b)=>b-a), pts=[[0,0]];
+      ths.forEach(th=>{pts.push([neg.filter(v=>v>=th).length/nN,pos.filter(v=>v>=th).length/nP]);});
+      pts.push([1,1]);
+      let auc=0; for(let i=1;i<pts.length;i++) auc+=(pts[i][0]-pts[i-1][0])*(pts[i][1]+pts[i-1][1])/2;
+      const tp=pos.filter(v=>v>=t).length, fp=neg.filter(v=>v>=t).length, tpr=tp/nP, fpr=fp/nN, prec=(tp+fp)?tp/(tp+fp):null;
+      const X=v=>P.x0+v*(P.x1-P.x0), Y=v=>P.y1-v*(P.y1-P.y0);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      T(svg,"ROC curve",{x:P.x0,y:P.y0-14,"font-family":MONO,"font-size":12,fill:c.ink});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      [0,0.5,1].forEach(v=>{T(svg,String(v),{x:X(v),y:P.y1+16,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});T(svg,String(v),{x:P.x0-8,y:Y(v)+4,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});});
+      T(svg,"false positive rate  (1 − specificity)",{x:P.x1,y:P.y1+36,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,"true positive rate (recall)",{x:P.x0-8,y:P.y0-2,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      L(svg,X(0),Y(0),X(1),Y(1),c.grid,1.4,"6 5"); T(svg,"guessing",{x:X(0.62),y:Y(0.52),"font-family":MONO,"font-size":10,fill:c.soft});
+      let d="M"+X(0)+","+Y(0), area="M"+X(0)+","+Y(0);
+      pts.forEach(p=>{d+="L"+X(p[0])+","+Y(p[1]);area+="L"+X(p[0])+","+Y(p[1]);}); area+="L"+X(1)+","+Y(0)+"Z";
+      svg.appendChild(el("path",{d:area,fill:c.A,opacity:0.14}));
+      svg.appendChild(el("path",{d:d,fill:"none",stroke:c.A,"stroke-width":3}));
+      svg.appendChild(el("circle",{cx:X(fpr),cy:Y(tpr),r:8,fill:c.hi,stroke:c.bg,"stroke-width":1.8}));
+      T(svg,"this cut-off",{x:X(fpr)+12,y:Y(tpr)+16,"font-family":MONO,"font-size":10,fill:c.hi});
+      const bx=560,bw=270;
+      T(svg,"at this cut-off, and over all cut-offs",{x:bx,y:60,"font-family":MONO,"font-size":11,fill:c.soft});
+      [["true positive rate",tpr,c.B],["false positive rate",fpr,c.hi],["precision",prec,c.A],["AUC (whole curve)",auc,c.soft]].forEach((r,i)=>{
+        const y=96+i*74;
+        T(svg,r[0],{x:bx,y:y,"font-family":MONO,"font-size":12,fill:c.ink});
+        svg.appendChild(el("rect",{x:bx,y:y+10,width:bw,height:24,rx:5,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:bx,y:y+10,width:Math.max(r[1]===null?0:2,(r[1]||0)*bw),height:24,rx:5,fill:r[2]}));
+        T(svg,pc(r[1]),{x:bx+bw+8,y:y+28,"font-family":MONO,"font-size":12,fill:c.ink});
+      });
+      readout(ro,[["AUC",fmt(auc,3),"teal"],["true positive rate",fmt(tpr,3)],["false positive rate",fmt(fpr,3)],["precision",pc(prec),(prec!==null&&prec<0.5)?"warn":""],
+                  ["positives in the data",Math.round(pv*100)+"%"]]);
+    }
+    [tIn,sIn,pIn].forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+})();
+</script>
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"The chain",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["Counting the outcomes", "Four lenses and two blends", "More than two classes", "Threshold-based"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("chain");
+})();
+</script>
+
+</body>
+</html>

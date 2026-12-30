@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of Time Series</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of Time Series         │
+  │  Siblings: PCA (done) · DBSCAN · Decision Trees · Naive Bayes · …    │
+  │  Shell kept identical to universe_pca.html: token block, masthead,   │
+  │  galaxy strip, section vocabulary, .instrument, footer.              │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6;          /* warm parchment — daytime ground */
+    --surface:#F1EAD8;
+    --surface-2:#F7F1E2;
+    --ink:#2C2318;
+    --ink-soft:#6E5C46;
+    --ink-faint:#94826A;
+    --bronze:#A66E33;       /* primary accent · class A / "near" */
+    --bronze-deep:#7A4E22;
+    --teal:#2F7D6B;         /* second accent · class B / "the other" */
+    --teal-deep:#1F5A4C;
+    --sky:#DCE9F0;          /* a breath of cool — mastheads, nav, hairlines */
+    --sky-soft:#E9F1F6;
+    --sky-line:#AEC8D6;
+    --rule:#C6A97C;
+    --rule-soft:#DAC49E;
+    --panel:#231B0E;        /* instrument canvas — a night window */
+    --panel-2:#2E2413;
+    --panel-grid:#463819;
+    --panel-ink:#ECD9AC;
+    --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14);
+    --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410;         /* Alchemist night, for free */
+      --surface:#221C13;
+      --surface-2:#2B2318;
+      --ink:#EFE6D2;
+      --ink-soft:#C6B594;
+      --ink-faint:#8E7C60;
+      --bronze:#D89B55;
+      --bronze-deep:#E7B87A;
+      --teal:#5FB6A0;
+      --teal-deep:#8BCBBA;
+      --sky:#22303A;
+      --sky-soft:#1B2831;
+      --sky-line:#3B5866;
+      --rule:#5A4526;
+      --rule-soft:#463619;
+      --panel:#0D0A05;
+      --panel-2:#161005;
+      --panel-grid:#382C18;
+      --panel-ink:#ECD9AC;
+      --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45);
+      --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{
+    font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);
+    text-wrap:balance;margin-bottom:.4rem;
+  }
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;
+  }
+  p{margin-bottom:1rem;}
+  p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;}
+  strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--sky-line);
+    background:
+      linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{
+    font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);
+    font-style:italic;max-width:32rem;
+  }
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{
+    font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);
+    padding-left:.7rem;font-style:italic;
+  }
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:var(--rule);outline-offset:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{position:relative;overflow:hidden;border-top:1px solid var(--sky-line);background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);padding:2.4rem 0 2.8rem;}
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+
+  .whatsin{margin-top:1.6rem;}
+  .whatsin h2{font-size:1.15rem;margin-bottom:.7rem;}
+  .whatsin > ul{columns:2;column-gap:3rem;list-style:none;}
+  .whatsin li{break-inside:avoid;font-size:.95rem;line-height:1.5;color:var(--ink-soft);margin-bottom:.45rem;}
+  .whatsin li ul{list-style:disc;margin:.3rem 0 .2rem 1.1rem;}
+  .whatsin li li{margin-bottom:.3rem;}
+  @media (max-width:760px){ .whatsin > ul{columns:1;} }
+
+  .g3{--gc:var(--warn);}
+  .assume-wrap{margin-top:1.2rem;}
+  .alegend{display:flex;flex-wrap:wrap;gap:1.4rem;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.7rem;}
+  .alegend i{display:inline-block;width:.9rem;height:.6rem;border-radius:2px;margin-right:.4rem;vertical-align:middle;}
+  .alegend i.tr{background:var(--bronze);} .alegend i.va{background:var(--teal);} .alegend i.te{background:var(--warn);}
+  .aband{margin-bottom:.95rem;}
+  .aband-t{font-family:"Cinzel",serif;font-size:.9rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);margin-bottom:.45rem;}
+  .aband-t em{font-family:"EB Garamond",serif;font-style:italic;font-weight:400;color:var(--ink-soft);font-size:.92rem;}
+  .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,15rem));gap:.8rem;}
+  .acards.five{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .scard{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:.45rem .7rem .65rem;}
+  .scard svg{display:block;width:100%;height:auto;margin-bottom:.15rem;}
+  .scard .tr{fill:var(--bronze);} .scard .va{fill:var(--teal);} .scard .te{fill:var(--warn);}
+  .scard .lb{font-family:"IBM Plex Mono",monospace;font-size:7px;fill:var(--ink-soft);}
+  .scard h4{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;margin-bottom:.1rem;}
+  .scard p{font-size:.8rem;line-height:1.35;color:var(--ink-soft);margin:0;}
+  @media (max-width:900px){ .acards.five{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));} }
+
+  .assume{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;}
+  .acard{background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--bronze);border-radius:6px;padding:.8rem .9rem .9rem;}
+  .acard.bonus{border-top-color:var(--teal);}
+  .acard h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.25rem;color:var(--ink);}
+  .acard .what{font-size:.88rem;color:var(--ink-soft);font-style:italic;margin-bottom:.45rem;}
+  .acard dl{display:grid;grid-template-columns:4.2rem 1fr;gap:.25rem .6rem;}
+  .acard dt{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);padding-top:.22rem;}
+  .acard dd{font-size:.82rem;line-height:1.35;color:var(--ink-soft);}
+  .assume-wrap h2{font-size:1.15rem;margin-bottom:.7rem;}
+
+  .fmap{display:grid;grid-template-columns:9rem repeat(3,minmax(0,1fr));gap:.8rem;align-items:start;}
+  .fm-h{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);padding-bottom:.2rem;border-bottom:1px solid var(--rule-soft);}
+  .fm-h em,.fm-r em{display:block;font-family:"EB Garamond",serif;font-style:italic;font-weight:400;color:var(--ink-soft);font-size:.86rem;letter-spacing:0;}
+  .fm-corner{border:0;}
+  .fm-r{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;color:var(--teal-deep);padding-top:.5rem;}
+  .fm-c{display:flex;flex-direction:column;gap:.8rem;}
+  .fm-empty{border:1px dashed var(--rule-soft);border-radius:6px;min-height:5rem;align-items:center;justify-content:center;color:var(--ink-faint);font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;}
+  .chain .node code{white-space:nowrap;}
+  .g4{--gc:var(--teal-deep);} .g5{--gc:var(--bronze-deep);} .g6{--gc:var(--ink);}
+  .mchains{padding-top:.2rem;}
+  .mpanel{display:none;} .mpanel.on{display:block;}
+  .mpanel .instrument{margin-top:.6rem;}
+  .mpanel .canvas-wrap svg{max-height:none;}
+  .mq{font-style:italic;color:var(--ink-soft);margin:.1rem 0 0;font-size:1.05rem;}
+  .mrow{grid-template-columns:repeat(3,minmax(0,1fr));padding:1.4rem .2rem 1.6rem;}
+  .mrow .gtag{display:none;}
+  .mrow .node + .node::before{content:"";position:absolute;left:-2.9rem;top:2.3rem;width:2.5rem;border-top:2px solid var(--bronze);opacity:.55;}
+  .mrow .node + .node::after{content:"";position:absolute;left:-.62rem;top:calc(2.3rem - 5px);border:5px solid transparent;border-left:7px solid var(--bronze);opacity:.55;}
+  @media (max-width:900px){ .mrow{grid-template-columns:1fr;} .mrow .node + .node::before,.mrow .node + .node::after{display:none;} }
+  .scard .try{display:inline-block;margin-top:.5rem;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.2rem .5rem;}
+  .scard .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .scard .try::before{content:"↓ ";}
+  .fm-note{list-style:disc;margin:.2rem 0 0 1.2rem;font-size:.95rem;line-height:1.5;color:var(--ink-soft);}
+  .fm-note li{margin-bottom:.35rem;}
+  .cmp-wrap{overflow-x:auto;}
+  table.cmp{border-collapse:collapse;width:100%;min-width:46rem;font-size:.86rem;line-height:1.35;}
+  table.cmp th,table.cmp td{border:1px solid var(--rule-soft);padding:.4rem .55rem;text-align:left;vertical-align:top;color:var(--ink-soft);}
+  table.cmp thead th{font-family:"Cinzel",serif;font-size:.8rem;color:var(--bronze-deep);background:var(--surface);}
+  table.cmp tbody th{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-deep);background:var(--surface);white-space:nowrap;}
+  table.cmp code{font-size:.78rem;}
+  @media (max-width:900px){ .fmap{grid-template-columns:1fr;} .fm-corner{display:none;} .fm-r{padding-top:.8rem;} }
+
+  .wf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.5rem;margin-top:.2rem;}
+  .wfb{position:relative;background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc,var(--bronze));border-radius:8px;padding:.7rem .8rem .8rem;}
+  .wfb::after{content:"\2192";position:absolute;right:-1.2rem;top:1rem;color:var(--bronze);opacity:.7;font-family:"IBM Plex Mono",monospace;}
+  .wfb:last-child::after{display:none;}
+  .wfb .num{display:inline-flex;width:1.6rem;height:1.6rem;align-items:center;justify-content:center;border:1.5px solid var(--gc,var(--bronze));border-radius:50%;font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--gc,var(--bronze));margin-bottom:.3rem;}
+  .wfb h4{font-size:.98rem;line-height:1.25;margin:.1rem 0 .3rem;color:var(--ink);}
+  .wfb p{font-size:.86rem;line-height:1.35;color:var(--ink-soft);margin:0 0 .4rem;}
+  .wfb .try,.wfnote .try{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.2rem .5rem;}
+  .wfb .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .wfb .try::before{content:"\2193 ";}
+  .wfnote{font-size:.92rem;color:var(--ink-soft);margin:.9rem 0 0;font-style:italic;}
+  table.fp{border-collapse:collapse;width:100%;min-width:36rem;}
+  table.fp th,table.fp td{border:1px solid var(--rule-soft);padding:.45rem .7rem;text-align:left;vertical-align:middle;}
+  table.fp thead th{font-family:"Cinzel",serif;font-size:.8rem;color:var(--bronze-deep);background:var(--surface);}
+  table.fp tbody th{font-family:"Cinzel",serif;font-size:.9rem;color:var(--ink);background:var(--surface);width:13rem;}
+  table.fp tbody th em{display:block;font-family:"EB Garamond",serif;font-weight:400;font-size:.86rem;color:var(--ink-soft);}
+  table.fp td svg{width:150px;height:auto;display:block;}
+  table.fp td span{display:block;font-size:.8rem;color:var(--ink-soft);margin-top:.15rem;}
+  .fp-note{font-size:.9rem;color:var(--ink-soft);margin:.6rem 0 0;}
+  .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:.8rem;}
+  .wd{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:.55rem .75rem .65rem;}
+  .wd h4{font-family:"Cinzel",serif;font-size:.9rem;font-weight:600;margin:0 0 .15rem;color:var(--bronze-deep);}
+  .wd p{font-size:.86rem;line-height:1.35;color:var(--ink-soft);margin:0;}
+  @media (max-width:1100px){ .wf{grid-template-columns:repeat(3,minmax(0,1fr));} .wfb::after{display:none;} }
+  @media (max-width:640px){ .wf{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <a class="chip" href="universe_trees.html" data-galaxy="trees">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <span class="chip here">Time Series</span> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation & Regression Metrics</a> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 13</span>
+    <h1>The Galaxy of Time Series</h1>
+    <p class="ess">A time series is data in order, so each value <span class="key">leans on the ones before it</span>. The work: see how long that memory is, make the series steady, pick a model that matches the memory, and forecast the end it has not seen.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= WORKFLOW MAP ================= -->
+<section id="atlas" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The workflow</span>
+    <h2>From a raw series to a forecast</h2>
+    <p>Six questions, always in this order.</p>
+  </div>
+  <div class="wrap">
+    <div class="wf">
+      <div class="wfb g1"><span class="num">1</span><h4>What does it look like?</h4><p>time plot, rolling mean, trend and season</p><a class="try" href="#" data-go-step="0">see its chain</a></div>
+      <div class="wfb g2"><span class="num">2</span><h4>Is it steady?</h4><p>Dickey–Fuller test, differencing</p><a class="try" href="#" data-go-step="2">see its chain</a></div>
+      <div class="wfb g0"><span class="num">3</span><h4>How long is its memory?</h4><p>ACF and PACF</p><a class="try" href="#" data-go-step="1">see its chain</a></div>
+      <div class="wfb g1"><span class="num">4</span><h4>Which model?</h4><p>AR, MA or both: read the fingerprints</p><a class="try" href="#" data-go-step="4">see its chain</a></div>
+      <div class="wfb g2"><span class="num">5</span><h4>Is anything left over?</h4><p>check that the residuals are noise</p><a class="try" href="#" data-go-step="5">see its chain</a></div>
+      <div class="wfb g0"><span class="num">6</span><h4>How good is the forecast?</h4><p>hold out the end, beat the naive guess</p><a class="try" href="#" data-go-step="6">see its chain</a></div>
+    </div>
+    <p class="wfnote">Before step 1: clean the series (outliers, gaps) and be careful when comparing two series. <a href="#" data-go-step="3">see that chain</a></p>
+
+    <div class="aband" style="margin-top:1.4rem">
+      <h3 class="aband-t">The fingerprints <em>· read the two bar charts, name the model</em></h3>
+      <div class="cmp-wrap">
+      <table class="fp">
+        <thead><tr><th>the series behaves like</th><th>ACF</th><th>PACF</th></tr></thead>
+        <tbody>
+          <tr><th>AR(p)<em>today leans on past <em>values</em></em></th><td><svg viewBox="0 0 150 64" aria-hidden="true"><rect x="6" y="26.2" width="138" height="11.5" fill="var(--bronze)" opacity=".14"/><line x1="6" y1="32.0" x2="144" y2="32.0" stroke="var(--ink-faint)" stroke-width="1"/><rect x="7.5" y="9.0" width="14.2" height="23.0" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="24.8" y="16.0" width="14.2" height="16.0" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="42.0" y="20.5" width="14.2" height="11.5" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="59.2" y="23.7" width="14.2" height="8.3" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="76.5" y="26.2" width="14.2" height="5.8" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="93.8" y="27.8" width="14.2" height="4.2" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="111.0" y="29.1" width="14.2" height="2.9" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="128.2" y="30.1" width="14.2" height="1.9" rx="1.5" fill="var(--ink-faint)" opacity=".6"/></svg><span>fades gradually</span></td><td><svg viewBox="0 0 150 64" aria-hidden="true"><rect x="6" y="26.2" width="138" height="11.5" fill="var(--bronze)" opacity=".14"/><line x1="6" y1="32.0" x2="144" y2="32.0" stroke="var(--ink-faint)" stroke-width="1"/><rect x="7.5" y="9.0" width="14.2" height="23.0" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="24.8" y="31.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="42.0" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="59.2" y="31.7" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="76.5" y="31.4" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="93.8" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="111.0" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="128.2" y="31.7" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/></svg><span>stops after lag p</span></td></tr>
+          <tr><th>MA(q)<em>today leans on past <em>shocks</em></em></th><td><svg viewBox="0 0 150 64" aria-hidden="true"><rect x="6" y="26.2" width="138" height="11.5" fill="var(--bronze)" opacity=".14"/><line x1="6" y1="32.0" x2="144" y2="32.0" stroke="var(--ink-faint)" stroke-width="1"/><rect x="7.5" y="16.0" width="14.2" height="16.0" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="24.8" y="31.4" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="42.0" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="59.2" y="31.7" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="76.5" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="93.8" y="31.4" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="111.0" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="128.2" y="31.7" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/></svg><span>stops after lag q</span></td><td><svg viewBox="0 0 150 64" aria-hidden="true"><rect x="6" y="26.2" width="138" height="11.5" fill="var(--bronze)" opacity=".14"/><line x1="6" y1="32.0" x2="144" y2="32.0" stroke="var(--ink-faint)" stroke-width="1"/><rect x="7.5" y="16.0" width="14.2" height="16.0" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="24.8" y="32.0" width="14.2" height="10.6" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="42.0" y="25.6" width="14.2" height="6.4" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="59.2" y="32.0" width="14.2" height="3.8" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="76.5" y="29.8" width="14.2" height="2.2" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="93.8" y="32.0" width="14.2" height="1.3" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="111.0" y="31.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="128.2" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/></svg><span>fades gradually</span></td></tr>
+          <tr><th>ARMA (both)<em>a mix of the two</em></th><td><svg viewBox="0 0 150 64" aria-hidden="true"><rect x="6" y="26.2" width="138" height="11.5" fill="var(--bronze)" opacity=".14"/><line x1="6" y1="32.0" x2="144" y2="32.0" stroke="var(--ink-faint)" stroke-width="1"/><rect x="7.5" y="12.8" width="14.2" height="19.2" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="24.8" y="19.2" width="14.2" height="12.8" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="42.0" y="23.7" width="14.2" height="8.3" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="59.2" y="26.6" width="14.2" height="5.4" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="76.5" y="28.5" width="14.2" height="3.5" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="93.8" y="29.8" width="14.2" height="2.2" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="111.0" y="30.4" width="14.2" height="1.6" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="128.2" y="31.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/></svg><span>fades gradually</span></td><td><svg viewBox="0 0 150 64" aria-hidden="true"><rect x="6" y="26.2" width="138" height="11.5" fill="var(--bronze)" opacity=".14"/><line x1="6" y1="32.0" x2="144" y2="32.0" stroke="var(--ink-faint)" stroke-width="1"/><rect x="7.5" y="12.8" width="14.2" height="19.2" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="24.8" y="25.6" width="14.2" height="6.4" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="42.0" y="32.0" width="14.2" height="4.8" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="59.2" y="28.8" width="14.2" height="3.2" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="76.5" y="32.0" width="14.2" height="2.2" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="93.8" y="30.4" width="14.2" height="1.6" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="111.0" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="128.2" y="31.4" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/></svg><span>fades gradually</span></td></tr>
+          <tr><th>Needs differencing<em>it drifts (d &gt; 0)</em></th><td><svg viewBox="0 0 150 64" aria-hidden="true"><rect x="6" y="26.2" width="138" height="11.5" fill="var(--bronze)" opacity=".14"/><line x1="6" y1="32.0" x2="144" y2="32.0" stroke="var(--ink-faint)" stroke-width="1"/><rect x="7.5" y="1.0" width="14.2" height="31.0" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="24.8" y="1.9" width="14.2" height="30.1" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="42.0" y="2.9" width="14.2" height="29.1" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="59.2" y="3.8" width="14.2" height="28.2" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="76.5" y="4.8" width="14.2" height="27.2" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="93.8" y="5.8" width="14.2" height="26.2" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="111.0" y="6.7" width="14.2" height="25.3" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="128.2" y="7.7" width="14.2" height="24.3" rx="1.5" fill="var(--bronze)" opacity="1"/></svg><span>starts near 1, shrinks very slowly</span></td><td><svg viewBox="0 0 150 64" aria-hidden="true"><rect x="6" y="26.2" width="138" height="11.5" fill="var(--bronze)" opacity=".14"/><line x1="6" y1="32.0" x2="144" y2="32.0" stroke="var(--ink-faint)" stroke-width="1"/><rect x="7.5" y="1.0" width="14.2" height="31.0" rx="1.5" fill="var(--bronze)" opacity="1"/><rect x="24.8" y="31.4" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="42.0" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="59.2" y="31.7" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="76.5" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="93.8" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="111.0" y="31.7" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/><rect x="128.2" y="32.0" width="14.2" height="1.0" rx="1.5" fill="var(--ink-faint)" opacity=".6"/></svg><span>one big bar at lag 1</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="fp-note">Bars outside the shaded band count; the others are probably chance. Ignore lag 0 (always 1). Read these on the <em>steady</em> series: difference first if it drifts. <a href="#" data-go-step="5">practise reading them</a></p>
+    </div>
+
+    <div class="aband" style="margin-top:1.2rem">
+      <h3 class="aband-t">Words in plain English</h3>
+      <div class="words">
+      <div class="wd"><h4>Lag</h4><p>How many steps back. “Lag 3” means three steps ago.</p></div>
+      <div class="wd"><h4>Shock (ε)</h4><p>The new random surprise that arrives at each step.</p></div>
+      <div class="wd"><h4>Stationary</h4><p>Steady: the average and the spread do not drift over time.</p></div>
+      <div class="wd"><h4>Difference</h4><p>The change from the last value, instead of the value itself.</p></div>
+      <div class="wd"><h4>Order (p, q)</h4><p>How many steps back a model looks: p for values, q for shocks.</p></div>
+      <div class="wd"><h4>Residual</h4><p>What the model failed to explain: actual minus fitted.</p></div>
+      <div class="wd"><h4>Hold-out</h4><p>The end of the series, kept aside to test a forecast honestly.</p></div>
+      </div>
+    </div>
+
+    <div class="aband" style="margin-top:1.2rem">
+      <h3 class="aband-t">In code</h3>
+      <div class="cmp-wrap">
+      <table class="cmp">
+        <thead><tr><th>question</th><th>tool</th><th>statsmodels / pandas</th></tr></thead>
+        <tbody>
+          <tr><th>look</th><td>time plot, rolling mean, decomposition</td><td><code>series.rolling(12, center=True).mean()</code>, <code>seasonal_decompose</code></td></tr>
+          <tr><th>steady?</th><td>test, then difference</td><td><code>adfuller(s)</code>, <code>s.diff()</code></td></tr>
+          <tr><th>memory</th><td>autocorrelation plots</td><td><code>plot_acf</code>, <code>plot_pacf</code></td></tr>
+          <tr><th>model</th><td>ARIMA(p, d, q)</td><td><code>ARIMA(s, order=(p, d, q)).fit()</code></td></tr>
+          <tr><th>check</th><td>residual diagnostics</td><td><code>res.plot_diagnostics()</code>, <code>plot_acf(res.resid)</code></td></tr>
+          <tr><th>forecast</th><td>hold out, forecast, score</td><td><code>res.forecast(steps=len(test))</code>, then RMSE</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAINS ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Chains and instruments</span>
+    <h2>A short chain and an instrument for each step of the workflow</h2>
+    <p>Pick a topic to see its chain, with its instrument right below.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <div class="act-head">
+      <span class="k">Group 1</span>
+      <h3>See it</h3>
+      <p class="q">Before any model: what does the series look like?</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>A series with an order</h4>
+        <p>Values recorded one after another, usually at regular intervals. The order is part of the data, and <strong>neighbours are related</strong>: a hot day is usually followed by a hot day. So you cannot shuffle the rows or split them at random.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What does it look like?</p></div>
+      <div class="node reveal"><span class="num">2</span><h4>Trend, season, noise</h4>
+        <p><strong>Trend</strong>: a long-term direction. <strong>Season</strong>: a pattern that repeats at a fixed period. <strong>Noise</strong>: what is left. Decomposition splits a series into <code>y = trend + season + residual</code>. Start with a plain time plot.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How do I see the trend through the wiggle?</p>
+        <a class="try" href="#i-see">try it · Trend, season, noise</a></div>
+      <div class="node reveal"><span class="num">3</span><h4>Smoothing is not the MA model</h4>
+        <p>A <strong>rolling mean</strong> averages a sliding window of values to reveal the trend. A window equal to the season length cancels the season. It shares its name with the moving-average <em>model</em> later, but it is a different thing: this one just looks at the data.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 2</span>
+      <h3>Measure the memory</h3>
+      <p class="q">How strongly does today depend on k steps ago?</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">4</span><h4>ACF: today against k steps ago</h4>
+        <p>Shift the series back <em>k</em> steps and correlate it with itself. That number is the <strong>autocorrelation at lag k</strong>. Do it for lags 1, 2, 3… and you have the ACF plot. <em>Ignore the bar at lag 0</em>: it is always 1.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What is the direct part of the link?</p>
+        <a class="try" href="#i-lag">try it · Lag explorer</a></div>
+      <div class="node reveal"><span class="num">5</span><h4>PACF: the direct link</h4>
+        <p>The ACF at lag 3 mixes the direct link with the chain through lags 1 and 2. The <strong>PACF</strong> removes the in-between lags and keeps only the <em>direct</em> link at each lag.</p></div>
+      <div class="node reveal"><span class="num">6</span><h4>Reading the bars</h4>
+        <p>The <strong>shaded band</strong> is what pure noise would give (95%). Bars outside it matter; bars inside are probably chance. A trend gives a slow decay in the ACF; a season gives bumps at the period (12, 24… for monthly data).</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 3</span>
+      <h3>Make it steady</h3>
+      <p class="q">Most models need a series that does not drift.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">7</span><h4>Stationary means steady</h4>
+        <p>A <strong>stationary</strong> series has about the same average and spread all the way through. A trend breaks that. Models like AR and MA assume steadiness, so a drifting series has to be fixed first.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How do I check?</p></div>
+      <div class="node reveal"><span class="num">8</span><h4>The ADF test</h4>
+        <p>The <strong>augmented Dickey–Fuller</strong> test starts from “the series is <em>not</em> steady” (a unit root). A <strong>p-value below 0.05</strong> rejects that: call it stationary. A high p-value (near 1) means it still drifts.</p>
+        <p class="forces"><b>Opens</b> &nbsp;And if it drifts?</p></div>
+      <div class="node reveal"><span class="num">9</span><h4>Differencing</h4>
+        <p>Replace the values with their <strong>changes</strong>: <code>y(t) − y(t−1)</code>. A straight trend becomes flat after one difference; a bending one needs two. Usually d is 0, 1 or 2. <em>Don’t over-difference</em>: it adds noise.</p>
+        <a class="try" href="#i-diff">try it · Differencing</a></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 4</span>
+      <h3>Clean and compare</h3>
+      <p class="q">Real series have spikes, gaps, and tempting comparisons.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">10</span><h4>Outliers</h4>
+        <p>Flag points more than <strong>3 standard deviations</strong> from the mean, or just look at the plot. Then remove them, replace them (the mean of the two neighbours), or use a method that is robust to them.</p></div>
+      <div class="node reveal"><span class="num">11</span><h4>Missing values</h4>
+        <p>A gap hurts more in a time series because the regular spacing is the point. Fill it with the <strong>last value</strong> (forward fill), the <strong>next value</strong> (backward fill), a <strong>straight line between neighbours</strong> (interpolation), or drop it.</p></div>
+      <div class="node reveal"><span class="num">12</span><h4>Comparing two series</h4>
+        <p><strong>Pearson correlation</strong> runs from −1 to 1. But two series that both trend will look related even when they are not: a <strong>spurious correlation</strong>. The fix is to <strong>difference both</strong> first and correlate the changes.</p>
+        <a class="try" href="#i-spur">try it · Spurious correlation</a></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 5</span>
+      <h3>Two kinds of memory</h3>
+      <p class="q">Two ways a series can lean on its past.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">13</span><h4>MA: it remembers shocks</h4>
+        <p><code>y = ε + θ·ε(t−1) + …</code> Today is the mean plus today’s surprise plus a share of the last <em>q</em> surprises. A shock is felt for <em>q</em> steps and then <strong>forgotten</strong>. Not the same as the smoothing in the first chain.</p>
+        <p class="forces"><b>Opens</b> &nbsp;And the other kind?</p></div>
+      <div class="node reveal"><span class="num">14</span><h4>AR: it remembers values</h4>
+        <p><code>y = φ·y(t−1) + … + ε</code> Today is a share of the last <em>p</em> values plus a surprise. A shock <strong>never fully leaves</strong>: it fades like an echo. For AR(1) you need |φ| &lt; 1 to stay steady.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How can I tell them apart?</p></div>
+      <div class="node reveal"><span class="num">15</span><h4>The fingerprints</h4>
+        <p><strong>MA(q)</strong>: the ACF <em>stops</em> after lag q, the PACF fades. <strong>AR(p)</strong>: the PACF <em>stops</em> after lag p, the ACF fades. Memorise nothing: just ask which of the two plots has the sharp stop.</p>
+        <a class="try" href="#i-echo">try it · Shock echo</a></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 6</span>
+      <h3>ARIMA: choose p, d, q</h3>
+      <p class="q">One model with three dials.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">16</span><h4>Difference, then AR and MA</h4>
+        <p><strong>ARIMA(p, d, q)</strong>: difference d times (the “I”), then fit an AR of order p and an MA of order q. <code>(p,0,0)</code> is an AR, <code>(0,0,q)</code> an MA, <code>(p,1,0)</code> an AR on the changes. That is why the code uses <code>ARIMA</code> for all of them.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How do I pick the numbers?</p></div>
+      <div class="node reveal"><span class="num">17</span><h4>Reading the plots</h4>
+        <p><strong>d</strong>: a visible trend → 1; still bending → 2; confirm with the ADF test. Then, on the differenced series: ACF stops → MA; PACF stops → AR; both fade → a mix. Automatic tools exist, but this is what they do.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How do I know the fit is good?</p>
+        <a class="try" href="#i-name">try it · Name the model</a></div>
+      <div class="node reveal"><span class="num">18</span><h4>Check the residuals</h4>
+        <p>A good model has <em>used up</em> the pattern, so what is left should be noise: no bars outside the band in the residual ACF, a bell-shaped histogram, points near the line in the Q–Q plot. Spikes mean it missed something.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 7</span>
+      <h3>Forecast and judge</h3>
+      <p class="q">A forecast is only believable if it was tested on data the model never saw.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">19</span><h4>Split by time</h4>
+        <p>Train on the <strong>first</strong> part, test on the <strong>last</strong> part. Never shuffle: a random split lets the future leak into training. <code>forecast()</code> is for the unseen future; <code>predict()</code> can also give in-sample fits.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How do I score it?</p>
+        <a class="try" href="#i-fcst">try it · Forecast and judge</a></div>
+      <div class="node reveal"><span class="num">20</span><h4>Score it</h4>
+        <p><strong>MAE</strong> (typical miss), <strong>RMSE</strong> (big misses count more), <strong>MAPE</strong> (percent error; breaks when actual values are near 0). Always compare with a <strong>naive baseline</strong>: repeat the last value. If you cannot beat it, the model is not earning its complexity.</p></div>
+      <div class="node reveal"><span class="num">21</span><h4>Look at the forecast</h4>
+        <p>Plot forecast against actual, and plot the residuals over time. A pattern in either, such as errors growing with the level, means a missing piece or a needed transformation.</p></div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Seven things to turn with your hands</h2>
+    <p>Each is moved into the chain it belongs to.</p>
+  </div>
+  <div class="wrap">
+
+    <div class="instrument" id="i-see">
+      <header>
+        <span class="tag">Links 2–3 · trend, season, noise and the rolling mean</span>
+        <h3>Trend, season, noise</h3>
+        <p>A series is built from a trend, a yearly wiggle and noise. The bronze line is a rolling mean. Set the window to 12 (one full season) and the wiggle cancels, leaving the trend. Make it very small and it follows the noise; very large and it flattens the real trend.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="tr-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A noisy monthly series with a seasonal wiggle, the true trend dashed, and a rolling mean in bronze."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="tr-slope">trend (rise per step) <b><span id="tr-slope-v">0.1</span></b></label><input type="range" id="tr-slope" min="0" max="0.3" value="0.1" step="0.01" /></div>
+        <div class="ctl"><label for="tr-season">season swing <b><span id="tr-season-v">2</span></b></label><input type="range" id="tr-season" min="0" max="4" value="2" step="0.1" /></div>
+        <div class="ctl"><label for="tr-noise">noise <b><span id="tr-noise-v">1</span></b></label><input type="range" id="tr-noise" min="0" max="3" value="1" step="0.1" /></div>
+        <div class="ctl teal"><label for="tr-win">rolling-mean window <b><span id="tr-win-v">12</span></b></label><input type="range" id="tr-win" min="1" max="36" value="12" step="1" /></div>
+      </div>
+      <div class="readout" id="tr-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-lag">
+      <header>
+        <span class="tag">Links 4–6 · ACF and PACF</span>
+        <h3>Lag explorer</h3>
+        <p>Every dot pairs the value <em>k steps ago</em> (across) with the value now (up). The slant of the cloud is the autocorrelation at lag k. Move k and watch the highlighted bar on the right. For this simple series the ACF fades like φ<sup>k</sup>, while the PACF has only one real bar.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="lg-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A scatter plot of values against the values k steps earlier, and a bar chart of the ACF or PACF with the chosen lag highlighted."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="lg-phi">how much of yesterday carries over (φ) <b><span id="lg-phi-v">0.7</span></b></label><input type="range" id="lg-phi" min="-0.9" max="0.95" value="0.7" step="0.05" /></div>
+        <div class="ctl teal"><label for="lg-k">lag k <b><span id="lg-k-v">1</span></b></label><input type="range" id="lg-k" min="1" max="12" value="1" step="1" /></div>
+        <div class="ctl"><label>bar chart</label><div style="display:flex;gap:.4rem">
+            <button class="btn" id="lg-a" type="button" aria-pressed="true">ACF</button>
+            <button class="btn" id="lg-p" type="button" aria-pressed="false">PACF</button>
+            </div></div>
+      </div>
+      <div class="readout" id="lg-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-diff">
+      <header>
+        <span class="tag">Links 7–9 · stationarity and differencing</span>
+        <h3>Differencing</h3>
+        <p>Pick a kind of series, then take differences. A steady series stays steady. A trend makes the two halves sit at different levels (the dashed lines) until you difference it. A bending trend needs two. Taking too many differences on a steady series only inflates the spread.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="df-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A series after some differences, dashed lines for the average of each half, its ACF as bars, and a steady or drifting verdict."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>kind of series</label><div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <button class="btn" id="df-steady" type="button" aria-pressed="true">steady</button>
+            <button class="btn" id="df-trend" type="button" aria-pressed="false">straight trend</button>
+            <button class="btn" id="df-bend" type="button" aria-pressed="false">bending trend</button>
+            <button class="btn" id="df-walk" type="button" aria-pressed="false">random walk</button>
+            </div></div>
+        <div class="ctl teal"><label for="df-d">differences taken <b><span id="df-d-v">0</span></b></label><input type="range" id="df-d" min="0" max="2" value="0" step="1" /></div>
+      </div>
+      <div class="readout" id="df-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-spur">
+      <header>
+        <span class="tag">Link 12 · comparing two series</span>
+        <h3>Spurious correlation</h3>
+        <p>Two series that have <em>nothing</em> to do with each other, each just drifting. Look at their levels and they often seem strongly related. Switch to their changes and the false relationship disappears. The histogram shows 300 different random pairs.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="sp-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Two unrelated drifting series, their correlation, and a histogram of the correlation across three hundred random pairs."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>compare</label><div style="display:flex;gap:.4rem">
+            <button class="btn" id="sp-lvl" type="button" aria-pressed="true">the levels</button>
+            <button class="btn" id="sp-dif" type="button" aria-pressed="false">the changes</button>
+            </div></div>
+        <div class="ctl"><label>&nbsp;</label><button class="btn" id="sp-new" type="button">next pair</button></div>
+      </div>
+      <div class="readout" id="sp-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-echo">
+      <header>
+        <span class="tag">Links 13–15 · MA, AR and their fingerprints</span>
+        <h3>Shock echo</h3>
+        <p>One shock at time 0. In an <strong>MA</strong> model its effect lasts exactly <em>q</em> steps and then is gone. In an <strong>AR</strong> model it fades gradually, forever. The bar charts on the right are the ACF and PACF of a long series made this way: one of them stops, and which one tells you the model.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="ec-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Bars showing the effect of a single shock over time, and the ACF and PACF of a long simulated series."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>kind</label><div style="display:flex;gap:.4rem">
+            <button class="btn" id="ec-ma" type="button" aria-pressed="false">MA (shocks)</button>
+            <button class="btn" id="ec-ar" type="button" aria-pressed="true">AR (values)</button>
+            </div></div>
+        <div class="ctl"><label>order</label><div style="display:flex;gap:.4rem">
+            <button class="btn" id="ec-o1" type="button" aria-pressed="true">1</button>
+            <button class="btn" id="ec-o2" type="button" aria-pressed="false">2</button>
+            </div></div>
+        <div class="ctl"><label for="ec-c1">first coefficient <b><span id="ec-c1-v">0.8</span></b></label><input type="range" id="ec-c1" min="-0.9" max="0.9" value="0.8" step="0.05" /></div>
+        <div class="ctl teal"><label for="ec-c2">second coefficient <b><span id="ec-c2-v">-0.3</span></b></label><input type="range" id="ec-c2" min="-0.5" max="0.5" value="-0.3" step="0.05" /></div>
+      </div>
+      <div class="readout" id="ec-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-name">
+      <header>
+        <span class="tag">Links 16–18 · choosing the model</span>
+        <h3>Name the model</h3>
+        <p>A mystery series made by a hidden model. Read its ACF and PACF, then pick: which bar chart has the sharp stop, and after how many lags? Real series are noisier than textbook pictures, so some will take a second look. You see the answer and the clue after each guess.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="nm-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A mystery series with its ACF and PACF bar charts."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>your answer</label><div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <button class="btn" id="nm-ar1" type="button" aria-pressed="false">AR(1)</button>
+            <button class="btn" id="nm-ar2" type="button" aria-pressed="false">AR(2)</button>
+            <button class="btn" id="nm-ma1" type="button" aria-pressed="false">MA(1)</button>
+            <button class="btn" id="nm-ma2" type="button" aria-pressed="false">MA(2)</button>
+            <button class="btn" id="nm-walk" type="button" aria-pressed="false">difference first</button>
+            </div></div>
+        <div class="ctl"><label>&nbsp;</label><button class="btn" id="nm-new" type="button">next series</button></div>
+      </div>
+      <div class="readout" id="nm-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-fcst">
+      <header>
+        <span class="tag">Links 19–21 · forecast and judge</span>
+        <h3>Forecast and judge</h3>
+        <p>A drifting series. The model is fitted on the first part and forecasts the held-out end (red). Try the levels (d = 0) against the changes (d = 1), and different memory lengths p. The grey dashed line is the naive guess to beat, and the small bars show whether the residuals are noise. On some series, and especially with a long held-out part, even a good model loses to the naive guess: a small error in the estimated drift grows with every step. This fits only the AR part; the MA part needs a slower fitting method.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="fc-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A drifting series split into train and test, the model forecast in red, a naive forecast, bars of leftover memory in the residuals, and an error comparison."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="fc-p">memory length p <b><span id="fc-p-v">1</span></b></label><input type="range" id="fc-p" min="0" max="4" value="1" step="1" /></div>
+        <div class="ctl"><label>difference</label><div style="display:flex;gap:.4rem">
+            <button class="btn" id="fc-d0" type="button" aria-pressed="false">d = 0 (levels)</button>
+            <button class="btn" id="fc-d1" type="button" aria-pressed="true">d = 1 (changes)</button>
+            </div></div>
+        <div class="ctl teal"><label for="fc-t">share held out <b><span id="fc-t-v">20%</span></b></label><input type="range" id="fc-t" min="5" max="40" value="20" step="5" /></div>
+        <div class="ctl"><label>&nbsp;</label><button class="btn" id="fc-new" type="button">new series</button></div>
+      </div>
+      <div class="readout" id="fc-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The toolbox</span>
+    <h2>Five ideas underneath every time-series method</h2>
+    <p>Each is one operation with a plain reading.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <path d="M14 70 L50 56 L86 44 L122 30 L158 18" fill="none" stroke="var(--bronze)" stroke-width="2.2"/>
+          <path d="M14 66 L50 60 L86 64 L122 60 L158 64" fill="none" stroke="var(--teal)" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <text x="100" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">levels drift, changes stay level</text>
+        </svg>
+        <h4>Differencing</h4>
+        <span class="f">∇y(t) = y(t) − y(t−1)</span>
+        <p>The change from the last value. Do it again for the second difference.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <path d="M14 50 Q40 14 66 50 T118 50 T170 50" fill="none" stroke="var(--bronze)" stroke-width="2"/>
+          <path d="M34 62 Q60 26 86 62 T138 62 T190 62" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="100" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">a series and a shifted copy of itself</text>
+        </svg>
+        <h4>Autocorrelation</h4>
+        <span class="f">r(k) = corr( y(t), y(t−k) )</span>
+        <p>How alike the series is to itself k steps back. The PACF keeps only the direct part.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="100" y="30" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">AR: y = φ·y(t−1) + ε</text>
+          <text x="100" y="54" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--bronze-deep)">MA: y = ε + θ·ε(t−1)</text>
+          <text x="100" y="76" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">values remembered / shocks remembered</text>
+        </svg>
+        <h4>AR and MA</h4>
+        <span class="f">order p · order q</span>
+        <p>Two ways to lean on the past. One plot stops sharply, and that names the model.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="14" y="30" width="46" height="26" rx="4" fill="none" stroke="var(--bronze)" stroke-width="1.8"/><text x="37" y="47" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)">d</text>
+          <path d="M62 43 H74" stroke="var(--ink-faint)" stroke-width="1.5"/>
+          <rect x="76" y="30" width="46" height="26" rx="4" fill="none" stroke="var(--teal)" stroke-width="1.8"/><text x="99" y="47" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)">AR p</text>
+          <path d="M124 43 H136" stroke="var(--ink-faint)" stroke-width="1.5"/>
+          <rect x="138" y="30" width="46" height="26" rx="4" fill="none" stroke="var(--warn)" stroke-width="1.8"/><text x="161" y="47" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)">MA q</text>
+          <text x="100" y="78" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">difference, then AR and MA</text>
+        </svg>
+        <h4>ARIMA</h4>
+        <span class="f">ARIMA(p, d, q)</span>
+        <p>One model with three dials. Setting two to 0 gives an AR or an MA.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="100" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)">RMSE = √( mean( (a − f)² ) )</text>
+          <text x="100" y="50" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--bronze-deep)">MAPE = 100 · mean( |a − f| / |a| )</text>
+          <text x="100" y="74" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">then compare with “repeat the last value”</text>
+        </svg>
+        <h4>Scoring a forecast</h4>
+        <span class="f">on the held-out end</span>
+        <p>Same error scores as before, plus a naive baseline that any model must beat.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Three places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Small, mechanical, and worth doing without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · Differencing by hand</h4>
+      <p>One value is lost each time you difference.</p>
+      <div class="work">y:        10  12  15  15  19      (5 values)
+
+1st diff:   2   3   0   4          (4 values)
+2nd diff:     1  −3   4            (3 values)
+
+each difference = new − previous
+the first value has nothing before it</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · One autocorrelation by hand</h4>
+      <p>Lag 1 for five numbers. Centre first, then multiply neighbours.</p>
+      <div class="work">y:      2  4  3  5  6      mean = 4
+centred: −2  0 −1  1  2
+
+top:    (0)(−2) + (−1)(0) + (1)(−1) + (2)(1) = 1
+bottom: 4 + 0 + 1 + 1 + 4 = 10
+
+r(1) = 1 / 10 = 0.10</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · An echo, and a trap in MAPE</h4>
+      <p>How long a shock lasts, and what a percentage error hides.</p>
+      <div class="work">shock of size 1
+AR(1), φ = 0.6:  0.6, 0.36, 0.22, 0.13 …
+                 fades, never exactly zero
+MA(1), θ = 0.8:  0.8, 0, 0, 0 …
+                 gone after one step
+
+MAPE: actual 2,   forecast 3   → 50%
+      actual 200, forecast 201 → 0.5%
+a miss of 1 either way</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>Time series reuses ideas from earlier galaxies, with one twist: the order matters.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Linear Regression</span>
+        <h4>Independent errors, broken</h4>
+        <p>Linear regression assumes the errors do not depend on each other. In a time series they do, which is why you check the ACF of the residuals, the time-series version of that assumption. <a href="universe_linear.html" data-galaxy="linear">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Validation</span>
+        <h4>Hold out the end, not a random part</h4>
+        <p>The same honest-test idea, but the split follows the clock: a random split would let the future leak into training. The scores (MAE, RMSE) are the ones you already know. <a href="universe_validation.html" data-galaxy="validation">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Ensemble Methods</span>
+        <h4>Combine forecasts too</h4>
+        <p>Averaging or stacking several forecasts works for the same reason as in M12: different models make different mistakes. <a href="universe_ensembles.html" data-galaxy="ensembles">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Bayes and Monte Carlo, M14</span>
+        <h4>Simulation, again</h4>
+        <p>This galaxy simulated its own series to test the rules. Monte Carlo is that habit turned into a method.</p>
+      </div>
+
+    </div>
+  </div>
+  <div class="wrap whatsin">
+    <h2>What’s in it</h2>
+    <ul>
+      <li><strong>Workflow map</strong> (the front door): six questions in order, the fingerprint table for reading ACF and PACF, a plain-English glossary, and the matching code.</li>
+      <li><strong>Seven chains</strong>, 21 steps, each with its instrument below:
+        <ul>
+          <li><strong>See it:</strong> trend, season and noise; the rolling mean.</li>
+          <li><strong>Measure the memory:</strong> ACF, PACF, reading the bars.</li>
+          <li><strong>Make it steady:</strong> stationarity, the ADF test, differencing.</li>
+          <li><strong>Clean and compare:</strong> outliers, gaps, spurious correlation.</li>
+          <li><strong>Two kinds of memory:</strong> MA, AR and their fingerprints.</li>
+          <li><strong>ARIMA:</strong> choosing p, d, q and checking the residuals.</li>
+          <li><strong>Forecast and judge:</strong> splitting by time, scores, a naive baseline.</li>
+        </ul></li>
+      <li><strong>Seven instruments:</strong> trend, season, noise · a lag explorer · differencing · spurious correlation · shock echo · name the model · forecast and judge.</li>
+      <li><strong>Toolbox:</strong> differencing, autocorrelation, AR and MA, ARIMA, scoring a forecast.</li>
+      <li><strong>Slippery spots:</strong> differencing by hand, one autocorrelation by hand, an echo and the MAPE trap.</li>
+      <li><strong>Threads:</strong> back to Linear Regression, Validation and Ensembles; forward to Bayes and Monte Carlo.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html",trees:"universe_trees.html",rules:"universe_rules.html",recommenders:"universe_recommenders.html",validation:"universe_validation.html",classification:"universe_classification.html",linear:"universe_linear.html",logistic:"universe_logistic.html",ensembles:"universe_ensembles.html",timeseries:"universe_timeseries.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e));e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e));});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLASS_COL=["--bronze","--teal"];
+
+  function twoBlobs(seed,n,cA,cB,sd){
+    const rnd=mulberry32(seed), pts=[];
+    for(let i=0;i<n;i++){
+      const cls=i%2, c=cls?cB:cA;
+      pts.push({x:c[0]+gaussFrom(rnd)*sd, y:c[1]+gaussFrom(rnd)*sd, c:cls});
+    }
+    return pts;
+  }
+
+  /* ================================================================
+     Regression instruments
+  ================================================================ */
+  const MONO="IBM Plex Mono, monospace";
+  function T(parent,s,a){const t=el("text",a);t.textContent=s;parent.appendChild(t);return t;}
+  function L(parent,x1,y1,x2,y2,stroke,w,dash){
+    const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:stroke,"stroke-width":w||1};
+    if(dash) a["stroke-dasharray"]=dash;
+    const n=el("line",a); parent.appendChild(n); return n;
+  }
+  function pal(){
+    return {bg:css("--panel"),bg2:css("--panel-2"),grid:css("--panel-grid"),ink:css("--panel-ink"),soft:css("--panel-ink-soft"),
+            A:css("--bronze"),B:css("--teal"),hi:css("--warn")};
+  }
+  const sig=z=>1/(1+Math.exp(-z));
+
+  /* ================================================================
+     Time-series instruments
+  ================================================================ */
+  /* workflow-map boxes jump to that topic's chain */
+  [].forEach.call(document.querySelectorAll("[data-go-step]"),function(a){
+    a.addEventListener("click",function(e){
+      e.preventDefault();
+      const tab=document.querySelector('#tabbar button[data-tab="chain"]');
+      if(tab) tab.click();
+      const pill=document.querySelector('.mpills button[data-g="'+a.dataset.goStep+'"]');
+      if(pill) pill.click();
+    });
+  });
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  const sdev=a=>{const m=mean(a);return Math.sqrt(mean(a.map(v=>(v-m)*(v-m))));};
+  const clampv=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  function whiteN(rnd,n){const w=[];for(let i=0;i<n;i++)w.push(gaussFrom(rnd));return w;}
+  function acfOf(y,K){
+    const n=y.length, m=mean(y); let den=0; for(let i=0;i<n;i++) den+=(y[i]-m)*(y[i]-m);
+    const out=[]; for(let k=1;k<=K;k++){let s=0;for(let t=k;t<n;t++)s+=(y[t]-m)*(y[t-k]-m);out.push(s/den);}
+    return out;
+  }
+  function pacfOf(r,K){
+    const out=[]; let prev=[];
+    for(let k=1;k<=K;k++){
+      let num=r[k-1], den=1;
+      for(let j=1;j<k;j++){num-=prev[j-1]*r[k-j-1];den-=prev[j-1]*r[j-1];}
+      const pk=num/den, cur=[]; for(let j=1;j<k;j++) cur.push(prev[j-1]-pk*prev[k-j-1]);
+      cur.push(pk); prev=cur; out.push(pk);
+    }
+    return out;
+  }
+  function simArma(rnd,n,ar,ma){
+    const burn=60, N=n+burn, e=whiteN(rnd,N), y=[];
+    for(let t=0;t<N;t++){
+      let v=e[t];
+      for(let i=0;i<ar.length;i++) if(t-1-i>=0) v+=ar[i]*y[t-1-i];
+      for(let j=0;j<ma.length;j++) if(t-1-j>=0) v+=ma[j]*e[t-1-j];
+      y.push(v);
+    }
+    return y.slice(burn);
+  }
+  const f1=v=>fmt(Math.abs(v)<0.05?0:v,1);
+  function diffArr(a){const o=[];for(let i=1;i<a.length;i++)o.push(a[i]-a[i-1]);return o;}
+  function corrOf(a,b){
+    const ma=mean(a), mb=mean(b); let sab=0,saa=0,sbb=0;
+    for(let i=0;i<a.length;i++){sab+=(a[i]-ma)*(b[i]-mb);saa+=(a[i]-ma)*(a[i]-ma);sbb+=(b[i]-mb)*(b[i]-mb);}
+    return sab/Math.sqrt(saa*sbb);
+  }
+  function bars(svg,c,x0,y0,w,h,vals,band,title,hl){
+    const K=vals.length, bw=w/K, mid=y0+h/2;
+    T(svg,title,{x:x0,y:y0-8,"font-family":MONO,"font-size":11,fill:c.soft});
+    svg.appendChild(el("rect",{x:x0,y:mid-band*h/2,width:w,height:band*h,fill:c.A,opacity:0.12}));
+    L(svg,x0,mid,x0+w,mid,c.grid,1.2); L(svg,x0,y0,x0,y0+h,c.grid,1);
+    vals.forEach((v,k)=>{
+      const bh=Math.abs(v)*h/2, out=Math.abs(v)>band;
+      svg.appendChild(el("rect",{x:x0+k*bw+2,y:v>=0?mid-bh:mid,width:Math.max(1,bw-4),height:Math.max(1,bh),rx:2,fill:out?c.A:c.soft,opacity:out?0.95:0.6,stroke:(hl===k+1)?c.hi:"none","stroke-width":(hl===k+1)?2.4:0}));
+      if(k===0||(k+1)%5===0||K<=12) T(svg,String(k+1),{x:x0+k*bw+bw/2,y:y0+h+14,"text-anchor":"middle","font-family":MONO,"font-size":9,fill:c.soft});
+    });
+    T(svg,"lag →",{x:x0+w,y:y0+h+26,"text-anchor":"end","font-family":MONO,"font-size":9,fill:c.soft});
+  }
+  function linePath(svg,xs,ys,X,Y,stroke,w,op,dash){
+    let d=""; xs.forEach((x,i)=>{d+=(i?"L":"M")+X(x)+","+Y(ys[i]);});
+    const a={d:d,fill:"none",stroke:stroke,"stroke-width":w,opacity:op===undefined?1:op}; if(dash) a["stroke-dasharray"]=dash;
+    svg.appendChild(el("path",a));
+  }
+  function frame(svg,c){svg.innerHTML="";svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));}
+
+  /* ================================================================
+     I1 · TREND, SEASON, NOISE
+  ================================================================ */
+  (function seeIt(){
+    const svg=document.getElementById("tr-svg"), ro=document.getElementById("tr-readout");
+    const sl=document.getElementById("tr-slope"), se=document.getElementById("tr-season"), no=document.getElementById("tr-noise"), wi=document.getElementById("tr-win");
+    const V={sl:document.getElementById("tr-slope-v"),se:document.getElementById("tr-season-v"),no:document.getElementById("tr-noise-v"),wi:document.getElementById("tr-win-v")};
+    const N=120, Z=whiteN(mulberry32(14),N), P={x0:50,x1:880,y0:40,y1:420};
+    function draw(){
+      const c=pal(), a=+sl.value, s=+se.value, sg=+no.value, w=+wi.value;
+      V.sl.textContent=a.toFixed(2); V.se.textContent=s.toFixed(1); V.no.textContent=sg.toFixed(1); V.wi.textContent=w;
+      const tr=[],y=[]; for(let t=0;t<N;t++){const T0=10+a*t; tr.push(T0); y.push(T0+s*Math.sin(2*Math.PI*t/12)+sg*Z[t]);}
+      const rm=[], idx=[]; for(let i=0;i<N;i++){const lo=i-Math.floor(w/2), hi=lo+w-1; if(lo>=0&&hi<N){let q=0;for(let k=lo;k<=hi;k++)q+=y[k];rm.push(q/w);idx.push(i);}}
+      const errs=idx.map((i,j)=>rm[j]-tr[i]), rmse=Math.sqrt(mean(errs.map(v=>v*v)));
+      const lo=Math.min.apply(null,y.concat(tr))-1, hi=Math.max.apply(null,y.concat(tr))+1;
+      const X=t=>P.x0+t/(N-1)*(P.x1-P.x0), Y=v=>P.y1-(v-lo)/(hi-lo)*(P.y1-P.y0);
+      frame(svg,c);
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      T(svg,"grey = the series you would see.  teal dashed = the real trend (hidden in real life).  bronze = the rolling mean",{x:P.x0,y:P.y0-14,"font-family":MONO,"font-size":10,fill:c.soft});
+      for(let m=0;m<N;m+=12) L(svg,X(m),P.y0,X(m),P.y1,c.grid,0.6,"2 4");
+      linePath(svg,Array.from({length:N},(_,i)=>i),y,X,Y,c.soft,1.6,0.9);
+      linePath(svg,Array.from({length:N},(_,i)=>i),tr,X,Y,c.B,2.2,1,"7 5");
+      linePath(svg,idx,rm,X,Y,c.A,3.6,1);
+      T(svg,"year lines every 12 steps",{x:P.x1,y:P.y1+22,"text-anchor":"end","font-family":MONO,"font-size":9,fill:c.soft});
+      readout(ro,[["window",w+(w===12?" (one full season)":"")],["rolling mean vs real trend, error",fmt(rmse,2),rmse<0.6?"teal":(rmse>1.5?"warn":"")],
+                  ["noise in one raw point",fmt(sg,1)],["season swing",fmt(s,1)]]);
+    }
+    [sl,se,no,wi].forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I2 · LAG EXPLORER  (ACF and PACF)
+  ================================================================ */
+  (function lagExplorer(){
+    const svg=document.getElementById("lg-svg"), ro=document.getElementById("lg-readout");
+    const pIn=document.getElementById("lg-phi"), kIn=document.getElementById("lg-k"), pV=document.getElementById("lg-phi-v"), kV=document.getElementById("lg-k-v");
+    const bA=document.getElementById("lg-a"), bP=document.getElementById("lg-p");
+    const N=200, Z=whiteN(mulberry32(21),N+1), K=20; let mode="acf";
+    bA.addEventListener("click",function(){mode="acf";draw();}); bP.addEventListener("click",function(){mode="pacf";draw();});
+    function draw(){
+      const c=pal(), phi=+pIn.value, k=+kIn.value; pV.textContent=phi.toFixed(2); kV.textContent=k;
+      const y=[0]; for(let t=1;t<N;t++) y.push(phi*y[t-1]+Z[t]);
+      const r=acfOf(y,K), pa=pacfOf(r,K), band=1.96/Math.sqrt(N);
+      const xs=y.slice(0,N-k), ys=y.slice(k), mx=Math.max.apply(null,y.map(Math.abs))*1.05, P={x0:70,x1:400,y0:60,y1:390};
+      const X=v=>P.x0+(v+mx)/(2*mx)*(P.x1-P.x0), Y=v=>P.y1-(v+mx)/(2*mx)*(P.y1-P.y0);
+      frame(svg,c);
+      T(svg,"each dot: the value k steps ago (across) and now (up)",{x:P.x0-30,y:34,"font-family":MONO,"font-size":10,fill:c.soft});
+      L(svg,P.x0,Y(0),P.x1,Y(0),c.grid,1); L(svg,X(0),P.y0,X(0),P.y1,c.grid,1);
+      xs.forEach((x,i)=>svg.appendChild(el("circle",{cx:X(x),cy:Y(ys[i]),r:3.4,fill:c.A,opacity:0.55})));
+      const rk=r[k-1], sx=sdev(xs), sy=sdev(ys), slope=rk*sy/sx;
+      L(svg,X(-mx),Y(slope*(-mx)),X(mx),Y(slope*mx),c.hi,2.6);
+      T(svg,"lag "+k+":  r = "+fmt(rk,2),{x:P.x0,y:P.y1+26,"font-family":MONO,"font-size":13,fill:c.ink});
+      const vals=mode==="acf"?r:pa;
+      bars(svg,c,470,70,410,300,vals,band,(mode==="acf"?"ACF":"PACF")+": one bar per lag (the highlighted bar is the lag on the left)",k);
+      T(svg,"shaded = what pure noise would give (95%)",{x:470,y:410,"font-family":MONO,"font-size":10,fill:c.soft});
+      readout(ro,[["lag k",String(k)],["ACF at k",fmt(r[k-1],2),"teal"],["PACF at k",fmt(pa[k-1],2),"teal"],["the series",phi===0?"pure noise":"today = "+fmt(phi,2)+" × yesterday + shock"],
+                  ["for this series the ACF should be",fmt(Math.pow(phi,k),2)]]);
+      bA.setAttribute("aria-pressed",mode==="acf"?"true":"false"); bP.setAttribute("aria-pressed",mode==="pacf"?"true":"false");
+    }
+    [pIn,kIn].forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I3 · DIFFERENCING
+  ================================================================ */
+  (function differencing(){
+    const svg=document.getElementById("df-svg"), ro=document.getElementById("df-readout");
+    const dIn=document.getElementById("df-d"), dV=document.getElementById("df-d-v");
+    const KB=["steady","trend","bend","walk"].map(k=>document.getElementById("df-"+k));
+    const N=150, E=whiteN(mulberry32(8),N), AR=simArma(mulberry32(9),N,[0.5],[]); let kind=0;
+    KB.forEach((b,i)=>b.addEventListener("click",function(){kind=i;draw();}));
+    function base(){
+      const y=[]; let s=0;
+      for(let t=0;t<N;t++){
+        if(kind===0) y.push(AR[t]); else if(kind===1) y.push(0.08*t+AR[t]); else if(kind===2) y.push(0.0025*t*t+AR[t]);
+        else { s+=E[t]; y.push(s); }
+      }
+      return y;
+    }
+    function dickey(z){
+      const x=z.slice(0,-1), y=diffArr(z), m=x.length, mx=mean(x), my=mean(y); let sxx=0,sxy=0;
+      for(let i=0;i<m;i++){sxx+=(x[i]-mx)*(x[i]-mx);sxy+=(x[i]-mx)*(y[i]-my);}
+      const b=sxy/sxx, a=my-b*mx; let rss=0; for(let i=0;i<m;i++){const e=y[i]-a-b*x[i];rss+=e*e;}
+      return b/Math.sqrt(rss/(m-2)/sxx);
+    }
+    function draw(){
+      const c=pal(), d=+dIn.value; dV.textContent=d;
+      let z=base(); for(let i=0;i<d;i++) z=diffArr(z);
+      const n=z.length, h=Math.floor(n/2), m1=mean(z.slice(0,h)), m2=mean(z.slice(h)), tstat=dickey(z), stat=tstat<-2.86;
+      const lo=Math.min.apply(null,z), hi=Math.max.apply(null,z), pad=(hi-lo)*0.08||1, P={x0:50,x1:520,y0:60,y1:400};
+      const X=i=>P.x0+i/(n-1)*(P.x1-P.x0), Y=v=>P.y1-(v-lo+pad)/(hi-lo+2*pad)*(P.y1-P.y0);
+      frame(svg,c);
+      T(svg,"the series after "+d+" difference"+(d===1?"":"s"),{x:P.x0,y:40,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5);
+      linePath(svg,Array.from({length:n},(_,i)=>i),z,X,Y,c.ink,1.8,0.9);
+      L(svg,X(0),Y(m1),X(h),Y(m1),c.A,3,"6 4"); L(svg,X(h),Y(m2),X(n-1),Y(m2),c.hi,3,"6 4");
+      T(svg,"dashed bronze: average of the 1st half",{x:P.x0,y:56,"font-family":MONO,"font-size":10,fill:c.A}); T(svg,"dashed red: average of the 2nd half",{x:P.x0+250,y:56,"font-family":MONO,"font-size":10,fill:c.hi});
+      const r=acfOf(z,15);
+      bars(svg,c,580,70,300,170,r,1.96/Math.sqrt(n),"ACF of this series",0);
+      T(svg,stat?"steady: a stationary series":"still drifting",{x:580,y:300,"font-family":MONO,"font-size":15,fill:stat?c.B:c.hi,"font-weight":"600"});
+      T(svg,"Dickey–Fuller statistic "+fmt(tstat,2)+"   (below −2.86 = steady)",{x:580,y:324,"font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,"spread (SD) "+fmt(sdev(z),2),{x:580,y:346,"font-family":MONO,"font-size":10,fill:c.soft});
+      readout(ro,[["differences taken",String(d)],["Dickey–Fuller statistic",fmt(tstat,2),stat?"teal":"warn"],["verdict",stat?"steady":"drifting",stat?"teal":"warn"],
+                  ["mean, 1st vs 2nd half",f1(m1)+" vs "+f1(m2)],["spread (SD)",fmt(sdev(z),2)]]);
+      KB.forEach((b,i)=>b.setAttribute("aria-pressed",i===kind?"true":"false"));
+    }
+    dIn.addEventListener("input",draw);
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I4 · SPURIOUS CORRELATION
+  ================================================================ */
+  (function spurious(){
+    const svg=document.getElementById("sp-svg"), ro=document.getElementById("sp-readout");
+    const bL=document.getElementById("sp-lvl"), bD=document.getElementById("sp-dif"), bN=document.getElementById("sp-new");
+    const NP=300, N=100, pairs=[]; let cur=0, mode="lvl";
+    for(let i=0;i<NP;i++){
+      const rnd=mulberry32(1000+i), a=[], b=[]; let sa=0,sb=0;
+      for(let t=0;t<N;t++){sa+=gaussFrom(rnd);sb+=gaussFrom(rnd);a.push(sa);b.push(sb);}
+      pairs.push({a:a,b:b,rl:corrOf(a,b),rd:corrOf(diffArr(a),diffArr(b))});
+    }
+    bL.addEventListener("click",function(){mode="lvl";draw();}); bD.addEventListener("click",function(){mode="dif";draw();});
+    bN.addEventListener("click",function(){cur=(cur+1)%NP;draw();});
+    function draw(){
+      const c=pal(), pr=pairs[cur], sa=mode==="lvl"?pr.a:diffArr(pr.a), sb=mode==="lvl"?pr.b:diffArr(pr.b), r=mode==="lvl"?pr.rl:pr.rd;
+      const all=pairs.map(p=>mode==="lvl"?p.rl:p.rd), big=all.filter(v=>Math.abs(v)>0.5).length;
+      frame(svg,c);
+      const lo=Math.min.apply(null,sa.concat(sb)), hi=Math.max.apply(null,sa.concat(sb)), P={x0:40,x1:470,y0:60,y1:380};
+      const X=i=>P.x0+i/(sa.length-1)*(P.x1-P.x0), Y=v=>P.y1-(v-lo)/(hi-lo)*(P.y1-P.y0);
+      T(svg,"two series with nothing to do with each other "+(mode==="lvl"?"(their levels)":"(their changes)"),{x:P.x0,y:40,"font-family":MONO,"font-size":10,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5);
+      linePath(svg,sa.map((_,i)=>i),sa,X,Y,c.A,2.4,0.95); linePath(svg,sb.map((_,i)=>i),sb,X,Y,c.B,2.4,0.95);
+      T(svg,"r between them = "+fmt(r,2),{x:P.x0,y:P.y1+30,"font-family":MONO,"font-size":15,fill:Math.abs(r)>0.5?c.hi:c.ink,"font-weight":"600"});
+      const H={x0:540,x1:880,y0:90,y1:340}, NB=20, bins=new Array(NB).fill(0);
+      all.forEach(v=>bins[Math.min(NB-1,Math.floor((v+1)/2*NB))]++);
+      const mx=Math.max.apply(null,bins), bw=(H.x1-H.x0)/NB;
+      T(svg,"r for 300 different random pairs",{x:H.x0,y:50,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,H.x0,H.y1,H.x1,H.y1,c.grid,1.5);
+      bins.forEach((v,i)=>{const h=v/mx*(H.y1-H.y0), mid=-1+(i+0.5)*2/NB; svg.appendChild(el("rect",{x:H.x0+i*bw+1,y:H.y1-h,width:bw-2,height:h,rx:2,fill:Math.abs(mid)>0.5?c.hi:c.soft,opacity:0.85}));});
+      const xr=H.x0+(r+1)/2*(H.x1-H.x0); L(svg,xr,H.y0-10,xr,H.y1,c.ink,2.4,"5 3"); T(svg,"this pair",{x:xr,y:H.y0-16,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.ink});
+      [-1,0,1].forEach(v=>T(svg,String(v),{x:H.x0+(v+1)/2*(H.x1-H.x0),y:H.y1+16,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft}));
+      readout(ro,[["showing",mode==="lvl"?"the levels":"the changes (differenced)"],["this pair, r",fmt(r,2),Math.abs(r)>0.5?"warn":"teal"],
+                  ["pairs with |r| above 0.5",Math.round(big/NP*100)+"%",big/NP>0.2?"warn":"teal"],["typical |r|",fmt(mean(all.map(Math.abs)),2)]]);
+      bL.setAttribute("aria-pressed",mode==="lvl"?"true":"false"); bD.setAttribute("aria-pressed",mode==="dif"?"true":"false");
+    }
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I5 · SHOCK ECHO  (MA vs AR and their fingerprints)
+  ================================================================ */
+  (function echo(){
+    const svg=document.getElementById("ec-svg"), ro=document.getElementById("ec-readout");
+    const bMA=document.getElementById("ec-ma"), bAR=document.getElementById("ec-ar"), b1=document.getElementById("ec-o1"), b2=document.getElementById("ec-o2");
+    const c1=document.getElementById("ec-c1"), c2=document.getElementById("ec-c2"), v1=document.getElementById("ec-c1-v"), v2=document.getElementById("ec-c2-v");
+    const N=500, K=12; let kind="ar", order=1;
+    bMA.addEventListener("click",function(){kind="ma";draw();}); bAR.addEventListener("click",function(){kind="ar";draw();});
+    b1.addEventListener("click",function(){order=1;draw();}); b2.addEventListener("click",function(){order=2;draw();});
+    function draw(){
+      const c=pal(); let a1=+c1.value, a2=+c2.value;
+      if(kind==="ar"&&order===2){ a2=Math.min(a2,0.98-a1,0.98+a1); c2.value=a2; }
+      v1.textContent=a1.toFixed(2); v2.textContent=a2.toFixed(2); c2.disabled=(order===1); c2.parentNode.style.opacity=(order===1)?0.4:1;
+      const co=order===1?[a1]:[a1,a2], ar=kind==="ar"?co:[], ma=kind==="ma"?co:[];
+      const psi=[1]; for(let k=1;k<=K;k++){
+        if(kind==="ma") psi.push(co[k-1]||0);
+        else {let v=0; for(let i=0;i<co.length;i++) if(k-1-i>=0) v+=co[i]*psi[k-1-i]; psi.push(v);}
+      }
+      const y=simArma(mulberry32(77),N,ar,ma), r=acfOf(y,K), pa=pacfOf(r,K), band=1.96/Math.sqrt(N);
+      frame(svg,c);
+      T(svg,"ONE shock at time 0 (size 1): its effect on later values",{x:40,y:34,"font-family":MONO,"font-size":11,fill:c.soft});
+      const P={x0:40,y0:50,w:400,h:190}, mx=Math.max(1,Math.max.apply(null,psi.map(Math.abs))), bw=P.w/psi.length, mid=P.y0+P.h*0.75;
+      L(svg,P.x0,mid,P.x0+P.w,mid,c.grid,1.2);
+      psi.forEach((v,k)=>{const h=v/mx*P.h*0.7; svg.appendChild(el("rect",{x:P.x0+k*bw+3,y:v>=0?mid-h:mid,width:bw-6,height:Math.max(1,Math.abs(h)),rx:3,fill:k===0?c.hi:c.A,opacity:0.9}));
+        T(svg,String(k),{x:P.x0+k*bw+bw/2,y:mid+(v<0?-Math.abs(h)-4:18),"text-anchor":"middle","font-family":MONO,"font-size":9,fill:c.soft});});
+      T(svg,"steps after the shock →",{x:P.x0+P.w,y:P.y0+P.h+14,"text-anchor":"end","font-family":MONO,"font-size":9,fill:c.soft});
+      const form=kind==="ma"?("y = ε"+(order===1?" "+(a1>=0?"+ ":"− ")+Math.abs(a1).toFixed(2)+"·ε(t−1)":" "+(a1>=0?"+ ":"− ")+Math.abs(a1).toFixed(2)+"·ε(t−1) "+(a2>=0?"+ ":"− ")+Math.abs(a2).toFixed(2)+"·ε(t−2)")):
+        ("y = "+(order===1?a1.toFixed(2)+"·y(t−1)":a1.toFixed(2)+"·y(t−1) "+(a2>=0?"+ ":"− ")+Math.abs(a2).toFixed(2)+"·y(t−2)")+" + ε");
+      T(svg,(kind==="ma"?"MA("+order+"): ":"AR("+order+"): ")+form,{x:40,y:300,"font-family":MONO,"font-size":12,fill:c.ink});
+      T(svg,kind==="ma"?"a shock is felt for "+order+" step"+(order>1?"s":"")+", then forgotten":"a shock fades away gradually, like an echo",{x:40,y:324,"font-family":MONO,"font-size":11,fill:c.A});
+      T(svg,kind==="ma"?"ACF stops after lag "+order+"  ·  PACF fades":"PACF stops after lag "+order+"  ·  ACF fades",{x:40,y:348,"font-family":MONO,"font-size":11,fill:c.B});
+      bars(svg,c,500,60,380,150,r,band,"ACF of a long series made this way",0);
+      bars(svg,c,500,270,380,150,pa,band,"PACF of the same series",0);
+      readout(ro,[["model",(kind==="ma"?"MA(":"AR(")+order+")"],["after 1 step",fmt(psi[1],2)],["after 2 steps",fmt(psi[2],2)],["after 3 steps",fmt(psi[3],2)],
+                  ["the bar that stops",kind==="ma"?"ACF, after lag "+order:"PACF, after lag "+order,"teal"]]);
+      bMA.setAttribute("aria-pressed",kind==="ma"?"true":"false"); bAR.setAttribute("aria-pressed",kind==="ar"?"true":"false");
+      b1.setAttribute("aria-pressed",order===1?"true":"false"); b2.setAttribute("aria-pressed",order===2?"true":"false");
+    }
+    [c1,c2].forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I6 · NAME THE MODEL  (read ACF and PACF)
+  ================================================================ */
+  (function nameIt(){
+    const svg=document.getElementById("nm-svg"), ro=document.getElementById("nm-readout"), newBtn=document.getElementById("nm-new");
+    const ids=["ar1","ar2","ma1","ma2","walk"], NAMES={ar1:"AR(1)",ar2:"AR(2)",ma1:"MA(1)",ma2:"MA(2)",walk:"needs differencing first (d = 1)"};
+    const btns=ids.map(k=>document.getElementById("nm-"+k));
+    const CLUE={ar1:"the PACF has one bar outside the band and then stops; the ACF fades.",ar2:"the PACF has two bars outside the band and then stops; the ACF fades.",
+                ma1:"the ACF has one bar outside the band and then stops; the PACF fades.",ma2:"the ACF has two bars outside the band and then stops; the PACF fades.",
+                walk:"the ACF starts near 1 and shrinks very slowly. That is a drifting series: difference it first."};
+    let seed=5, ans=null, right=0, tried=0, q=null;
+    function make(){
+      const rnd=mulberry32(seed*31+7), kind=ids[Math.floor(rnd()*5)], sg=rnd()<0.5?-1:1, u=(a,b)=>a+(b-a)*rnd();
+      let ar=[],ma=[],txt="",y;
+      if(kind==="ar1"){ar=[sg*u(0.55,0.9)];txt="φ = "+fmt(ar[0],2);}
+      else if(kind==="ar2"){ar=[u(0.4,0.7),-u(0.35,0.5)];txt="φ1 = "+fmt(ar[0],2)+", φ2 = "+fmt(ar[1],2);}
+      else if(kind==="ma1"){ma=[sg*u(0.6,0.95)];txt="θ = "+fmt(ma[0],2);}
+      else if(kind==="ma2"){ma=[u(0.5,0.8),u(0.4,0.6)];txt="θ1 = "+fmt(ma[0],2)+", θ2 = "+fmt(ma[1],2);}
+      if(kind==="walk"){const e=whiteN(rnd,400); let s=0; y=e.map(v=>(s+=v)); txt="a cumulative sum of noise";}
+      else y=simArma(rnd,400,ar,ma);
+      const r=acfOf(y,12); q={kind:kind,txt:txt,y:y,r:r,pa:pacfOf(r,12)}; ans=null;
+    }
+    newBtn.addEventListener("click",function(){seed++;make();draw();});
+    btns.forEach((b,i)=>b.addEventListener("click",function(){ if(ans!==null) return; ans=ids[i]; tried++; if(ans===q.kind) right++; draw(); }));
+    function draw(){
+      const c=pal(), y=q.y.slice(0,160), lo=Math.min.apply(null,y), hi=Math.max.apply(null,y), P={x0:40,x1:880,y0:50,y1:190};
+      const X=i=>P.x0+i/(y.length-1)*(P.x1-P.x0), Y=v=>P.y1-(v-lo)/(hi-lo)*(P.y1-P.y0);
+      frame(svg,c);
+      T(svg,"a mystery series (the first 160 points)",{x:P.x0,y:36,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.2); linePath(svg,y.map((_,i)=>i),y,X,Y,c.ink,1.8,0.9);
+      const band=1.96/Math.sqrt(q.y.length);
+      bars(svg,c,40,250,380,150,q.r,band,"its ACF",0); bars(svg,c,500,250,380,150,q.pa,band,"its PACF",0);
+      T(svg,"Which model made it?  Read the two bar charts, then pick one below.",{x:40,y:446,"font-family":MONO,"font-size":11,fill:c.ink});
+      if(ans!==null){
+        const ok=ans===q.kind;
+        readout(ro,[["your answer",NAMES[ans],ok?"teal":"warn"],["it was",NAMES[q.kind]+" ("+q.txt+")"],["the clue",CLUE[q.kind]],["score",right+" of "+tried]]);
+      } else readout(ro,[["question","which model made this series?"],["score",right+" of "+tried]]);
+      btns.forEach((b,i)=>b.setAttribute("aria-pressed",ans===ids[i]?"true":"false"));
+    }
+    make(); REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I7 · FORECAST AND JUDGE
+  ================================================================ */
+  (function forecast(){
+    const svg=document.getElementById("fc-svg"), ro=document.getElementById("fc-readout");
+    const pIn=document.getElementById("fc-p"), tIn=document.getElementById("fc-t"), pV=document.getElementById("fc-p-v"), tV=document.getElementById("fc-t-v");
+    const b0=document.getElementById("fc-d0"), b1=document.getElementById("fc-d1"), newBtn=document.getElementById("fc-new");
+    const N=200; let d=1, seed=3, y=[];
+    function gen(){const w=simArma(mulberry32(seed*13+1),N,[0.5],[]); let s=0; y=w.map(v=>(s+=v+0.08));}
+    b0.addEventListener("click",function(){d=0;draw();}); b1.addEventListener("click",function(){d=1;draw();});
+    newBtn.addEventListener("click",function(){seed++;gen();draw();});
+    function solve(A,b){
+      const n=b.length; for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;
+        const t=A[i];A[i]=A[m];A[m]=t;const tb=b[i];b[i]=b[m];b[m]=tb;
+        for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let k=i;k<n;k++)A[r][k]-=f*A[i][k];b[r]-=f*b[i];}}
+      const x=new Array(n).fill(0); for(let i=n-1;i>=0;i--){let s=b[i];for(let k=i+1;k<n;k++)s-=A[i][k]*x[k];x[i]=s/A[i][i];} return x;
+    }
+    function fitAR(z,p){
+      const rows=[], tg=[]; for(let t=p;t<z.length;t++){const r=[1];for(let i=1;i<=p;i++)r.push(z[t-i]);rows.push(r);tg.push(z[t]);}
+      const m=p+1, A=[...Array(m)].map(()=>new Array(m).fill(0)), b=new Array(m).fill(0);
+      rows.forEach((r,i)=>{for(let a=0;a<m;a++){b[a]+=r[a]*tg[i];for(let c2=0;c2<m;c2++)A[a][c2]+=r[a]*r[c2];}});
+      const beta=solve(A,b), res=rows.map((r,i)=>tg[i]-r.reduce((s,v,k)=>s+v*beta[k],0));
+      return {beta:beta,res:res};
+    }
+    function draw(){
+      const c=pal(), p=+pIn.value, tp=+tIn.value; pV.textContent=p; tV.textContent=tp+"%";
+      const ntr=Math.round(N*(1-tp/100)), train=y.slice(0,ntr), test=y.slice(ntr), H=test.length;
+      const z=d?diffArr(train):train.slice(), fit=fitAR(z,p), hist=z.slice(), fz=[];
+      for(let h=0;h<H;h++){let v=fit.beta[0];for(let i=1;i<=p;i++)v+=fit.beta[i]*hist[hist.length-i];hist.push(v);fz.push(v);}
+      const fc=[]; let last=train[ntr-1]; for(let h=0;h<H;h++){ if(d){last+=fz[h];fc.push(last);} else fc.push(fz[h]); }
+      const naive=test.map(()=>train[ntr-1]), rm=a=>Math.sqrt(mean(a.map((v,i)=>(test[i]-v)*(test[i]-v))));
+      const rM=rm(fc), rN=rm(naive), rr=acfOf(fit.res,10), band=1.96/Math.sqrt(fit.res.length), nout=rr.filter(v=>Math.abs(v)>band).length;
+      const all=y.concat(fc), lo=Math.min.apply(null,all), hi=Math.max.apply(null,all), P={x0:40,x1:600,y0:50,y1:400};
+      const X=i=>P.x0+i/(N-1)*(P.x1-P.x0), Y=v=>P.y1-(v-lo)/(hi-lo)*(P.y1-P.y0);
+      frame(svg,c);
+      svg.appendChild(el("rect",{x:X(ntr),y:P.y0,width:P.x1-X(ntr),height:P.y1-P.y0,fill:c.B,opacity:0.08}));
+      T(svg,"train (the model sees this)",{x:P.x0,y:38,"font-family":MONO,"font-size":10,fill:c.soft}); T(svg,"test (held out)",{x:X(ntr)+6,y:38,"font-family":MONO,"font-size":10,fill:c.B});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5);
+      linePath(svg,train.map((_,i)=>i),train,X,Y,c.ink,2,0.9);
+      linePath(svg,test.map((_,i)=>ntr+i),test,X,Y,c.B,2.4,1);
+      linePath(svg,naive.map((_,i)=>ntr+i),naive,X,Y,c.soft,2,1,"5 4");
+      linePath(svg,fc.map((_,i)=>ntr+i),fc,X,Y,c.hi,3,1);
+      T(svg,"red = forecast   dashed grey = naive (repeat the last value)",{x:P.x0,y:P.y1+24,"font-family":MONO,"font-size":10,fill:c.soft});
+      bars(svg,c,650,90,230,130,rr,band,"leftover memory in the residuals",0);
+      const bw=220, top=Math.max(rM,rN)*1.1;
+      T(svg,"error on the test part (RMSE)",{x:650,y:262,"font-family":MONO,"font-size":11,fill:c.soft});
+      [["your model",rM,c.hi],["naive",rN,c.soft]].forEach((r,i)=>{const y0=276+i*60; T(svg,r[0],{x:650,y:y0,"font-family":MONO,"font-size":11,fill:c.ink});
+        svg.appendChild(el("rect",{x:650,y:y0+8,width:bw,height:20,rx:4,fill:c.bg2})); svg.appendChild(el("rect",{x:650,y:y0+8,width:Math.max(2,r[1]/top*bw),height:20,rx:4,fill:r[2]}));
+        T(svg,fmt(r[1],2),{x:650+bw+6,y:y0+23,"font-family":MONO,"font-size":11,fill:c.ink});});
+      readout(ro,[["model","AR("+p+") on "+(d?"the changes (d = 1)":"the levels (d = 0)")],["error, your model",fmt(rM,2),rM<rN?"teal":"warn"],["error, naive",fmt(rN,2)],
+                  ["beats the naive forecast?",rM<rN?"yes":"no",rM<rN?"teal":"warn"],["residual bars outside the band",nout+" of 10",nout>1?"warn":"teal"]]);
+      b0.setAttribute("aria-pressed",d===0?"true":"false"); b1.setAttribute("aria-pressed",d===1?"true":"false");
+    }
+    [pIn,tIn].forEach(i=>i.addEventListener("input",draw));
+    gen(); REDRAW.push(draw); draw();
+  })();
+
+})();
+</script>
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"Chains/Instruments",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads",atlas:"Workflow map"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["See it", "Measure the memory", "Make it steady", "Clean and compare", "Two kinds of memory", "ARIMA: choose p, d, q", "Forecast and judge"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("atlas");
+})();
+</script>
+<script>
+"use strict";
+/* one short chain per method, shown one at a time (replaces the single snake) */
+(function(){
+  var chain=document.getElementById("chain"), stepper=chain.querySelector(".stepper"); if(!stepper) return;
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var heads=[].slice.call(holder.querySelectorAll(".act-head"));
+  var names=[].map.call(stepper.querySelectorAll(".actlbl"),function(x){return x.textContent;});
+  var nodes=[].slice.call(stepper.querySelectorAll(".snake .node"));
+  var by=heads.map(function(){return [];});
+  nodes.forEach(function(n){ for(var g=0;g<heads.length;g++){ if(n.classList.contains("g"+g)){ by[g].push(n); break; } } });
+  var wrap=document.createElement("div"); wrap.className="wrap mchains";
+  var pills=document.createElement("div"); pills.className="subtabs mpills"; pills.setAttribute("role","tablist");
+  wrap.appendChild(pills);
+  var INST=["i-see","i-lag","i-diff","i-spur","i-echo","i-name","i-fcst"];
+  var btns=[], panels=[];
+  heads.forEach(function(h,g){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab"); b.dataset.g=g; b.textContent=names[g]||h.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ pick(g); });
+    pills.appendChild(b); btns.push(b);
+    var p=document.createElement("div"); p.className="mpanel";
+    var q=document.createElement("p"); q.className="mq"; q.textContent=h.querySelector(".q").textContent; p.appendChild(q);
+    var row=document.createElement("div"); row.className="snake mrow";
+    by[g].forEach(function(n){ n.classList.remove("cur","flat"); n.style.gridColumn=""; n.style.gridRow=""; row.appendChild(n); });
+    p.appendChild(row);
+    var inst=document.getElementById(INST[g]); if(inst){ inst.classList.remove("on"); p.appendChild(inst); }
+    wrap.appendChild(p); panels.push(p);
+  });
+  function pick(g){
+    panels.forEach(function(p,i){ p.classList.toggle("on",i===g); });
+    btns.forEach(function(b,i){ b.setAttribute("aria-selected",i===g?"true":"false"); });
+  }
+  stepper.style.display="none";
+  var itab=document.querySelector('#tabbar button[data-tab="instruments"]'); if(itab) itab.parentNode.removeChild(itab);
+  var isec=document.getElementById("instruments"); if(isec) isec.parentNode.removeChild(isec);
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#i-"]'); if(!a) return;
+    var t=document.getElementById(a.getAttribute("href").slice(1)); if(!t) return;
+    var pn=t.closest(".mpanel"); if(!pn) return;
+    pick(panels.indexOf(pn));
+    try{ t.scrollIntoView({behavior:"smooth",block:"start"}); }catch(x){ t.scrollIntoView(); }
+  });
+  chain.appendChild(wrap);
+  pick(0);
+})();
+</script>
+
+</body>
+</html>

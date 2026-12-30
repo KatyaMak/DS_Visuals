@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of PCA</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of PCA       │
+  │  Siblings: k-NN (done) · DBSCAN · Decision Trees · Naive Bayes · …   │
+  │  Shell shared with universe_knn.html / index.html: token block,      │
+  │  masthead, galaxy strip, section vocabulary, .instrument, footer.    │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6;          /* warm parchment — daytime ground */
+    --surface:#F1EAD8;
+    --surface-2:#F7F1E2;
+    --ink:#2C2318;
+    --ink-soft:#6E5C46;
+    --ink-faint:#94826A;
+    --bronze:#A66E33;       /* primary accent · PC1 */
+    --bronze-deep:#7A4E22;
+    --teal:#2F7D6B;         /* second accent · PC2 */
+    --teal-deep:#1F5A4C;
+    --sky:#DCE9F0;          /* a breath of cool — mastheads, nav, hairlines */
+    --sky-soft:#E9F1F6;
+    --sky-line:#AEC8D6;
+    --rule:#C6A97C;
+    --rule-soft:#DAC49E;
+    --panel:#231B0E;        /* instrument canvas — a night window */
+    --panel-2:#2E2413;
+    --panel-grid:#463819;
+    --panel-ink:#ECD9AC;
+    --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14);
+    --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410;         /* Alchemist night, for free */
+      --surface:#221C13;
+      --surface-2:#2B2318;
+      --ink:#EFE6D2;
+      --ink-soft:#C6B594;
+      --ink-faint:#8E7C60;
+      --bronze:#D89B55;
+      --bronze-deep:#E7B87A;
+      --teal:#5FB6A0;
+      --teal-deep:#8BCBBA;
+      --sky:#22303A;
+      --sky-soft:#1B2831;
+      --sky-line:#3B5866;
+      --rule:#5A4526;
+      --rule-soft:#463619;
+      --panel:#0D0A05;
+      --panel-2:#161005;
+      --panel-grid:#382C18;
+      --panel-ink:#ECD9AC;
+      --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45);
+      --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{
+    font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);
+    text-wrap:balance;margin-bottom:.4rem;
+  }
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;
+  }
+  p{margin-bottom:1rem;}
+  p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;}
+  strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--sky-line);
+    background:
+      linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{
+    font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);
+    font-style:italic;max-width:32rem;
+  }
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{
+    font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);
+    padding-left:.7rem;font-style:italic;
+  }
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:var(--rule);outline-offset:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{position:relative;overflow:hidden;border-top:1px solid var(--sky-line);background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);padding:2.4rem 0 2.8rem;}
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <span class="chip here">PCA</span> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <a class="chip" href="universe_trees.html">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation &amp; Regression Metrics</a> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 2 · Lesson 3</span>
+    <h1>The Galaxy of PCA</h1>
+    <p class="ess">PCA builds <span class="key">new axes for your data</span> — directions ranked by how much the data varies along them — so you can keep the few that carry the information and drop the rest.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= THE CHAIN ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The chain — each link forces the next</span>
+    <h2>From a row of numbers to that sentence</h2>
+    <p>Fourteen steps in three acts. The point of drawing it as a chain is that you can’t
+      skip a link: every step exists because the one before it left a specific question open.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <!-- ACT I -->
+    <div class="act-head reveal">
+      <span class="k">Act I</span>
+      <h3>Why we need new axes at all</h3>
+      <p class="q">The data already has axes — the features you measured. Act&nbsp;I is the argument
+        for not using them.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>A data point is a vector</h4><p>One row of measurements is an arrow from a reference point. The whole table is a matrix, one row per observation.</p><p class="forces"><b>Opens</b> &nbsp;Directions need a fixed reference. Where is it?</p></div>
+
+      <div class="node reveal"><span class="num">2</span><h4>The reference point is the mean</h4><p>Most data has no meaningful zero, so we <em>center</em> the cloud: each point becomes its deviation from the average. Centering is not optional before PCA.</p><p class="forces"><b>Opens</b> &nbsp;Now “direction” is well defined. Which matters most?</p></div>
+
+      <div class="node reveal"><span class="num">3</span><h4>Project onto a direction</h4><p>Pick a line through the center. Each point casts a shadow on it (its dot product with the direction). Rotate the line and the spread of the shadows changes.</p><p class="forces"><b>Opens</b> &nbsp;One direction gives the most spread. Can we find it without guessing?</p><a class="try" href="#i-projection">try it · Projection dial</a></div>
+
+      <div class="node reveal"><span class="num">4</span><h4>Too many views, and they overlap</h4><p>p features give C(p,2) scatterplots (10 → 45, 20 → 190), and many features are near-duplicates.</p><p class="forces"><b>Opens</b> &nbsp;“Spread” needs a precise definition.</p></div>
+    </div>
+
+    <!-- ACT II -->
+    <div class="act-head reveal">
+      <span class="k">Act II</span>
+      <h3>The machine that finds those directions</h3>
+      <p class="q">One definition (variance), one object (the covariance matrix), one idea
+        (eigenvectors). That is the entire engine.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">5</span><h4>Spread is variance</h4><p>Variance: average squared deviation from the mean. Covariance: do two features deviate together? Positive, negative, or near zero.</p><p class="forces"><b>Opens</b> &nbsp;Two features give three numbers. Package them.</p></div>
+
+      <div class="node teal reveal"><span class="num">6</span><h4>The covariance matrix and its ellipse</h4><p>Variances on the diagonal, covariances off it. It draws an ellipse around the cloud: stretched means unequal variance, tilted means correlated.</p><p class="forces"><b>Opens</b> &nbsp;The ellipse has axes. What are they?</p><a class="try" href="#i-ellipse">try it · Covariance ellipse</a></div>
+
+      <div class="node teal reveal"><span class="num">7</span><h4>The ellipse’s axes are eigenvectors</h4><p><code>C·v = λ·v</code>: an eigenvector is a direction C only stretches. The stretch λ (the eigenvalue) equals the variance along it.</p><p class="forces"><b>Opens</b> &nbsp;Several eigenvectors. Put them in order.</p></div>
+
+      <div class="node teal reveal"><span class="num">8</span><h4>Rank them: principal components</h4><p>Largest λ is PC1, the next largest (perpendicular) is PC2, and so on. They come out orthonormal.</p><p class="forces"><b>Opens</b> &nbsp;New axes. Now use them.</p></div>
+    </div>
+
+    <!-- ACT III -->
+    <div class="act-head reveal">
+      <span class="k">Act III</span>
+      <h3>Using it</h3>
+      <p class="q">Three lines of scikit-learn, one plot to read, two honest caveats.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node reveal"><span class="num">9</span><h4>The recipe</h4><p><strong>Standardize, fit, project.</strong> <code>PCA().fit(X_std)</code> gives <code>.components_</code> and <code>.explained_variance_</code>, sorted. <code>.transform</code> projects onto the top k.</p><p class="forces"><b>Opens</b> &nbsp;How many is k?</p></div>
+
+      <div class="node reveal"><span class="num">10</span><h4>explained_variance_ratio_</h4><p>Each eigenvalue as a share of the total variance. On standardized data the total equals the number of features.</p><p class="forces"><b>Opens</b> &nbsp;You still need a rule for k.</p></div>
+
+      <div class="node reveal"><span class="num">11</span><h4>Choosing k: the scree plot</h4><p>Plot the variance per component plus the cumulative line. Rules: the <em>elbow</em>, or a variance target such as 90%.</p><p class="forces"><b>Opens</b> &nbsp;What do the kept axes mean?</p><a class="try" href="#i-scree">try it · Scree &amp; keep-k</a></div>
+
+      <div class="node reveal"><span class="num">12</span><h4>Reading loadings</h4><p><code>.components_</code> holds each feature’s weight in each component. A PC is a blend of all the features, not one of them.</p><p class="forces"><b>Opens</b> &nbsp;Be honest about the cost.</p><a class="try" href="#i-loadings">try it · Loadings reader</a></div>
+
+      <div class="node reveal"><span class="num">13</span><h4>What you gave up</h4><p>Keeping every component loses nothing (a pure rotation). Dropping the small ones loses their variance, and a blended axis can’t be read with a ruler.</p><p class="forces"><b>Opens</b> &nbsp;One more failure mode.</p></div>
+
+      <div class="node reveal"><span class="num">14</span><h4>Simpson’s paradox</h4><p>A pooled trend can reverse inside every subgroup. A hidden grouping variable can flip the aggregate, so always ask what a subgroup is doing.</p><figure>
+          <svg viewBox="0 0 760 250" role="img" aria-label="Two panels. Left: pooled data with a downward trend line. Right: the same data split into three species groups, each with an upward trend line.">
+            <!-- left: pooled negative -->
+            <g transform="translate(20,20)">
+              <rect x="0" y="0" width="340" height="200" fill="none" stroke="var(--rule)" stroke-width="1"/>
+              <text x="170" y="-6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink-soft)">POOLED — trend looks negative</text>
+              <!-- three clusters positioned to give a negative pooled slope -->
+              <g fill="var(--ink-faint)">
+                <circle cx="60" cy="60" r="3"/><circle cx="72" cy="52" r="3"/><circle cx="84" cy="66" r="3"/><circle cx="66" cy="72" r="3"/><circle cx="90" cy="58" r="3"/><circle cx="78" cy="80" r="3"/>
+                <circle cx="160" cy="110" r="3"/><circle cx="176" cy="100" r="3"/><circle cx="150" cy="122" r="3"/><circle cx="188" cy="116" r="3"/><circle cx="168" cy="132" r="3"/><circle cx="182" cy="126" r="3"/>
+                <circle cx="250" cy="150" r="3"/><circle cx="268" cy="140" r="3"/><circle cx="242" cy="162" r="3"/><circle cx="280" cy="156" r="3"/><circle cx="260" cy="170" r="3"/><circle cx="286" cy="166" r="3"/>
+              </g>
+              <line x1="45" y1="55" x2="300" y2="170" stroke="var(--warn)" stroke-width="2.5"/>
+              <text x="4" y="196" font-family="EB Garamond, serif" font-size="11" fill="var(--ink-faint)">bill length →</text>
+            </g>
+            <!-- right: per-group positive -->
+            <g transform="translate(400,20)">
+              <rect x="0" y="0" width="340" height="200" fill="none" stroke="var(--rule)" stroke-width="1"/>
+              <text x="170" y="-6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink-soft)">SPLIT BY SPECIES — every trend positive</text>
+              <g fill="var(--bronze)">
+                <circle cx="60" cy="72" r="3"/><circle cx="72" cy="66" r="3"/><circle cx="84" cy="58" r="3"/><circle cx="66" cy="78" r="3"/><circle cx="90" cy="52" r="3"/><circle cx="78" cy="62" r="3"/>
+              </g>
+              <line x1="52" y1="80" x2="96" y2="48" stroke="var(--bronze)" stroke-width="2.5"/>
+              <g fill="var(--teal)">
+                <circle cx="160" cy="122" r="3"/><circle cx="176" cy="112" r="3"/><circle cx="150" cy="132" r="3"/><circle cx="188" cy="104" r="3"/><circle cx="168" cy="126" r="3"/><circle cx="182" cy="116" r="3"/>
+              </g>
+              <line x1="146" y1="134" x2="192" y2="102" stroke="var(--teal)" stroke-width="2.5"/>
+              <g fill="var(--bronze-deep)">
+                <circle cx="250" cy="162" r="3"/><circle cx="268" cy="150" r="3"/><circle cx="242" cy="170" r="3"/><circle cx="280" cy="144" r="3"/><circle cx="260" cy="166" r="3"/><circle cx="286" cy="154" r="3"/>
+              </g>
+              <line x1="238" y1="172" x2="292" y2="142" stroke="var(--bronze-deep)" stroke-width="2.5"/>
+              <text x="4" y="196" font-family="EB Garamond, serif" font-size="11" fill="var(--ink-faint)">bill length →</text>
+            </g>
+          </svg>
+          <figcaption>The pooled slope isn’t just weaker — it points the wrong way. The hidden
+            variable is species.</figcaption>
+        </figure></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Four things to turn with your hands</h2>
+    <p>Each one is wired to a specific link in the chain. Drag, and watch which number moves.</p>
+  </div>
+
+  <div class="wrap">
+
+    <!-- I1 · PROJECTION DIAL -->
+    <div class="instrument" id="i-projection">
+      <header>
+        <span class="tag">Link 3 · spread depends on direction</span>
+        <h3>Projection dial</h3>
+        <p>Rotate the projection line; the shadows land on it and the variance bar fills. The curve is the variance at every angle, and its peak is PC1.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="proj-svg" viewBox="0 0 920 400" role="img"
+        aria-label="Left: a data cloud with an adjustable projection line and the projected points. Right: a curve of projected variance versus projection angle, with the maximum marked as PC1."></svg></div>
+      <div class="controls">
+        <div class="ctl">
+          <label for="proj-angle">Projection angle <b><span id="proj-angle-v">0°</span></b></label>
+          <input type="range" id="proj-angle" min="0" max="180" value="0" step="1" />
+        </div>
+        <button class="btn" id="proj-sweep" type="button">Sweep 0 → 180°</button>
+        <button class="btn" id="proj-snap" type="button">Snap to PC1</button>
+      </div>
+      <div class="readout" id="proj-readout"></div>
+    </div>
+
+    <!-- I2 · COVARIANCE ELLIPSE -->
+    <div class="instrument" id="i-ellipse">
+      <header>
+        <span class="tag">Links 5–8 · C → ellipse → eigenvectors</span>
+        <h3>Covariance ellipse</h3>
+        <p>Set the two variances and the covariance. The ellipse tilts; its axes are the eigenvectors, drawn to length √λ.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="ell-svg" viewBox="0 0 920 420" role="img"
+        aria-label="A covariance ellipse on a grid with its two principal axes drawn as arrows, PC1 in bronze and PC2 in teal."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="ell-vx">Var(x) <b><span id="ell-vx-v">1.60</span></b></label>
+          <input type="range" id="ell-vx" min="0.2" max="3" value="1.6" step="0.05" /></div>
+        <div class="ctl"><label for="ell-vy">Var(y) <b><span id="ell-vy-v">1.60</span></b></label>
+          <input type="range" id="ell-vy" min="0.2" max="3" value="1.6" step="0.05" /></div>
+        <div class="ctl teal"><label for="ell-cov">Cov(x, y) <b><span id="ell-cov-v">1.20</span></b></label>
+          <input type="range" id="ell-cov" min="-2.5" max="2.5" value="1.2" step="0.05" /></div>
+      </div>
+      <div class="presets" id="ell-presets">
+        <button type="button" data-v="1,1,0">round · uncorrelated</button>
+        <button type="button" data-v="2.6,0.5,0">stretched · axis-aligned</button>
+        <button type="button" data-v="1.6,1.6,1.2">tilted · correlated</button>
+        <button type="button" data-v="1.5,1.5,1.49">nearly degenerate</button>
+      </div>
+      <div class="readout" id="ell-readout"></div>
+    </div>
+
+    <!-- I3 · SCREE -->
+    <div class="instrument" id="i-scree">
+      <header>
+        <span class="tag">Links 10–11 · how many components to keep</span>
+        <h3>Scree &amp; keep-k</h3>
+        <p>Bars are each component’s share of the variance, the line is cumulative. Move the target and watch k change; the elbow is marked separately.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="scree-svg" viewBox="0 0 920 380" role="img"
+        aria-label="A scree plot: bars for per-component variance share, a cumulative line, a movable variance-target line, and a marked elbow."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="s1">λ₁ <b><span id="s1-v">2.72</span></b></label>
+          <input type="range" id="s1" min="0.05" max="4" value="2.72" step="0.01" /></div>
+        <div class="ctl"><label for="s2">λ₂ <b><span id="s2-v">0.80</span></b></label>
+          <input type="range" id="s2" min="0.05" max="4" value="0.80" step="0.01" /></div>
+        <div class="ctl"><label for="s3">λ₃ <b><span id="s3-v">0.32</span></b></label>
+          <input type="range" id="s3" min="0.05" max="4" value="0.32" step="0.01" /></div>
+        <div class="ctl"><label for="s4">λ₄ <b><span id="s4-v">0.16</span></b></label>
+          <input type="range" id="s4" min="0.05" max="4" value="0.16" step="0.01" /></div>
+        <div class="ctl teal"><label for="starget">Keep at least <b><span id="starget-v">90%</span></b></label>
+          <input type="range" id="starget" min="50" max="99" value="90" step="1" /></div>
+      </div>
+      <div class="presets" id="scree-presets">
+        <button type="button" data-v="2.72,0.80,0.32,0.16">penguins (standardized)</button>
+        <button type="button" data-v="3.4,0.3,0.2,0.1">one dominant</button>
+        <button type="button" data-v="1.6,1.2,0.8,0.4">gradual</button>
+        <button type="button" data-v="1,1,1,1">all equal · PCA won’t help</button>
+      </div>
+      <div class="readout" id="scree-readout"></div>
+    </div>
+
+    <!-- I4 · LOADINGS -->
+    <div class="instrument" id="i-loadings">
+      <header>
+        <span class="tag">Link 12 · a component is a blend</span>
+        <h3>Loadings reader</h3>
+        <p>Set PC1’s weight on each of the four measurements. The weights are normalised to a unit direction, and the glyph and sentence update.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="load-svg" viewBox="0 0 920 300" role="img"
+        aria-label="Left: signed weight bars for the four features. Right: a penguin glyph whose body size and bill shape follow the weights."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="l1">bill length <b><span id="l1-v">+0.45</span></b></label>
+          <input type="range" id="l1" min="-1" max="1" value="0.45" step="0.01" /></div>
+        <div class="ctl"><label for="l2">bill depth <b><span id="l2-v">−0.40</span></b></label>
+          <input type="range" id="l2" min="-1" max="1" value="-0.40" step="0.01" /></div>
+        <div class="ctl"><label for="l3">flipper length <b><span id="l3-v">+0.58</span></b></label>
+          <input type="range" id="l3" min="-1" max="1" value="0.58" step="0.01" /></div>
+        <div class="ctl"><label for="l4">body mass <b><span id="l4-v">+0.55</span></b></label>
+          <input type="range" id="l4" min="-1" max="1" value="0.55" step="0.01" /></div>
+      </div>
+      <div class="presets" id="load-presets">
+        <button type="button" data-v="0.45,-0.40,0.58,0.55">the real penguin PC1</button>
+        <button type="button" data-v="0.5,0.5,0.5,0.5">pure size</button>
+        <button type="button" data-v="0.62,0.62,0.05,0.1">bill shape (PC2-like)</button>
+      </div>
+      <div class="readout" id="load-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The linear-algebra toolbox</span>
+    <h2>Five words that Act II leans on</h2>
+    <p>Every one of these is a single operation with a plain reading. If Act&nbsp;II feels slippery,
+      it is almost always one of these five that hasn’t set yet.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="20" y1="70" x2="120" y2="30" stroke="var(--bronze)" stroke-width="2.5"/>
+          <line x1="20" y1="70" x2="170" y2="70" stroke="var(--teal)" stroke-width="2.5"/>
+          <line x1="120" y1="30" x2="120" y2="70" stroke="var(--ink-faint)" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="120" cy="70" r="3" fill="var(--bronze-deep)"/>
+          <text x="150" y="64" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">u</text>
+          <text x="70" y="40" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--bronze-deep)">v</text>
+        </svg>
+        <h4>Dot product</h4>
+        <span class="f">v · u = |v| |u| cos θ</span>
+        <p>How much two vectors point the same way. Zero when perpendicular.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="20" y1="70" x2="170" y2="70" stroke="var(--teal)" stroke-width="2.5"/>
+          <line x1="20" y1="70" x2="110" y2="24" stroke="var(--bronze)" stroke-width="2.5"/>
+          <line x1="110" y1="24" x2="110" y2="70" stroke="var(--ink-faint)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="20" y1="74" x2="110" y2="74" stroke="var(--bronze-deep)" stroke-width="3"/>
+          <text x="55" y="88" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--bronze-deep)">projection</text>
+        </svg>
+        <h4>Projection</h4>
+        <span class="f">(v · û) û</span>
+        <p>The shadow of v on a direction; for a unit direction its length is the dot product.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="30" y1="72" x2="150" y2="20" stroke="var(--bronze)" stroke-width="2.5"/>
+          <circle cx="150" cy="20" r="3" fill="var(--bronze-deep)"/>
+          <path d="M30 72 A 20 20 0 0 1 46 60" fill="none" stroke="var(--ink-faint)" stroke-width="1"/>
+          <text x="95" y="36" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--bronze-deep)">|v|</text>
+        </svg>
+        <h4>Norm</h4>
+        <span class="f">|v| = √(v · v)</span>
+        <p>The length of the arrow. |[3, 4]| = 5.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="60" y1="75" x2="150" y2="75" stroke="var(--teal)" stroke-width="2.5"/>
+          <line x1="60" y1="75" x2="60" y2="12" stroke="var(--bronze)" stroke-width="2.5"/>
+          <rect x="60" y="63" width="12" height="12" fill="none" stroke="var(--ink-faint)" stroke-width="1"/>
+        </svg>
+        <h4>Orthogonal</h4>
+        <span class="f">v · u = 0</span>
+        <p>A right angle: a change along one says nothing about the other.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="30" y1="60" x2="90" y2="40" stroke="var(--ink-faint)" stroke-width="2"/>
+          <line x1="30" y1="60" x2="150" y2="20" stroke="var(--bronze)" stroke-width="2.5"/>
+          <circle cx="90" cy="40" r="2.5" fill="var(--ink-faint)"/>
+          <circle cx="150" cy="20" r="3" fill="var(--bronze-deep)"/>
+          <text x="100" y="66" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">×λ, same line</text>
+        </svg>
+        <h4>Eigenvector</h4>
+        <span class="f">C v = λ v</span>
+        <p>A direction a matrix only stretches. λ is the stretch, here the variance along it.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Three places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Not hard — just easy to fumble under time pressure. Each is worth being able to do cold.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · Projection length is a dot product with a <em>unit</em> direction</h4>
+      <p>If the direction isn’t already length&nbsp;1, normalize it first, or you’ll scale the
+        answer.</p>
+      <div class="work">v = [3, 4],  u = [1, 0]   (already unit)
+v · u = 3·1 + 4·0 = 3        ← projection length
+|v|   = √(3² + 4²) = √25 = 5 ← the whole arrow</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · Percent of variance along a component is λᵢ / Σλ</h4>
+      <p>The eigenvalues <em>are</em> the variances. Divide by their sum; nothing else enters.</p>
+      <div class="work">λ = [36, 4]        Σλ = 40
+PC1 = 36 / 40 = 0.90 = 90%
+PC2 =  4 / 40 = 0.10 = 10%</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · Standardized data: Σλ = number of features</h4>
+      <p>Each standardized feature has variance&nbsp;1, so the eigenvalues sum to <em>p</em>.
+        The covariance matrix also equals the correlation matrix — diagonal all&nbsp;1s.</p>
+      <div class="work">4 features, λ = [3.0, 0.7, 0.2, 0.1]   Σλ = 4
+cumulative:  75%  →  92.5%  →  97.5%  →  100%
+keep 2 to clear 90%
+(with λ = [2.72, 0.80, 0.32, 0.16] the cumulative is
+ 68 → 88 → 96, so that one needs 3 — check the number,
+ don't assume two)</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>PCA doesn’t stand alone — it’s a hinge between the math course and the modules ahead.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · 2105 Math, M1</span>
+        <h4>Eigenvectors, computed by hand</h4>
+        <p>Solving <code>det(M − λI) = 0</code> for a 2×2 is the mechanic behind step 7, with a covariance matrix as M.</p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · 2100, Modules 11–14</span>
+        <h4>Standardizing and cross-validating</h4>
+        <p>The StandardScaler in the recipe is the one you used before regression.</p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of k-NN</span>
+        <h4>Same scaling problem, bigger stakes</h4>
+        <p>k-NN distance is dominated by large-unit features and weakens in high dimensions. PCA answers both. <a href="universe_knn.html" data-galaxy="knn">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Clustering, M3</span>
+        <h4>PCA as preprocessing</h4>
+        <p>k-means and DBSCAN depend on distance in a scaled space; PCA first is a common setup.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];   // instruments push a build+render closure so a theme swap can repaint them
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+
+  /* ================================================================
+     I1 · PROJECTION DIAL
+  ================================================================ */
+  (function projection(){
+    const svg=document.getElementById("proj-svg");
+    const angleIn=document.getElementById("proj-angle");
+    const angleV=document.getElementById("proj-angle-v");
+    const sweepBtn=document.getElementById("proj-sweep");
+    const snapBtn=document.getElementById("proj-snap");
+    const ro=document.getElementById("proj-readout");
+
+    // deterministic cloud: N(0, Σ) with principal axis ~27°, sds 2.6 & 0.9
+    const rnd=mulberry32(20260830);
+    function gauss(){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+    const ax=27*Math.PI/180, s1=2.6, s2=0.9, N=70;
+    const pts=[];
+    for(let i=0;i<N;i++){
+      const a=gauss()*s1, b=gauss()*s2;
+      pts.push([a*Math.cos(ax)-b*Math.sin(ax), a*Math.sin(ax)+b*Math.cos(ax)]);
+    }
+    // sample covariance
+    let sxx=0,sxy=0,syy=0;
+    pts.forEach(function(p){sxx+=p[0]*p[0];sxy+=p[0]*p[1];syy+=p[1]*p[1];});
+    sxx/=N;sxy/=N;syy/=N;
+    function varAt(th){const c=Math.cos(th),s=Math.sin(th);return sxx*c*c+2*sxy*c*s+syy*s*s;}
+    const thStar=0.5*Math.atan2(2*sxy,sxx-syy);
+    const tr=sxx+syy, dt=sxx*syy-sxy*sxy;
+    const lMax=tr/2+Math.sqrt(Math.max(0,tr*tr/4-dt));
+    const lMin=tr/2-Math.sqrt(Math.max(0,tr*tr/4-dt));
+
+    // layout
+    const L={cx:210,cy:200,sc:30};           // left plot: data → px
+    const R={x0:470,x1:890,y0:40,y1:360};    // right plot: variance curve
+    function dx(x){return L.cx+x*L.sc;}
+    function dy(y){return L.cy-y*L.sc;}
+
+    let curTh=0, sweeping=false;
+
+    function build(){
+      svg.innerHTML="";
+      // ---- left: frame + axes ----
+      svg.appendChild(el("rect",{x:30,y:30,width:360,height:340,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      svg.appendChild(el("line",{x1:30,y1:L.cy,x2:390,y2:L.cy,stroke:css("--panel-grid"),"stroke-width":1}));
+      svg.appendChild(el("line",{x1:L.cx,y1:30,x2:L.cx,y2:370,stroke:css("--panel-grid"),"stroke-width":1}));
+      const tL=el("text",{x:40,y:48,"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});
+      tL.textContent="centered cloud";svg.appendChild(tL);
+
+      // ghost PC1 direction
+      gPC=el("line",{stroke:css("--bronze"),"stroke-width":1,"stroke-dasharray":"4 4",opacity:.55});
+      svg.appendChild(gPC);
+      gPCt=el("text",{"font-family":"IBM Plex Mono, monospace","font-size":10,fill:css("--bronze")});
+      gPCt.textContent="PC1";svg.appendChild(gPCt);
+
+      // projection line + connectors + points + projected marks
+      projLine=el("line",{stroke:css("--panel-ink"),"stroke-width":2});
+      svg.appendChild(projLine);
+      connG=el("g",{stroke:css("--panel-grid"),"stroke-width":1,opacity:.5});svg.appendChild(connG);
+      ptsG=el("g",{fill:css("--panel-ink-soft")});svg.appendChild(ptsG);
+      projG=el("g",{fill:css("--bronze")});svg.appendChild(projG);
+      pts.forEach(function(){
+        const c=el("circle",{r:2.6});ptsG.appendChild(c);
+        const m=el("circle",{r:2.6});projG.appendChild(m);
+        const ln=el("line",{});connG.appendChild(ln);
+      });
+
+      // ---- right: variance curve ----
+      svg.appendChild(el("rect",{x:R.x0,y:R.y0,width:R.x1-R.x0,height:R.y1-R.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      const tR=el("text",{x:R.x0+8,y:R.y0+18,"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});
+      tR.textContent="variance of the shadow  vs  angle";svg.appendChild(tR);
+      // curve
+      const maxV=lMax*1.06;
+      function rx(th){return R.x0+(th/Math.PI)*(R.x1-R.x0);}
+      function ry(v){return R.y1-(v/maxV)*(R.y1-R.y0);}
+      let d="";
+      for(let i=0;i<=180;i++){const th=i*Math.PI/180;d+=(i?"L":"M")+rx(th).toFixed(1)+" "+ry(varAt(th)).toFixed(1)+" ";}
+      svg.appendChild(el("path",{d:d,fill:"none",stroke:css("--teal"),"stroke-width":2}));
+      // PC1 vertical
+      let tS=((thStar%Math.PI)+Math.PI)%Math.PI;
+      svg.appendChild(el("line",{x1:rx(tS),y1:R.y0,x2:rx(tS),y2:R.y1,stroke:css("--bronze"),"stroke-width":1,"stroke-dasharray":"4 4"}));
+      const pcl=el("text",{x:rx(tS)+4,y:R.y0+32,"font-family":"IBM Plex Mono, monospace","font-size":10,fill:css("--bronze")});
+      pcl.textContent="PC1";svg.appendChild(pcl);
+      // moving marker
+      marker=el("circle",{r:4,fill:css("--panel-ink")});svg.appendChild(marker);
+      _rx=rx;_ry=ry;
+    }
+    let gPC,gPCt,projLine,connG,ptsG,projG,marker,_rx,_ry;
+
+    function render(){
+      const th=curTh*Math.PI/180;
+      const u=[Math.cos(th),-Math.sin(th)];        // screen y is flipped
+      const uData=[Math.cos(th),Math.sin(th)];
+      // projection line spans plot
+      const len=170;
+      projLine.setAttribute("x1",L.cx-u[0]*len);projLine.setAttribute("y1",L.cy-u[1]*len);
+      projLine.setAttribute("x2",L.cx+u[0]*len);projLine.setAttribute("y2",L.cy+u[1]*len);
+      // ghost PC1
+      let pu=[Math.cos(thStar),-Math.sin(thStar)];
+      gPC.setAttribute("x1",L.cx-pu[0]*len);gPC.setAttribute("y1",L.cy-pu[1]*len);
+      gPC.setAttribute("x2",L.cx+pu[0]*len);gPC.setAttribute("y2",L.cy+pu[1]*len);
+      gPCt.setAttribute("x",L.cx+pu[0]*len+2);gPCt.setAttribute("y",L.cy+pu[1]*len);
+
+      const cP=ptsG.children,cM=projG.children,cL=connG.children;
+      for(let i=0;i<pts.length;i++){
+        const p=pts[i];
+        const px=dx(p[0]),py=dy(p[1]);
+        cP[i].setAttribute("cx",px);cP[i].setAttribute("cy",py);
+        const t=p[0]*uData[0]+p[1]*uData[1];           // scalar projection (data units)
+        const mx=L.cx+u[0]*t*L.sc, my=L.cy+u[1]*t*L.sc;
+        cM[i].setAttribute("cx",mx);cM[i].setAttribute("cy",my);
+        cL[i].setAttribute("x1",px);cL[i].setAttribute("y1",py);
+        cL[i].setAttribute("x2",mx);cL[i].setAttribute("y2",my);
+      }
+      const v=varAt(th);
+      marker.setAttribute("cx",_rx(((th%Math.PI)+Math.PI)%Math.PI));
+      marker.setAttribute("cy",_ry(v));
+
+      angleV.textContent=curTh+"°";
+      const pct=Math.round(100*v/lMax);
+      readout(ro,[
+        ["angle",curTh+"°"],
+        ["variance of shadow",fmt(v)],
+        ["share of the maximum",pct+"%"],
+        ["this max (λ₁)",fmt(lMax)],
+        ["perpendicular (λ₂)",fmt(lMin),"teal"]
+      ]);
+    }
+    function setAngle(a){curTh=((a%360)+360)%360;if(curTh>180)curTh=180;angleIn.value=curTh;render();}
+
+    angleIn.addEventListener("input",function(){sweeping=false;setAngle(+angleIn.value);});
+    snapBtn.addEventListener("click",function(){
+      sweeping=false;
+      let d=((thStar*180/Math.PI)%180+180)%180;
+      setAngle(Math.round(d));
+    });
+    sweepBtn.addEventListener("click",function(){
+      if(reduceMotion){ // no animation: land on the answer the sweep would find
+        let d=((thStar*180/Math.PI)%180+180)%180;
+        setAngle(Math.round(d));return;
+      }
+      sweeping=true;let a=0;
+      (function step(){
+        if(!sweeping)return;
+        a+=2;setAngle(a);
+        if(a<180) requestAnimationFrame(step); else sweeping=false;
+      })();
+    });
+
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I2 · COVARIANCE ELLIPSE
+  ================================================================ */
+  (function ellipse(){
+    const svg=document.getElementById("ell-svg");
+    const ro=document.getElementById("ell-readout");
+    const vx=document.getElementById("ell-vx"),vy=document.getElementById("ell-vy"),cov=document.getElementById("ell-cov");
+    const vxV=document.getElementById("ell-vx-v"),vyV=document.getElementById("ell-vy-v"),covV=document.getElementById("ell-cov-v");
+    const C={cx:300,cy:210,sc:52};
+
+    function eig2(a,b,d){
+      const tr=a+d, det=a*d-b*b;
+      const disc=Math.sqrt(Math.max(0,tr*tr/4-det));
+      const l1=tr/2+disc, l2=tr/2-disc;
+      let v1;
+      if(Math.abs(b)>1e-9) v1=[l1-d,b];
+      else v1=(a>=d)?[1,0]:[0,1];
+      const n1=Math.hypot(v1[0],v1[1]);v1=[v1[0]/n1,v1[1]/n1];
+      const v2=[-v1[1],v1[0]];
+      return {l1:l1,l2:l2,v1:v1,v2:v2};
+    }
+
+    function build(){
+      svg.innerHTML="";
+      const g=el("g",{stroke:css("--panel-grid"),"stroke-width":1});
+      for(let i=-4;i<=4;i++){
+        g.appendChild(el("line",{x1:C.cx+i*C.sc,y1:20,x2:C.cx+i*C.sc,y2:400,opacity:i===0?.9:.35}));
+        g.appendChild(el("line",{x1:40,y1:C.cy+i*C.sc,x2:620,y2:C.cy+i*C.sc,opacity:i===0?.9:.35}));
+      }
+      svg.appendChild(g);
+      ell2=el("path",{fill:"none",stroke:css("--panel-ink-soft"),"stroke-width":1,"stroke-dasharray":"3 4",opacity:.6});svg.appendChild(ell2);
+      ell1=el("path",{fill:css("--teal"),"fill-opacity":.10,stroke:css("--panel-ink"),"stroke-width":2});svg.appendChild(ell1);
+      axis1=el("line",{stroke:css("--bronze"),"stroke-width":3});svg.appendChild(axis1);
+      axis2=el("line",{stroke:css("--teal"),"stroke-width":3});svg.appendChild(axis2);
+      lab1=el("text",{"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--bronze")});lab1.textContent="PC1";svg.appendChild(lab1);
+      lab2=el("text",{"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--teal")});lab2.textContent="PC2";svg.appendChild(lab2);
+      warn=el("text",{x:C.cx,y:C.cy,"text-anchor":"middle","font-family":"IBM Plex Mono, monospace","font-size":13,fill:css("--warn"),opacity:0});
+      warn.textContent="not a valid covariance matrix";svg.appendChild(warn);
+    }
+    let ell1,ell2,axis1,axis2,lab1,lab2,warn;
+
+    function ellPath(e,k){
+      let d="";
+      for(let i=0;i<=72;i++){
+        const t=i/72*2*Math.PI;
+        const x=k*Math.sqrt(Math.max(0,e.l1))*Math.cos(t), y=k*Math.sqrt(Math.max(0,e.l2))*Math.sin(t);
+        const wx=e.v1[0]*x+e.v2[0]*y, wy=e.v1[1]*x+e.v2[1]*y;
+        d+=(i?"L":"M")+(C.cx+wx*C.sc).toFixed(1)+" "+(C.cy-wy*C.sc).toFixed(1)+" ";
+      }
+      return d+"Z";
+    }
+
+    function render(){
+      const a=+vx.value,d=+vy.value,b=+cov.value;
+      vxV.textContent=a.toFixed(2);vyV.textContent=d.toFixed(2);covV.textContent=fmt(b);
+      const limit=Math.sqrt(a*d);
+      const valid=(a*d-b*b)>1e-6;
+      const e=eig2(a,b,d);
+
+      ell1.setAttribute("d",ellPath(e,1));
+      ell2.setAttribute("d",ellPath(e,2));
+      const A1=Math.sqrt(Math.max(0,e.l1))*C.sc, A2=Math.sqrt(Math.max(0,e.l2))*C.sc;
+      axis1.setAttribute("x1",C.cx-e.v1[0]*A1);axis1.setAttribute("y1",C.cy+e.v1[1]*A1);
+      axis1.setAttribute("x2",C.cx+e.v1[0]*A1);axis1.setAttribute("y2",C.cy-e.v1[1]*A1);
+      axis2.setAttribute("x1",C.cx-e.v2[0]*A2);axis2.setAttribute("y1",C.cy+e.v2[1]*A2);
+      axis2.setAttribute("x2",C.cx+e.v2[0]*A2);axis2.setAttribute("y2",C.cy-e.v2[1]*A2);
+      lab1.setAttribute("x",C.cx+e.v1[0]*A1+6);lab1.setAttribute("y",C.cy-e.v1[1]*A1);
+      lab2.setAttribute("x",C.cx+e.v2[0]*A2+6);lab2.setAttribute("y",C.cy-e.v2[1]*A2);
+
+      const opacity=valid?1:0.28;
+      [ell1,ell2,axis1,axis2,lab1,lab2].forEach(function(n){n.setAttribute("opacity",n===ell2?opacity*0.6:opacity);});
+      warn.setAttribute("opacity",valid?0:1);
+
+      const share=e.l1/(e.l1+e.l2)*100;
+      const corr=b/limit;
+      readout(ro,[
+        ["λ₁  (PC1 variance)",fmt(e.l1)],
+        ["λ₂  (PC2 variance)",fmt(e.l2),"teal"],
+        ["PC1 angle",fmt(Math.atan2(e.v1[1],e.v1[0])*180/Math.PI,1)+"°"],
+        ["variance on PC1",fmt(share,1)+"%"],
+        ["correlation  b / √(a·d)",valid?fmt(corr,2):"—",valid?"":"warn"],
+        ["|Cov| must stay below",fmt(limit,2),valid?"":"warn"]
+      ]);
+    }
+
+    [vx,vy,cov].forEach(function(s){s.addEventListener("input",render);});
+    document.getElementById("ell-presets").addEventListener("click",function(ev){
+      const b=ev.target.closest("button");if(!b)return;
+      const p=b.dataset.v.split(",").map(Number);
+      vx.value=p[0];vy.value=p[1];cov.value=p[2];render();
+    });
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I3 · SCREE & KEEP-K
+  ================================================================ */
+  (function scree(){
+    const svg=document.getElementById("scree-svg");
+    const ro=document.getElementById("scree-readout");
+    const S=[document.getElementById("s1"),document.getElementById("s2"),document.getElementById("s3"),document.getElementById("s4")];
+    const SV=[document.getElementById("s1-v"),document.getElementById("s2-v"),document.getElementById("s3-v"),document.getElementById("s4-v")];
+    const tgt=document.getElementById("starget"),tgtV=document.getElementById("starget-v");
+    const P={x0:90,x1:860,y0:40,y1:300};
+    const cols=["--bronze","--teal","--panel-ink-soft","--panel-ink-soft"];
+
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("line",{x1:P.x0,y1:P.y1,x2:P.x1,y2:P.y1,stroke:css("--panel-grid"),"stroke-width":1}));
+      svg.appendChild(el("line",{x1:P.x0,y1:P.y0,x2:P.x0,y2:P.y1,stroke:css("--panel-grid"),"stroke-width":1}));
+      for(let p=0;p<=100;p+=25){
+        const y=P.y1-(p/100)*(P.y1-P.y0);
+        svg.appendChild(el("line",{x1:P.x0,y1:y,x2:P.x1,y2:y,stroke:css("--panel-grid"),"stroke-width":1,opacity:.3}));
+        const t=el("text",{x:P.x0-10,y:y+4,"text-anchor":"end","font-family":"IBM Plex Mono, monospace","font-size":10,fill:css("--panel-ink-soft")});
+        t.textContent=p+"%";svg.appendChild(t);
+      }
+      barsG=el("g",{});svg.appendChild(barsG);
+      cumPath=el("path",{fill:"none",stroke:css("--panel-ink"),"stroke-width":2});svg.appendChild(cumPath);
+      cumG=el("g",{fill:css("--panel-ink")});svg.appendChild(cumG);
+      tgtLine=el("line",{stroke:css("--teal"),"stroke-width":1.5,"stroke-dasharray":"5 4"});svg.appendChild(tgtLine);
+      tgtLbl=el("text",{"font-family":"IBM Plex Mono, monospace","font-size":10,fill:css("--teal")});svg.appendChild(tgtLbl);
+      elbowLbl=el("text",{"font-family":"IBM Plex Mono, monospace","font-size":10,fill:css("--bronze"),"text-anchor":"middle"});svg.appendChild(elbowLbl);
+      for(let i=0;i<4;i++){
+        const r=el("rect",{});barsG.appendChild(r);
+        const c=el("circle",{r:4});cumG.appendChild(c);
+        const lt=el("text",{"text-anchor":"middle","font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});
+        lt.textContent="PC"+(i+1);lt.setAttribute("x",bx(i));lt.setAttribute("y",P.y1+20);svg.appendChild(lt);
+      }
+    }
+    let barsG,cumPath,cumG,tgtLine,tgtLbl,elbowLbl;
+    function bx(i){const w=(P.x1-P.x0)/4;return P.x0+w*i+w/2;}
+
+    function render(){
+      const lam=S.map(function(s,i){const v=+s.value;SV[i].textContent=v.toFixed(2);return v;});
+      const sum=lam.reduce(function(a,b){return a+b;},0);
+      const ratio=lam.map(function(v){return v/sum;});
+      const cum=[];let acc=0;ratio.forEach(function(r){acc+=r;cum.push(acc);});
+      const T=+tgt.value;tgtV.textContent=T+"%";
+
+      function py(p){return P.y1-p*(P.y1-P.y0);}
+      const w=(P.x1-P.x0)/4;
+      const br=barsG.children,cc=cumG.children;
+      for(let i=0;i<4;i++){
+        const h=(P.y1-P.y0)*ratio[i];
+        br[i].setAttribute("x",bx(i)-w*0.28);
+        br[i].setAttribute("y",P.y1-h);
+        br[i].setAttribute("width",w*0.56);
+        br[i].setAttribute("height",h);
+        br[i].setAttribute("fill",css(cols[i]));
+        br[i].setAttribute("opacity",i<2?0.95:0.55);
+        cc[i].setAttribute("cx",bx(i));cc[i].setAttribute("cy",py(cum[i]));
+      }
+      let d="";for(let i=0;i<4;i++){d+=(i?"L":"M")+bx(i).toFixed(1)+" "+py(cum[i]).toFixed(1)+" ";}
+      cumPath.setAttribute("d",d);
+      const ty=py(T/100);
+      tgtLine.setAttribute("x1",P.x0);tgtLine.setAttribute("y1",ty);tgtLine.setAttribute("x2",P.x1);tgtLine.setAttribute("y2",ty);
+      tgtLbl.setAttribute("x",P.x1-4);tgtLbl.setAttribute("y",ty-5);tgtLbl.setAttribute("text-anchor","end");
+      tgtLbl.textContent="target "+T+"%";
+
+      let k=4;for(let i=0;i<4;i++){if(cum[i]*100>=T-1e-9){k=i+1;break;}}
+      // elbow = the component that deviates most from the straight line
+      // joining the first and last points of the scree curve (Kneedle-style)
+      let elbow=1,best=-1;
+      const y0=ratio[0],y1=ratio[3],dxL=3,dyL=y1-y0,den=Math.hypot(dxL,dyL)||1;
+      for(let i=0;i<4;i++){
+        const dist=Math.abs(dyL*i-dxL*ratio[i]+3*y0-y1*0)/den;
+        if(dist>best){best=dist;elbow=i+1;}
+      }
+      elbowLbl.setAttribute("x",bx(elbow-1));
+      elbowLbl.setAttribute("y",P.y1-(P.y1-P.y0)*ratio[elbow-1]-12);
+      elbowLbl.textContent="elbow";
+
+      const stdLike=Math.abs(sum-Math.round(sum))<0.06 && Math.round(sum)===4;
+      readout(ro,[
+        ["Σλ",fmt(sum)],
+        ["keep k for ≥ "+T+"%",String(k),"teal"],
+        ["elbow after","PC"+elbow],
+        ["cumulative","["+cum.map(function(c){return Math.round(c*100);}).join(", ")+"] %"],
+        ["looks standardized?",stdLike?"yes — Σλ ≈ 4":"no"]
+      ]);
+    }
+    S.concat([tgt]).forEach(function(s){s.addEventListener("input",render);});
+    document.getElementById("scree-presets").addEventListener("click",function(ev){
+      const b=ev.target.closest("button");if(!b)return;
+      const p=b.dataset.v.split(",").map(Number);
+      S.forEach(function(s,i){s.value=p[i];});render();
+    });
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I4 · LOADINGS READER
+  ================================================================ */
+  (function loadings(){
+    const svg=document.getElementById("load-svg");
+    const ro=document.getElementById("load-readout");
+    const L=[document.getElementById("l1"),document.getElementById("l2"),document.getElementById("l3"),document.getElementById("l4")];
+    const LV=[document.getElementById("l1-v"),document.getElementById("l2-v"),document.getElementById("l3-v"),document.getElementById("l4-v")];
+    const names=["bill length","bill depth","flipper length","body mass"];
+    const BX=90, BW=300;
+
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("line",{x1:BX+BW/2,y1:30,x2:BX+BW/2,y2:250,stroke:css("--panel-grid"),"stroke-width":1}));
+      const t=el("text",{x:BX,y:22,"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});
+      t.textContent="normalized weight in PC1";svg.appendChild(t);
+      barsG=el("g",{});svg.appendChild(barsG);
+      labelsG=el("g",{});svg.appendChild(labelsG);
+      for(let i=0;i<4;i++){
+        const r=el("rect",{height:26});barsG.appendChild(r);
+        const lt=el("text",{x:BX,"font-family":"EB Garamond, serif","font-size":12,fill:css("--panel-ink-soft")});
+        lt.textContent=names[i];lt.setAttribute("y",50+i*46-6);labelsG.appendChild(lt);
+        const vt=el("text",{"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink")});
+        vt.setAttribute("id","lw"+i);labelsG.appendChild(vt);
+      }
+      // penguin glyph group
+      glyph=el("g",{transform:"translate(680,140)"});svg.appendChild(glyph);
+      gBody=el("ellipse",{cx:0,cy:0,fill:css("--panel-ink-soft"),"fill-opacity":.25,stroke:css("--panel-ink"),"stroke-width":2});glyph.appendChild(gBody);
+      gWing=el("path",{fill:"none",stroke:css("--teal"),"stroke-width":2});glyph.appendChild(gWing);
+      gBill=el("path",{fill:css("--bronze"),"fill-opacity":.5,stroke:css("--bronze"),"stroke-width":2});glyph.appendChild(gBill);
+      gEye=el("circle",{r:2.5,fill:css("--panel-ink")});glyph.appendChild(gEye);
+      const gt=el("text",{x:680,y:250,"text-anchor":"middle","font-family":"IBM Plex Mono, monospace","font-size":10,fill:css("--panel-ink-soft")});
+      gt.textContent="a high-PC1 penguin";svg.appendChild(gt);
+    }
+    let barsG,labelsG,glyph,gBody,gWing,gBill,gEye;
+
+    function render(){
+      const raw=L.map(function(s,i){const v=+s.value;LV[i].textContent=(v>=0?"+":"−")+Math.abs(v).toFixed(2);return v;});
+      const norm=Math.hypot.apply(null,raw)||1;
+      const w=raw.map(function(v){return v/norm;});
+      const mid=BX+BW/2, scale=BW/2*0.92;
+      for(let i=0;i<4;i++){
+        const r=barsG.children[i], y=38+i*46;
+        const len=w[i]*scale;
+        r.setAttribute("x",len>=0?mid:mid+len);
+        r.setAttribute("y",y);
+        r.setAttribute("width",Math.abs(len));
+        r.setAttribute("fill",css(w[i]>=0?"--bronze":"--warn"));
+        r.setAttribute("opacity",.9);
+        const vt=document.getElementById("lw"+i);
+        vt.textContent=(w[i]>=0?"+":"−")+Math.abs(w[i]).toFixed(2);
+        vt.setAttribute("x",len>=0?mid+len+6:mid+len-6);
+        vt.setAttribute("y",y+18);
+        vt.setAttribute("text-anchor",len>=0?"start":"end");
+      }
+      // glyph: body size ~ (flipper + mass) positive; bill length ~ w[0]; bill depth ~ -w[1]
+      const size=1+0.6*(w[2]+w[3]);
+      const rx=42*Math.max(0.5,size), ry=30*Math.max(0.5,size);
+      gBody.setAttribute("rx",rx);gBody.setAttribute("ry",ry);
+      gWing.setAttribute("d","M "+(-rx*0.1)+" "+(-ry*0.2)+" q "+(-rx*0.7)+" "+(ry*0.9)+" "+(-rx*0.2)+" "+(ry*1.15));
+      const billLen=26+34*w[0];                 // longer bill for +bill length
+      const billDepth=6+16*(-w[1]<0?0.2: -w[1]); // shallower bill when bill-depth loading is negative
+      const bd=Math.max(3,billDepth);
+      gBill.setAttribute("d","M "+rx*0.85+" "+(-4)+" l "+billLen+" "+(-bd*0.3)+" l 0 "+bd+" l "+(-billLen)+" "+(-bd*0.3)+" Z");
+      gEye.setAttribute("cx",rx*0.5);gEye.setAttribute("cy",-ry*0.25);
+
+      // prose
+      const parts=[];
+      const strong=w.map(function(v,i){return {i:i,v:v};}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v);});
+      const pos=strong.filter(function(o){return o.v>0.12;}).map(function(o){return names[o.i];});
+      const neg=strong.filter(function(o){return o.v<-0.12;}).map(function(o){return names[o.i];});
+      let sentence="A high PC1 score describes a penguin ";
+      if(pos.length) sentence+="with more "+pos.join(", ")+" ";
+      if(neg.length) sentence+=(pos.length?"but ":"with ")+"relatively less "+neg.join(", ")+" ";
+      if(!pos.length&&!neg.length) sentence+="close to the group average ";
+      sentence+="— remember it is a blend of all four, not any single measurement.";
+
+      readout(ro,[
+        ["PC1 direction (unit)","["+w.map(function(v){return (v>=0?"+":"−")+Math.abs(v).toFixed(2);}).join(", ")+"]"],
+        ["reading",sentence]
+      ]);
+    }
+    L.forEach(function(s){s.addEventListener("input",render);});
+    document.getElementById("load-presets").addEventListener("click",function(ev){
+      const b=ev.target.closest("button");if(!b)return;
+      const p=b.dataset.v.split(",").map(Number);
+      L.forEach(function(s,i){s.value=p[i];});render();
+    });
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* instruments read colours from CSS variables at draw time — repaint after a theme swap */
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+})();
+</script>
+
+
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"The chain",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["Why new axes", "The machine", "Using it"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("chain");
+})();
+</script>
+</body>
+</html>

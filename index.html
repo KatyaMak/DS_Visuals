@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DS Visuals</title>
+<meta name="description" content="Maps, galaxies and other instruments made to understand data science." />
+<!-- To add a page: put the file in its folder, then copy one card below and change the link and the text. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{--mudejar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23A66E33'%3E%3Cpath stroke-width='0.9' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='1.4' transform='translate(28 28) rotate(22.5) scale(.5) translate(-28 -28)' d='M56 28L47.8 36.2V47.8H36.2L28 56L19.8 47.8H8.2V36.2L0 28L8.2 19.8V8.2H19.8L28 0L36.2 8.2H47.8V19.8Z'/%3E%3Cpath stroke-width='0.7' d='M0 7L7 0M49 0L56 7M56 49L49 56M7 56L0 49'/%3E%3C/g%3E%3C/svg%3E");}
+  /* ============================== TOKENS (shared shell) ============================== */
+  :root{
+    --bg:#DED8C6; --surface:#F1EAD8; --surface-2:#F7F1E2;
+    --ink:#2C2318; --ink-soft:#6E5C46; --ink-faint:#94826A;
+    --bronze:#A66E33; --bronze-deep:#7A4E22;
+    --teal:#2F7D6B; --teal-deep:#1F5A4C;
+    --sky:#DCE9F0; --sky-soft:#E9F1F6; --sky-line:#AEC8D6;
+    --rule:#C6A97C; --rule-soft:#DAC49E;
+    --shadow:rgba(74,48,20,.14); --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+      --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+      --bronze:#D89B55; --bronze-deep:#E7B87A;
+      --teal:#5FB6A0; --teal-deep:#8BCBBA;
+      --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+      --rule:#5A4526; --rule-soft:#463619;
+      --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:36rem;}
+  section{padding:3.2rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.gc-title{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);text-wrap:balance;margin-bottom:.4rem;}
+  .eyebrow{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;}
+  p{margin-bottom:1rem;} p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;} strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;border-bottom:1px solid var(--sky-line);
+    background:linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 46%,var(--bg) 100%);
+    padding:3rem 0 2.2rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:var(--mudejar);
+    background-size:56px 56px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.4rem,6vw,3.6rem);font-weight:600;letter-spacing:.04em;
+    color:var(--bronze-deep);line-height:1.05;margin:.5rem 0 .6rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.05rem;color:var(--ink-soft);font-style:italic;max-width:37rem;}
+  .toolbar{position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY MAP ============================== */
+  .gmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1rem;margin-top:1.5rem;}
+  .gcard{
+    display:flex;flex-direction:column;gap:.35rem;
+    background:var(--surface);border:1px solid var(--rule-soft);border-radius:8px;
+    padding:1.1rem 1.15rem 1rem;text-decoration:none;color:inherit;
+    transition:border-color .15s,transform .15s,box-shadow .15s;
+  }
+  a.gcard:hover{border-color:var(--bronze);transform:translateY(-2px);box-shadow:0 10px 26px -18px var(--shadow);}
+  .gcard.soon{opacity:.66;}
+  .gc-mod{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .gc-title{font-size:1.06rem;font-weight:600;letter-spacing:.015em;color:var(--bronze-deep);}
+  .gc-desc{font-size:.88rem;color:var(--ink-soft);flex:1;}
+  .gc-status{
+    font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-faint);margin-top:.4rem;
+  }
+  a.gcard .gc-status{color:var(--bronze-deep);}
+
+  .note{
+    margin-top:1.4rem;background:var(--surface);border-left:3px solid var(--sky-line);
+    border-radius:0 6px 6px 0;padding:1rem 1.1rem;font-size:.92rem;color:var(--ink-soft);
+  }
+  .note b{color:var(--ink);font-weight:600;}
+
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;display:flex;justify-content:flex-end;margin-bottom:.4rem;}
+    .masthead{padding-top:1.4rem;}
+  }
+  section.below{border-top:1px solid var(--sky-line);margin-top:.6rem;}
+
+  /* ============================== FRONT PAGE ============================== */
+  .big{
+    display:grid;grid-template-columns:1fr auto;gap:1.2rem 2rem;align-items:center;
+    margin-top:1.5rem;padding:1.9rem 1.8rem;border:1px solid var(--rule);border-radius:10px;
+    background:linear-gradient(120deg,var(--sky-soft) 0%,var(--surface) 55%,var(--surface-2) 100%);
+  }
+  .big .gc-title{font-size:1.7rem;display:block;margin:.2rem 0 .5rem;}
+  .big .gc-desc{font-size:1rem;display:block;max-width:34rem;}
+  .big .go{display:flex;flex-direction:column;gap:.6rem;}
+  .big .go a{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+    text-decoration:none;text-align:center;padding:.75rem 1.1rem;border-radius:999px;
+    border:1px solid var(--bronze);color:var(--bronze-deep);background:var(--surface-2);white-space:nowrap;
+  }
+  .big .go a:first-child{background:var(--bronze-deep);color:var(--surface-2);border-color:var(--bronze-deep);}
+  .big .go a:hover{box-shadow:0 10px 26px -16px var(--shadow);transform:translateY(-1px);}
+  .sats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem 1rem;margin-top:1.4rem;}
+  .topic-group{display:flex;flex-direction:column;}
+  .topic-group .gmap{flex:1;margin-top:.7rem;}
+  .topic-group.one .gmap{grid-template-columns:1fr;}
+  .topic-group.two{grid-column:span 2;} .topic-group.two .gmap{grid-template-columns:1fr 1fr;}
+  .topic-group.three{grid-column:1/-1;} .topic-group.three .gmap{grid-template-columns:repeat(3,1fr);}
+  h3.topic{font-size:1.02rem;font-weight:600;letter-spacing:.06em;color:var(--teal-deep);}
+  /* the pattern grows from the bottom of the page, behind the neighbors */
+  #neighbors{position:relative;overflow:hidden;margin-top:0;padding-bottom:9rem;
+    background:linear-gradient(0deg,var(--sky-soft) 0%,var(--surface) 38%,var(--bg) 85%);}
+  #neighbors::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:var(--mudejar);background-size:56px 56px;background-position:left bottom;
+    -webkit-mask-image:linear-gradient(0deg,#000 0%,#000 35%,transparent 95%);
+            mask-image:linear-gradient(0deg,#000 0%,#000 35%,transparent 95%);}
+  #neighbors .wrap{position:relative;}
+  #neighbors .gcard.soon{opacity:1;} #neighbors .gcard.soon > *{opacity:.7;}
+  section{padding:2.4rem 0;}
+  @media (max-width:900px){ .sats{grid-template-columns:1fr 1fr;} }
+  @media (max-width:640px){ .sats,.topic-group .gmap,.topic-group.two .gmap,.topic-group.three .gmap{grid-template-columns:1fr;} .topic-group.two{grid-column:auto;} .big{grid-template-columns:1fr;padding:1.4rem 1.2rem;} }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <h1>DS Visuals</h1>
+    <p class="sub">Maps, galaxies and other instruments made to understand data science.</p>
+  </div>
+</header>
+
+<main>
+
+<section id="universe">
+  <div class="wrap">
+    <span class="eyebrow">The universe</span>
+    <div class="big">
+      <div>
+        <span class="gc-mod">Applied predictive modeling</span>
+        <span class="gc-title">Universe 2120</span>
+        <span class="gc-desc">Fourteen galaxies, one for each method or family of methods, with things to drag and the math underneath. The Manifold shows them all on one screen.</span>
+      </div>
+      <div class="go">
+        <a href="universe-2120/index.html">Enter</a>
+        <a href="universe-2120/universe_map.html">The Manifold</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="satellites" class="below">
+  <div class="wrap">
+    <span class="eyebrow">Satellites</span>
+    <h2>One page, one idea</h2>
+    <div class="sats">
+    <div class="topic-group two">
+    <h3 class="topic">Machine learning</h3>
+    <div class="gmap">
+      <a class="gcard" href="satellites/machine-learning/estimator_trailmap.html">
+        <span class="gc-mod">Map</span>
+        <span class="gc-title">Estimator Trailmap</span>
+        <span class="gc-desc">Machine learning methods placed on scikit-learn’s own “choosing the right estimator” map.</span>
+        <span class="gc-status">open →</span>
+      </a>
+      <a class="gcard" href="satellites/machine-learning/recommender_calc_map.html">
+        <span class="gc-mod">Map</span>
+        <span class="gc-title">Recommender Calc Map</span>
+        <span class="gc-desc">Compare, score, predict: one skeleton and four ways to score a recommendation by hand.</span>
+        <span class="gc-status">open →</span>
+      </a>
+    </div>
+    </div>
+    <div class="topic-group one">
+    <h3 class="topic">Charts</h3>
+    <div class="gmap">
+      <a class="gcard" href="satellites/charts/viz_atlas.html">
+        <span class="gc-mod">Atlas</span>
+        <span class="gc-title">Data Visualization Atlas</span>
+        <span class="gc-desc">Fifteen chart types, sorted by the kind of data you have.</span>
+        <span class="gc-status">open →</span>
+      </a>
+    </div>
+    </div>
+    <div class="topic-group one">
+    <h3 class="topic">Math</h3>
+    <div class="gmap">
+      <a class="gcard" href="satellites/math/linear_algebra_cheatsheet.html">
+        <span class="gc-mod">Cheat sheet</span>
+        <span class="gc-title">Linear Algebra</span>
+        <span class="gc-desc">Vectors, matrices, eigenvectors and least squares, with drawings and the NumPy code.</span>
+        <span class="gc-status">open →</span>
+      </a>
+    </div>
+    </div>
+    <div class="topic-group three">
+    <h3 class="topic">pandas</h3>
+    <div class="gmap">
+      <a class="gcard" href="satellites/pandas/pandas_reference.html">
+        <span class="gc-mod">Reference</span>
+        <span class="gc-title">Pandas Reference</span>
+        <span class="gc-desc">Concat, merge, reshape, summarize, group: what each one does to a table, drawn.</span>
+        <span class="gc-status">open →</span>
+      </a>
+      <a class="gcard" href="satellites/pandas/map_apply_vectorized.html">
+        <span class="gc-mod">Reference</span>
+        <span class="gc-title">map · apply · vectorized</span>
+        <span class="gc-desc">Three ways to do the same thing, and how far down the machine each one goes.</span>
+        <span class="gc-status">open →</span>
+      </a>
+      <a class="gcard" href="satellites/pandas/pandas_internals.html">
+        <span class="gc-mod">Step by step</span>
+        <span class="gc-title">pandas Internals</span>
+        <span class="gc-desc">Pick a topic and step through what happens inside.</span>
+        <span class="gc-status">open →</span>
+      </a>
+    </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section id="neighbors" class="below">
+  <div class="wrap">
+    <span class="eyebrow">Neighbors</span>
+    <h2>Big projects with their own home</h2>
+    <div class="gmap">
+      <a class="gcard" href="https://katyamak.github.io/Alchemist_Algebra/">
+        <span class="gc-mod">Math</span>
+        <span class="gc-title">The Alchemist’s Algebra</span>
+        <span class="gc-desc">The math behind data science, told as an illuminated manuscript.</span>
+        <span class="gc-status">visit →</span>
+      </a>
+      <div class="gcard soon">
+        <span class="gc-mod">Language</span>
+        <span class="gc-title">Universe NLP</span>
+        <span class="gc-desc">Seven worlds, one question: what is a text, for a tool?</span>
+        <span class="gc-status">coming soon</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+(function(){
+  /* theme toggle (3-state aware) */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+  });
+})();
+</script>
+
+</body>
+</html>

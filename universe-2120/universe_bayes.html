@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of Bayes &amp; Monte Carlo</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of Bayes & Monte Carlo │
+  │  Siblings: PCA (done) · DBSCAN · Decision Trees · Naive Bayes · …    │
+  │  Shell kept identical to universe_pca.html: token block, masthead,   │
+  │  galaxy strip, section vocabulary, .instrument, footer.              │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6;          /* warm parchment — daytime ground */
+    --surface:#F1EAD8;
+    --surface-2:#F7F1E2;
+    --ink:#2C2318;
+    --ink-soft:#6E5C46;
+    --ink-faint:#94826A;
+    --bronze:#A66E33;       /* primary accent · class A / "near" */
+    --bronze-deep:#7A4E22;
+    --teal:#2F7D6B;         /* second accent · class B / "the other" */
+    --teal-deep:#1F5A4C;
+    --sky:#DCE9F0;          /* a breath of cool — mastheads, nav, hairlines */
+    --sky-soft:#E9F1F6;
+    --sky-line:#AEC8D6;
+    --rule:#C6A97C;
+    --rule-soft:#DAC49E;
+    --panel:#231B0E;        /* instrument canvas — a night window */
+    --panel-2:#2E2413;
+    --panel-grid:#463819;
+    --panel-ink:#ECD9AC;
+    --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14);
+    --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410;         /* Alchemist night, for free */
+      --surface:#221C13;
+      --surface-2:#2B2318;
+      --ink:#EFE6D2;
+      --ink-soft:#C6B594;
+      --ink-faint:#8E7C60;
+      --bronze:#D89B55;
+      --bronze-deep:#E7B87A;
+      --teal:#5FB6A0;
+      --teal-deep:#8BCBBA;
+      --sky:#22303A;
+      --sky-soft:#1B2831;
+      --sky-line:#3B5866;
+      --rule:#5A4526;
+      --rule-soft:#463619;
+      --panel:#0D0A05;
+      --panel-2:#161005;
+      --panel-grid:#382C18;
+      --panel-ink:#ECD9AC;
+      --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45);
+      --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{
+    font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);
+    text-wrap:balance;margin-bottom:.4rem;
+  }
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;
+  }
+  p{margin-bottom:1rem;}
+  p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;}
+  strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--sky-line);
+    background:
+      linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{
+    font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);
+    font-style:italic;max-width:32rem;
+  }
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{
+    font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);
+    padding-left:.7rem;font-style:italic;
+  }
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:var(--rule);outline-offset:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{position:relative;overflow:hidden;border-top:1px solid var(--sky-line);background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);padding:2.4rem 0 2.8rem;}
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+
+  .whatsin{margin-top:1.6rem;}
+  .whatsin h2{font-size:1.15rem;margin-bottom:.7rem;}
+  .whatsin > ul{columns:2;column-gap:3rem;list-style:none;}
+  .whatsin li{break-inside:avoid;font-size:.95rem;line-height:1.5;color:var(--ink-soft);margin-bottom:.45rem;}
+  .whatsin li ul{list-style:disc;margin:.3rem 0 .2rem 1.1rem;}
+  .whatsin li li{margin-bottom:.3rem;}
+  @media (max-width:760px){ .whatsin > ul{columns:1;} }
+
+  .g3{--gc:var(--warn);}
+  .assume-wrap{margin-top:1.2rem;}
+  .alegend{display:flex;flex-wrap:wrap;gap:1.4rem;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.7rem;}
+  .alegend i{display:inline-block;width:.9rem;height:.6rem;border-radius:2px;margin-right:.4rem;vertical-align:middle;}
+  .alegend i.tr{background:var(--bronze);} .alegend i.va{background:var(--teal);} .alegend i.te{background:var(--warn);}
+  .aband{margin-bottom:.95rem;}
+  .aband-t{font-family:"Cinzel",serif;font-size:.9rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);margin-bottom:.45rem;}
+  .aband-t em{font-family:"EB Garamond",serif;font-style:italic;font-weight:400;color:var(--ink-soft);font-size:.92rem;}
+  .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,15rem));gap:.8rem;}
+  .acards.five{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .scard{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:.45rem .7rem .65rem;}
+  .scard svg{display:block;width:100%;height:auto;margin-bottom:.15rem;}
+  .scard .tr{fill:var(--bronze);} .scard .va{fill:var(--teal);} .scard .te{fill:var(--warn);}
+  .scard .lb{font-family:"IBM Plex Mono",monospace;font-size:7px;fill:var(--ink-soft);}
+  .scard h4{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;margin-bottom:.1rem;}
+  .scard p{font-size:.8rem;line-height:1.35;color:var(--ink-soft);margin:0;}
+  @media (max-width:900px){ .acards.five{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));} }
+
+  .assume{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;}
+  .acard{background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--bronze);border-radius:6px;padding:.8rem .9rem .9rem;}
+  .acard.bonus{border-top-color:var(--teal);}
+  .acard h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.25rem;color:var(--ink);}
+  .acard .what{font-size:.88rem;color:var(--ink-soft);font-style:italic;margin-bottom:.45rem;}
+  .acard dl{display:grid;grid-template-columns:4.2rem 1fr;gap:.25rem .6rem;}
+  .acard dt{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);padding-top:.22rem;}
+  .acard dd{font-size:.82rem;line-height:1.35;color:var(--ink-soft);}
+  .assume-wrap h2{font-size:1.15rem;margin-bottom:.7rem;}
+
+  .fmap{display:grid;grid-template-columns:9rem repeat(3,minmax(0,1fr));gap:.8rem;align-items:start;}
+  .fm-h{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);padding-bottom:.2rem;border-bottom:1px solid var(--rule-soft);}
+  .fm-h em,.fm-r em{display:block;font-family:"EB Garamond",serif;font-style:italic;font-weight:400;color:var(--ink-soft);font-size:.86rem;letter-spacing:0;}
+  .fm-corner{border:0;}
+  .fm-r{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;color:var(--teal-deep);padding-top:.5rem;}
+  .fm-c{display:flex;flex-direction:column;gap:.8rem;}
+  .fm-empty{border:1px dashed var(--rule-soft);border-radius:6px;min-height:5rem;align-items:center;justify-content:center;color:var(--ink-faint);font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;}
+  .chain .node code{white-space:nowrap;}
+  .g4{--gc:var(--teal-deep);} .g5{--gc:var(--bronze-deep);} .g6{--gc:var(--ink);}
+  .mchains{padding-top:.2rem;}
+  .mpanel{display:none;} .mpanel.on{display:block;}
+  .mpanel .instrument{margin-top:.6rem;}
+  .mpanel .canvas-wrap svg{max-height:none;}
+  .mq{font-style:italic;color:var(--ink-soft);margin:.1rem 0 0;font-size:1.05rem;}
+  .mrow{grid-template-columns:repeat(3,minmax(0,1fr));padding:1.4rem .2rem 1.6rem;}
+  .mrow .gtag{display:none;}
+  .mrow .node + .node::before{content:"";position:absolute;left:-2.9rem;top:2.3rem;width:2.5rem;border-top:2px solid var(--bronze);opacity:.55;}
+  .mrow .node + .node::after{content:"";position:absolute;left:-.62rem;top:calc(2.3rem - 5px);border:5px solid transparent;border-left:7px solid var(--bronze);opacity:.55;}
+  @media (max-width:900px){ .mrow{grid-template-columns:1fr;} .mrow .node + .node::before,.mrow .node + .node::after{display:none;} }
+  .scard .try{display:inline-block;margin-top:.5rem;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.2rem .5rem;}
+  .scard .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .scard .try::before{content:"↓ ";}
+  .fm-note{list-style:disc;margin:.2rem 0 0 1.2rem;font-size:.95rem;line-height:1.5;color:var(--ink-soft);}
+  .fm-note li{margin-bottom:.35rem;}
+  .cmp-wrap{overflow-x:auto;}
+  table.cmp{border-collapse:collapse;width:100%;min-width:46rem;font-size:.86rem;line-height:1.35;}
+  table.cmp th,table.cmp td{border:1px solid var(--rule-soft);padding:.4rem .55rem;text-align:left;vertical-align:top;color:var(--ink-soft);}
+  table.cmp thead th{font-family:"Cinzel",serif;font-size:.8rem;color:var(--bronze-deep);background:var(--surface);}
+  table.cmp tbody th{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-deep);background:var(--surface);white-space:nowrap;}
+  table.cmp code{font-size:.78rem;}
+  @media (max-width:900px){ .fmap{grid-template-columns:1fr;} .fm-corner{display:none;} .fm-r{padding-top:.8rem;} }
+
+  .wf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.5rem;margin-top:.2rem;}
+  .wfb{position:relative;background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc,var(--bronze));border-radius:8px;padding:.7rem .8rem .8rem;}
+  .wfb::after{content:"\2192";position:absolute;right:-1.2rem;top:1rem;color:var(--bronze);opacity:.7;font-family:"IBM Plex Mono",monospace;}
+  .wfb:last-child::after{display:none;}
+  .wfb .num{display:inline-flex;width:1.6rem;height:1.6rem;align-items:center;justify-content:center;border:1.5px solid var(--gc,var(--bronze));border-radius:50%;font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--gc,var(--bronze));margin-bottom:.3rem;}
+  .wfb h4{font-size:.98rem;line-height:1.25;margin:.1rem 0 .3rem;color:var(--ink);}
+  .wfb p{font-size:.86rem;line-height:1.35;color:var(--ink-soft);margin:0 0 .4rem;}
+  .wfb .try,.wfnote .try{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.2rem .5rem;}
+  .wfb .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .wfb .try::before{content:"\2193 ";}
+  .wfnote{font-size:.92rem;color:var(--ink-soft);margin:.9rem 0 0;font-style:italic;}
+  table.fp{border-collapse:collapse;width:100%;min-width:36rem;}
+  table.fp th,table.fp td{border:1px solid var(--rule-soft);padding:.45rem .7rem;text-align:left;vertical-align:middle;}
+  table.fp thead th{font-family:"Cinzel",serif;font-size:.8rem;color:var(--bronze-deep);background:var(--surface);}
+  table.fp tbody th{font-family:"Cinzel",serif;font-size:.9rem;color:var(--ink);background:var(--surface);width:13rem;}
+  table.fp tbody th em{display:block;font-family:"EB Garamond",serif;font-weight:400;font-size:.86rem;color:var(--ink-soft);}
+  table.fp td svg{width:150px;height:auto;display:block;}
+  table.fp td span{display:block;font-size:.8rem;color:var(--ink-soft);margin-top:.15rem;}
+  .fp-note{font-size:.9rem;color:var(--ink-soft);margin:.6rem 0 0;}
+  .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:.8rem;}
+  .wd{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:.55rem .75rem .65rem;}
+  .wd h4{font-family:"Cinzel",serif;font-size:.9rem;font-weight:600;margin:0 0 .15rem;color:var(--bronze-deep);}
+  .wd p{font-size:.86rem;line-height:1.35;color:var(--ink-soft);margin:0;}
+  @media (max-width:1100px){ .wf{grid-template-columns:repeat(3,minmax(0,1fr));} .wfb::after{display:none;} }
+  @media (max-width:640px){ .wf{grid-template-columns:1fr;} }
+
+  .roads{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+  .road{display:flex;flex-direction:column;gap:1.3rem;}
+  .road .aband-t{margin-bottom:0;}
+  .road-q{font-style:italic;color:var(--ink-soft);margin:-.8rem 0 0;font-size:.95rem;}
+  .road .wfb::after{content:"\2193";right:auto;left:50%;top:auto;bottom:-1.3rem;transform:translateX(-50%);}
+  .road .wfb:last-child::after{display:none;}
+  .b4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6rem;}
+  .b4c{position:relative;background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--teal);border-radius:8px;padding:.6rem .8rem .7rem;}
+  .b4c::after{content:"\2192";position:absolute;right:-1.2rem;top:1rem;color:var(--bronze);opacity:.7;font-family:"IBM Plex Mono",monospace;}
+  .b4c:last-child::after{display:none;}
+  .b4c.b4r{border-top-color:var(--bronze);}
+  .b4c h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:0 0 .15rem;color:var(--ink);}
+  .b4c .f{display:block;font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--bronze-deep);margin-bottom:.25rem;}
+  .b4c p{font-size:.86rem;line-height:1.35;color:var(--ink-soft);margin:0;}
+  .mrow.mrow4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  @media (max-width:900px){ .mrow.mrow4{grid-template-columns:1fr;} .roads{grid-template-columns:1fr;} .b4{grid-template-columns:1fr 1fr;} .b4c::after{display:none;} }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <a class="chip" href="universe_trees.html" data-galaxy="trees">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <span class="chip here">Bayes &amp; Monte Carlo</span> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation & Regression Metrics</a> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 14</span>
+    <h1>The Galaxy of Bayes &amp; Monte Carlo</h1>
+    <p class="ess">Two ways to handle uncertainty: <span class="key">reason it out</span> with probability rules, Bayes’ theorem and naive Bayes, or <span class="key">play it out</span> many times with Monte Carlo and count.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= BIG PICTURE ================= -->
+<section id="atlas" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The big picture</span>
+    <h2>Two ways to deal with uncertainty</h2>
+    <p>Work it out with probability rules, or play it out many times and count.</p>
+  </div>
+  <div class="wrap">
+    <div class="roads">
+      <div class="road">
+        <h3 class="aband-t">Reason it out <em>· Bayes</em></h3>
+        <p class="road-q">Rules for combining and updating probabilities.</p>
+        <div class="wfb g1"><span class="num">1</span><h4>Probability basics</h4><p>shares of a universe; independent events multiply</p><a class="try" href="#" data-go-step="0">see its chain</a></div>
+        <div class="wfb g1"><span class="num">2</span><h4>Conditional probability</h4><p>knowing something shrinks the universe</p><a class="try" href="#" data-go-step="1">see its chain</a></div>
+        <div class="wfb g1"><span class="num">3</span><h4>Bayes' theorem</h4><p>flip the question; prior to posterior</p><a class="try" href="#" data-go-step="2">see its chain</a></div>
+        <div class="wfb g1"><span class="num">4</span><h4>Naive Bayes</h4><p>Bayes for classes, one word at a time</p><a class="try" href="#" data-go-step="3">see its chain</a></div>
+      </div>
+      <div class="road">
+        <h3 class="aband-t">Play it out <em>· Monte Carlo</em></h3>
+        <p class="road-q">Simulate the random process, repeat, count.</p>
+        <div class="wfb g0"><span class="num">1</span><h4>The Monte Carlo idea</h4><p>play it out many times and count</p><a class="try" href="#" data-go-step="4">see its chain</a></div>
+        <div class="wfb g0"><span class="num">2</span><h4>Rare events</h4><p>what a million trials can't see</p><a class="try" href="#" data-go-step="5">see its chain</a></div>
+        <div class="wfb g0"><span class="num">3</span><h4>Accuracy and variance reduction</h4><p>how fast it settles, and how to speed it up</p><a class="try" href="#" data-go-step="6">see its chain</a></div>
+      </div>
+    </div>
+    <p class="wfnote">They meet in the middle: a Monte Carlo run can check a Bayes answer by filtering the simulated outcomes (“keep only the cases where the evidence happened, then count”).</p>
+
+    <div class="aband" style="margin-top:1.4rem">
+      <h3 class="aband-t">Bayes in four words <em>· the update, step by step</em></h3>
+      <div class="b4">
+        <div class="b4c"><h4>Prior</h4><span class="f">P(A)</span><p>What you believe before the evidence.</p></div>
+        <div class="b4c"><h4>Likelihood</h4><span class="f">P(B | A)</span><p>How likely the evidence is, if A is true.</p></div>
+        <div class="b4c"><h4>Evidence</h4><span class="f">P(B)</span><p>How likely the evidence is overall, from every cause.</p></div>
+        <div class="b4c b4r"><h4>Posterior</h4><span class="f">P(A | B)</span><p>Your belief after the evidence: likelihood × prior ÷ evidence.</p></div>
+      </div>
+      <p class="fp-note">Today’s posterior becomes tomorrow’s prior: each new piece of evidence updates the last answer.</p>
+    </div>
+
+    <div class="aband" style="margin-top:1.2rem">
+      <h3 class="aband-t">Words in plain English</h3>
+      <div class="words">
+      <div class="wd"><h4>Probability</h4><p>A share of all possible outcomes, from 0 to 1.</p></div>
+      <div class="wd"><h4>Independent</h4><p>Knowing one tells you nothing about the other.</p></div>
+      <div class="wd"><h4>Given ( | )</h4><p>Only look inside what you already know happened.</p></div>
+      <div class="wd"><h4>Prior</h4><p>What you believed before the new evidence.</p></div>
+      <div class="wd"><h4>Likelihood</h4><p>How likely the evidence is if your idea is true.</p></div>
+      <div class="wd"><h4>Posterior</h4><p>Your updated belief after the evidence.</p></div>
+      <div class="wd"><h4>Smoothing</h4><p>Add 1 to every count so nothing is ever impossible.</p></div>
+      <div class="wd"><h4>Trial</h4><p>One random play-through of a simulation.</p></div>
+      <div class="wd"><h4>Seed</h4><p>Where the random sequence starts; same seed, same results.</p></div>
+      <div class="wd"><h4>Standard error</h4><p>How much an estimate wobbles from run to run.</p></div>
+      </div>
+    </div>
+
+    <div class="aband" style="margin-top:1.2rem">
+      <h3 class="aband-t">In code</h3>
+      <div class="cmp-wrap">
+      <table class="cmp">
+        <thead><tr><th>question</th><th>idea</th><th>Python</th></tr></thead>
+        <tbody>
+          <tr><th>Bayes</th><td>likelihood × prior ÷ evidence</td><td><code>post = lik * prior / (lik * prior + lik_not * (1 - prior))</code></td></tr>
+          <tr><th>naive Bayes</th><td>count words, multiply, compare</td><td><code>CountVectorizer()</code>, <code>MultinomialNB(alpha=1.0)</code></td></tr>
+          <tr><th>simulate</th><td>random draws, many at once</td><td><code>np.random.seed(42)</code>, <code>np.random.randint(1, 7, size=N)</code></td></tr>
+          <tr><th>count</th><td>share of hits</td><td><code>np.mean(sums == 6)</code></td></tr>
+          <tr><th>exact odds</th><td>combinations</td><td><code>math.comb(69, 5)</code></td></tr>
+          <tr><th>error bar</th><td>standard error</td><td><code>np.sqrt(p * (1 - p) / N)</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAINS ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Chains and instruments</span>
+    <h2>A short chain and an instrument for each topic</h2>
+    <p>Pick a topic to see its chain, with its instrument right below.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <div class="act-head">
+      <span class="k">Group 1</span>
+      <h3>Probability basics</h3>
+      <p class="q">Shares of a universe, and when to multiply.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>A share of a universe</h4>
+        <p>A probability is the share of all possible outcomes where something happens. All the shares add up to 1, so the chance something does <em>not</em> happen is <code>1 − P</code>. A coin has no memory: heads now says nothing about the next toss.</p>
+        <p class="forces"><b>Opens</b> &nbsp;When can we just multiply?</p></div>
+      <div class="node reveal"><span class="num">2</span><h4>Independent events multiply</h4>
+        <p>Two dice make a 6 × 6 grid of 36 equally likely cells, each <code>1/6 × 1/6</code>. Three dice make a cube of 216; n dice, 6ⁿ. Multiplying <strong>counts the cells</strong>. A sum is a diagonal of the grid: 7 has 6 cells, 2 and 12 have one each.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What if the first draw changes the second?</p>
+        <a class="try" href="#i-dice">try it · The dice grid</a></div>
+      <div class="node reveal"><span class="num">3</span><h4>Without replacement, the box changes</h4>
+        <p>Draw a ball and keep it out, and the odds for the next draw change: 4 blue of 10, then 3 of 9 or 4 of 9 depending on the first. Each path through the draws is a branch of a probability tree.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 2</span>
+      <h3>Conditional probability</h3>
+      <p class="q">Knowing something shrinks the universe.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">4</span><h4>Given A: look only inside A</h4>
+        <p><code>P(B | A)</code> asks how likely B is <strong>once you know A happened</strong>. Everything outside A is gone, so it is the overlap as a share of A. An egg somewhere in the house is unlikely; an egg in the fridge is not.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How do we get the overlap back?</p>
+        <a class="try" href="#i-given">try it · Shrink the universe</a></div>
+      <div class="node reveal"><span class="num">5</span><h4>Joint = row × width inside the row</h4>
+        <p><code>P(A and B) = P(A) × P(B | A)</code>. In the grid picture: the height of A’s row times B’s width <em>inside that row</em>. Rearranged: <code>P(B | A) = P(A and B) / P(A)</code>.</p>
+        <p class="forces"><b>Opens</b> &nbsp;And when does knowing A change nothing?</p></div>
+      <div class="node reveal"><span class="num">6</span><h4>Independence, defined</h4>
+        <p>A and B are independent when <code>P(B | A) = P(B)</code>: shrinking to A doesn’t change B’s share. Then the general rule collapses to plain multiplication. When the share changes, they are dependent.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 3</span>
+      <h3>Bayes' theorem</h3>
+      <p class="q">Flip the question: from cause → evidence to evidence → cause.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">7</span><h4>Flipping the question</h4>
+        <p><code>P(evidence | cause)</code> is usually easy to know (how often a test flags sick people). What you want is <code>P(cause | evidence)</code>. Bayes flips it: <code>P(A | B) = P(B | A) × P(A) / P(B)</code>. It comes from writing the overlap two ways.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What do the four pieces mean?</p></div>
+      <div class="node reveal"><span class="num">8</span><h4>Prior, likelihood, evidence, posterior</h4>
+        <p><strong>Prior</strong> P(A): belief before. <strong>Likelihood</strong> P(B | A): how likely the evidence if A. <strong>Evidence</strong> P(B): how likely the evidence overall. <strong>Posterior</strong> P(A | B): belief after. Posterior = likelihood × prior ÷ evidence.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Where does the evidence number come from?</p></div>
+      <div class="node reveal"><span class="num">9</span><h4>Total probability</h4>
+        <p>Add up every way the evidence can happen: <code>P(B) = P(B | A)P(A) + P(B | not A)P(not A)</code>. For more causes, one term per cause, as long as they don’t overlap and cover everything.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Why does a good test still mislead?</p></div>
+      <div class="node reveal"><span class="num">10</span><h4>Base rates rule</h4>
+        <p>A rare condition and an accurate test: most positives still come from the huge healthy group. Count people instead of percentages and it’s obvious. <code>P(sick | positive)</code> is exactly <strong>precision</strong>, TP / (TP + FP).</p>
+        <a class="try" href="#i-test">try it · The test that cries wolf</a></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 4</span>
+      <h3>Naive Bayes</h3>
+      <p class="q">Bayes for classes, one word at a time.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">11</span><h4>Score each class</h4>
+        <p>For each class: <code>P(class) × P(word₁ | class) × P(word₂ | class) × …</code> Pick the biggest score. The denominator is the same for every class, so it can be skipped; dividing each score by their sum turns them back into probabilities.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How can we multiply word by word?</p></div>
+      <div class="node reveal"><span class="num">12</span><h4>The naive shortcut</h4>
+        <p>Pretend that inside a class the words appear independently. It’s usually false (“free” and “win” travel together), but the classifier only has to <strong>rank</strong> the classes, and it does that well. Training is just counting words per class.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What about a word a class has never seen?</p></div>
+      <div class="node reveal"><span class="num">13</span><h4>Laplace smoothing</h4>
+        <p><code>P(word | class) = (count + 1) / (total words + V)</code>. Without the +1, one unseen word makes a class’s whole product 0, whatever the other words say. The +1 turns a veto into weak evidence.</p>
+        <p class="forces"><b>Opens</b> &nbsp;And on real data?</p>
+        <a class="try" href="#i-spam">try it · Spam scorer</a></div>
+      <div class="node reveal"><span class="num">14</span><h4>Logs and real filters</h4>
+        <p>Real messages multiply hundreds of small numbers, which underflows to 0, so libraries add <strong>logs</strong> instead (same winner). <code>CountVectorizer</code> + <code>MultinomialNB</code> make a working spam filter in a few lines. Judge it by spam recall and precision, not accuracy alone.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 5</span>
+      <h3>The Monte Carlo idea</h3>
+      <p class="q">If you can’t work it out, play it out many times and count.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">15</span><h4>Simulate, repeat, count</h4>
+        <p>Write down the random parts, let the computer play the situation once with random numbers, repeat thousands of times. The <strong>share of hits</strong> estimates a probability; the <strong>average result</strong> estimates an expected value. A fixed <strong>seed</strong> makes it reproducible.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Why does counting work?</p></div>
+      <div class="node reveal"><span class="num">16</span><h4>The law of large numbers</h4>
+        <p>The more independent trials, the closer the share gets to the true probability. So test the code first on a question with a known answer (double six is 1/36), then trust it on one you can’t solve.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Can it measure shapes too?</p></div>
+      <div class="node reveal"><span class="num">17</span><h4>Probability is area</h4>
+        <p>Throw random darts at a 1 × 1 square with a quarter circle inside. The share inside ≈ π/4, so <code>π ≈ 4 × share</code>. A point is inside if <code>x² + y² ≤ 1</code>. Random points can measure any area, which is how Monte Carlo solves hard integrals.</p>
+        <a class="try" href="#i-darts">try it · Darts for π</a></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 6</span>
+      <h3>Rare events</h3>
+      <p class="q">What a million trials can’t see.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">18</span><h4>A lottery by simulation</h4>
+        <p>Simulate tickets against a winning draw, sort each into a prize tier, divide each tier’s count by N. Common tiers match the official odds well. The exact odds come from counting combinations, <code>comb(5, k) × comb(64, 5 − k) / comb(69, 5)</code>.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Why did the jackpot never show up?</p></div>
+      <div class="node reveal"><span class="num">19</span><h4>The rare-event problem</h4>
+        <p>Expected hits = N × p. With odds of 1 in 292 million, a million tickets expect 0.003 jackpots, so seeing zero is normal. A usable estimate needs about <strong>100 / p</strong> trials; beyond that, use a formula or a smarter method.</p>
+        <a class="try" href="#i-lotto">try it · The lottery machine</a></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 7</span>
+      <h3>Accuracy and variance reduction</h3>
+      <p class="q">How fast it settles, and how to make it settle faster.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">20</span><h4>Error shrinks like 1/√N</h4>
+        <p>Typical error ∝ <code>1/√N</code>: <strong>4×</strong> more trials halve it; <strong>100×</strong> more give one more correct decimal. Doubling helps only by √2. Good news, slowly.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How do we report how good it is?</p></div>
+      <div class="node reveal"><span class="num">21</span><h4>Report an error bar</h4>
+        <p>Standard error <code>σ/√N</code>; for a probability <code>√(p(1 − p)/N)</code>. Give <code>estimate ± 1.96 × SE</code>. Without the true answer, watch the running estimate (or batches) until it stops moving.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Can we get there with fewer trials?</p></div>
+      <div class="node reveal"><span class="num">22</span><h4>Variance reduction</h4>
+        <p><strong>Antithetic</strong>: pair each draw u with 1 − u so errors cancel. <strong>Control variates</strong>: correct with a related quantity you know exactly. <strong>Importance sampling</strong>: visit the rare region on purpose, then re-weight. <strong>Stratified</strong>: sample every slice. <strong>Common random numbers</strong>: compare two options under the same draws. None bias the answer.</p>
+        <a class="try" href="#i-wobble">try it · Wobble meter</a></div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Seven things to turn with your hands</h2>
+    <p>Each is moved into the chain it belongs to.</p>
+  </div>
+  <div class="wrap">
+
+    <div class="instrument" id="i-dice">
+      <header>
+        <span class="tag">Links 1–2 · independent events multiply</span>
+        <h3>The dice grid</h3>
+        <p>The 36 cells of two dice. Pick a target sum and its cells light up along a diagonal: the probability is just the number of lit cells out of 36. Then load die 1 toward 6: its rows change height, every cell becomes a rectangle, and the probability becomes the lit <em>area</em>.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="dg-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A six-by-six grid of dice outcomes with the cells for the chosen sum highlighted, and a bar chart of the chance of each sum."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="dg-s">target sum <b><span id="dg-s-v">7</span></b></label><input type="range" id="dg-s" min="2" max="12" value="7" step="1" /></div>
+        <div class="ctl teal"><label for="dg-w">how loaded die 1 is toward 6 <b><span id="dg-w-v">×1</span></b></label><input type="range" id="dg-w" min="1" max="5" value="1" step="0.5" /></div>
+      </div>
+      <div class="readout" id="dg-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-given">
+      <header>
+        <span class="tag">Links 4–6 · conditional probability</span>
+        <h3>Shrink the universe</h3>
+        <p>The grey square is everything that can happen; A and B are boxes inside it. Press <em>given A</em> and the world outside A disappears: P(B | A) is B’s share of what’s left. Slide B across A and watch when knowing A makes B more likely, less likely, or changes nothing (independent).</p>
+      </header>
+      <div class="canvas-wrap"><svg id="cu-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A unit square with an event A and an event B drawn as overlapping rectangles, and bars for their probabilities and conditional probabilities."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="cu-a">width of A <b><span id="cu-a-v">0.4</span></b></label><input type="range" id="cu-a" min="0.2" max="0.8" value="0.4" step="0.01" /></div>
+        <div class="ctl"><label for="cu-h">height of B <b><span id="cu-h-v">0.6</span></b></label><input type="range" id="cu-h" min="0.2" max="1" value="0.6" step="0.01" /></div>
+        <div class="ctl teal"><label for="cu-x">where B sits <b><span id="cu-x-v">0.1</span></b></label><input type="range" id="cu-x" min="0" max="0.5" value="0.1" step="0.01" /></div>
+        <div class="ctl"><label>view</label><div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <button class="btn" id="cu-given" type="button" aria-pressed="false">given A</button>
+            </div></div>
+      </div>
+      <div class="readout" id="cu-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-test">
+      <header>
+        <span class="tag">Links 7–10 · Bayes and base rates</span>
+        <h3>The test that cries wolf</h3>
+        <p>A thousand people, coloured by who is sick and who tests positive. Make the condition rare and watch the blue false alarms outnumber the real cases, even with an accurate test. Press the second-test button: the first answer becomes the new prior.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="md-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A grid of one thousand squares coloured by disease and test result, and bars for the probability of disease before and after a positive test."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="md-prev">how common it is <b><span id="md-prev-v">1.0%</span></b></label><input type="range" id="md-prev" min="0" max="1" value="0.3705" step="0.001" /></div>
+        <div class="ctl"><label for="md-sens">catches the sick (sensitivity) <b><span id="md-sens-v">99.0%</span></b></label><input type="range" id="md-sens" min="0.5" max="1" value="0.99" step="0.01" /></div>
+        <div class="ctl teal"><label for="md-fpr">false alarms among the healthy <b><span id="md-fpr-v">5.0%</span></b></label><input type="range" id="md-fpr" min="0" max="0.2" value="0.05" step="0.005" /></div>
+        <div class="ctl"><label>evidence</label><div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <button class="btn" id="md-two" type="button" aria-pressed="false">add a second positive test</button>
+            </div></div>
+      </div>
+      <div class="readout" id="md-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-spam">
+      <header>
+        <span class="tag">Links 11–14 · naive Bayes</span>
+        <h3>Spam scorer</h3>
+        <p>A tiny training set of 4 spam and 4 ham messages. Click words to build a message: each word multiplies in its own evidence, and the class with the bigger score wins. Set smoothing to 0 and add a word one class has never seen: that class’s score drops to exactly 0.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="nb-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Bars for each word's smoothed probability in spam and in ham, the composed message, both class scores, and the resulting label."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>words in the message</label><div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <button class="btn" id="nb-free" type="button" aria-pressed="true">free</button>
+            <button class="btn" id="nb-prize" type="button" aria-pressed="false">prize</button>
+            <button class="btn" id="nb-win" type="button" aria-pressed="false">win</button>
+            <button class="btn" id="nb-meeting" type="button" aria-pressed="false">meeting</button>
+            <button class="btn" id="nb-lunch" type="button" aria-pressed="true">lunch</button>
+            <button class="btn" id="nb-report" type="button" aria-pressed="false">report</button>
+            </div></div>
+        <div class="ctl"><label for="nb-a">smoothing (α, the “+1”) <b><span id="nb-a-v">1</span></b></label><input type="range" id="nb-a" min="0" max="2" value="1" step="0.1" /></div>
+        <div class="ctl teal"><label for="nb-p">prior P(spam) <b><span id="nb-p-v">0.5</span></b></label><input type="range" id="nb-p" min="0.1" max="0.9" value="0.5" step="0.05" /></div>
+      </div>
+      <div class="readout" id="nb-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-darts">
+      <header>
+        <span class="tag">Links 15–17 · the Monte Carlo idea</span>
+        <h3>Darts for π</h3>
+        <p>Random darts at a square with a quarter circle inside. Four times the share that lands inside estimates π. Add darts and watch the estimate settle and its 95% interval shrink, slowly. A new throw gives a different answer each time: that wobble is the Monte Carlo error.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="pi-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Random points in a unit square coloured by whether they fall inside a quarter circle, the resulting estimate of pi with its interval, and the estimate as darts are added."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="pi-n">darts <b><span id="pi-n-v">1,000</span></b></label><input type="range" id="pi-n" min="0" max="8" value="4" step="1" /></div>
+        <div class="ctl"><label>&nbsp;</label><button class="btn" id="pi-new" type="button">new throw</button></div>
+      </div>
+      <div class="readout" id="pi-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-lotto">
+      <header>
+        <span class="tag">Links 18–19 · rare events</span>
+        <h3>The lottery machine</h3>
+        <p>Real Powerball rules: 5 white balls from 69, one red from 26. Simulate tickets and compare with the exact odds. Expected hits = tickets × probability: when that is far below 1, the simulation simply can’t see the tier, however correct the code is.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="lt-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A table of Powerball prize tiers with exact odds, expected hits, simulated hits and simulated odds."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="lt-n">tickets <b><span id="lt-n-v">100,000</span></b></label><input type="range" id="lt-n" min="0" max="4" value="2" step="1" /></div>
+        <div class="ctl"><label>&nbsp;</label><button class="btn" id="lt-run" type="button">run again</button></div>
+      </div>
+      <div class="readout" id="lt-readout"></div>
+    </div>
+
+    <div class="instrument" id="i-wobble">
+      <header>
+        <span class="tag">Links 20–22 · accuracy and variance reduction</span>
+        <h3>Wobble meter</h3>
+        <p>Estimate the area under the curve eˣ from 0 to 1 (the true value is e − 1 ≈ 1.718) by averaging random points, 400 times over. The histogram shows how much the estimates wobble. Each step of the slider is 4× more points, and the spread halves. Switch on antithetic pairs (u and 1 − u): same number of points, much steadier.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="wb-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A histogram of four hundred Monte Carlo estimates around the true value, and a table of their spread for each number of points, plain and antithetic."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="wb-n">points per estimate <b><span id="wb-n-v">100</span></b></label><input type="range" id="wb-n" min="0" max="4" value="1" step="1" /></div>
+        <div class="ctl"><label>method</label><div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <button class="btn" id="wb-anti" type="button" aria-pressed="false">antithetic pairs</button>
+            </div></div>
+      </div>
+      <div class="readout" id="wb-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The toolbox</span>
+    <h2>Five ideas underneath the module</h2>
+    <p>Each is one operation with a plain reading.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <g fill="var(--bronze)" opacity=".55"><rect x="40" y="10" width="18" height="18" rx="2"/><rect x="62" y="10" width="18" height="18" rx="2"/><rect x="84" y="10" width="18" height="18" rx="2"/><rect x="40" y="32" width="18" height="18" rx="2"/><rect x="62" y="32" width="18" height="18" rx="2"/><rect x="84" y="32" width="18" height="18" rx="2"/></g>
+          <text x="140" y="36" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">2 × 3 = 6</text>
+          <text x="100" y="74" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">independent: count the cells</text>
+        </svg>
+        <h4>Multiply for “and”</h4>
+        <span class="f">P(A and B) = P(A) · P(B | A)</span>
+        <p>For independent events P(B | A) = P(B), so it’s plain multiplication.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="30" y="12" width="140" height="56" rx="4" fill="var(--ink-faint)" opacity=".25"/>
+          <rect x="30" y="12" width="70" height="56" rx="4" fill="var(--teal)" opacity=".45"/>
+          <rect x="70" y="30" width="60" height="38" rx="4" fill="var(--warn)" opacity=".45"/>
+          <text x="100" y="84" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">P(B | A) = overlap ÷ A</text>
+        </svg>
+        <h4>Condition = shrink</h4>
+        <span class="f">P(B | A) = P(A and B) / P(A)</span>
+        <p>Keep only the world where A happened, then take B’s share of it.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="100" y="30" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">P(A|B) = P(B|A) · P(A)</text>
+          <line x1="40" y1="40" x2="160" y2="40" stroke="var(--ink-faint)" stroke-width="1.4"/>
+          <text x="100" y="56" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--bronze-deep)">P(B)</text>
+          <text x="100" y="80" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">posterior = likelihood × prior ÷ evidence</text>
+        </svg>
+        <h4>Bayes’ rule</h4>
+        <span class="f">flip a conditional probability</span>
+        <p>From “how likely the evidence, given the cause” to “how likely the cause, given the evidence”.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="100" y="30" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">(count + 1)</text>
+          <line x1="50" y1="40" x2="150" y2="40" stroke="var(--ink-faint)" stroke-width="1.4"/>
+          <text x="100" y="56" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--bronze-deep)">(total + V)</text>
+          <text x="100" y="80" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">no word is ever impossible</text>
+        </svg>
+        <h4>Laplace smoothing</h4>
+        <span class="f">P(word | class), add-one</span>
+        <p>Stops a single unseen word from zeroing a whole class.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="100" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">p̂ = hits / N</text>
+          <text x="100" y="52" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--bronze-deep)">error ∝ 1 / √N</text>
+          <text x="100" y="76" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">4× the trials, half the error</text>
+        </svg>
+        <h4>Monte Carlo estimate</h4>
+        <span class="f">share of hits, with an error bar</span>
+        <p>Count, divide, and report ± 1.96 standard errors.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Three places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Small, mechanical, and worth doing without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · Counting cells: three dice summing to 5</h4>
+      <p>Find the shapes, then count their orders.</p>
+      <div class="work">all outcomes: 6 × 6 × 6 = 216
+
+shapes that add to 5:
+  1 + 1 + 3   →  3 orders
+  1 + 2 + 2   →  3 orders
+                 6 cells
+
+P(sum = 5) = 6 / 216 = 0.0278</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · A positive test, counted in people</h4>
+      <p>2% have it; the test catches 90%; it flags 10% of the healthy.</p>
+      <div class="work">1,000 people
+  sick:    20  → positive: 20 × 0.9  = 18
+  healthy: 980 → positive: 980 × 0.1 = 98
+
+positives: 18 + 98 = 116
+P(sick | positive) = 18 / 116 = 0.155
+
+most positives are false alarms</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · How many more trials?</h4>
+      <p>A probability near 0.05, estimated from 10,000 trials.</p>
+      <div class="work">SE = √(0.05 × 0.95 / 10,000) = 0.0022
+
+half the error  → 4 × N   = 40,000
+one more decimal → 100 × N = 1,000,000
+
+error shrinks with √N, not with N</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>Probability was hiding inside several earlier galaxies.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Classification Metrics</span>
+        <h4>The posterior is precision</h4>
+        <p>P(sick | positive) = TP / (TP + FP). The ROC instrument there showed the same thing: when positives are rare, precision collapses even with a good test. <a href="universe_classification.html" data-galaxy="classification">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Association Rules</span>
+        <h4>Confidence is a conditional probability</h4>
+        <p>The confidence of X → Y is P(Y | X). Lift compares it with P(Y): a lift of 1 means knowing X changes nothing, which is independence. <a href="universe_rules.html" data-galaxy="rules">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Validation</span>
+        <h4>The bootstrap is Monte Carlo</h4>
+        <p>Resample many times and look at the spread of the results: the same play-it-out-and-count idea, applied to your own data. <a href="universe_validation.html" data-galaxy="validation">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Time Series</span>
+        <h4>Shocks are random draws</h4>
+        <p>Its instruments simulate AR and MA series from random shocks, then check the rules on them: simulation used to test a method on a known answer. <a href="universe_timeseries.html" data-galaxy="timeseries">open it →</a></p>
+      </div>
+
+    </div>
+  </div>
+  <div class="wrap whatsin">
+    <h2>What’s in it</h2>
+    <ul>
+      <li><strong>Big picture</strong> (the front door): two roads, reason it out (Bayes) or play it out (Monte Carlo); Bayes in four words; a plain-English glossary; the matching code.</li>
+      <li><strong>Seven chains</strong>, 22 steps, each with its instrument below:
+        <ul>
+          <li><strong>Probability basics:</strong> shares of a universe, multiplying independent events, drawing without replacement.</li>
+          <li><strong>Conditional probability:</strong> “given” shrinks the universe, the joint rule, independence.</li>
+          <li><strong>Bayes’ theorem:</strong> flipping the question, the four pieces, total probability, base rates.</li>
+          <li><strong>Naive Bayes:</strong> class scores, the naive shortcut, Laplace smoothing, logs and real filters.</li>
+          <li><strong>The Monte Carlo idea:</strong> simulate and count, the law of large numbers, probability as area.</li>
+          <li><strong>Rare events:</strong> a lottery by simulation, and why the jackpot never shows up.</li>
+          <li><strong>Accuracy and variance reduction:</strong> the 1/√N rule, error bars, five tricks to settle faster.</li>
+        </ul></li>
+      <li><strong>Seven instruments:</strong> the dice grid · shrink the universe · the test that cries wolf · spam scorer · darts for π · the lottery machine · wobble meter.</li>
+      <li><strong>Toolbox:</strong> multiply for “and”, condition = shrink, Bayes’ rule, Laplace smoothing, the Monte Carlo estimate.</li>
+      <li><strong>Slippery spots:</strong> counting dice cells, a positive test in people, how many more trials.</li>
+      <li><strong>Threads:</strong> back to Classification Metrics, Association Rules, Validation and Time Series.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html",trees:"universe_trees.html",rules:"universe_rules.html",recommenders:"universe_recommenders.html",validation:"universe_validation.html",classification:"universe_classification.html",linear:"universe_linear.html",logistic:"universe_logistic.html",ensembles:"universe_ensembles.html",timeseries:"universe_timeseries.html",bayes:"universe_bayes.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e));e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e));});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLASS_COL=["--bronze","--teal"];
+
+  function twoBlobs(seed,n,cA,cB,sd){
+    const rnd=mulberry32(seed), pts=[];
+    for(let i=0;i<n;i++){
+      const cls=i%2, c=cls?cB:cA;
+      pts.push({x:c[0]+gaussFrom(rnd)*sd, y:c[1]+gaussFrom(rnd)*sd, c:cls});
+    }
+    return pts;
+  }
+
+  /* ================================================================
+     Regression instruments
+  ================================================================ */
+  const MONO="IBM Plex Mono, monospace";
+  function T(parent,s,a){const t=el("text",a);t.textContent=s;parent.appendChild(t);return t;}
+  function L(parent,x1,y1,x2,y2,stroke,w,dash){
+    const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:stroke,"stroke-width":w||1};
+    if(dash) a["stroke-dasharray"]=dash;
+    const n=el("line",a); parent.appendChild(n); return n;
+  }
+  function pal(){
+    return {bg:css("--panel"),bg2:css("--panel-2"),grid:css("--panel-grid"),ink:css("--panel-ink"),soft:css("--panel-ink-soft"),
+            A:css("--bronze"),B:css("--teal"),hi:css("--warn")};
+  }
+  const sig=z=>1/(1+Math.exp(-z));
+
+  /* ================================================================
+     Time-series instruments
+  ================================================================ */
+  /* map cards jump to that topic's chain */
+  [].forEach.call(document.querySelectorAll("[data-go-step]"),function(a){
+    a.addEventListener("click",function(e){
+      e.preventDefault();
+      const tab=document.querySelector('#tabbar button[data-tab="chain"]');
+      if(tab) tab.click();
+      const pill=document.querySelector('.mpills button[data-g="'+a.dataset.goStep+'"]');
+      if(pill) pill.click();
+    });
+  });
+  /* ================================================================
+     Bayes & Monte Carlo instruments
+  ================================================================ */
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  const sdev=a=>{const m=mean(a);return Math.sqrt(mean(a.map(v=>(v-m)*(v-m))));};
+  function frame(svg,c){svg.innerHTML="";svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));}
+  function hbar(svg,c,x,y,w,label,v,vmax,col,txt){
+    T(svg,label,{x:x,y:y,"font-family":MONO,"font-size":11,fill:c.ink});
+    svg.appendChild(el("rect",{x:x,y:y+8,width:w,height:18,rx:4,fill:c.bg2}));
+    svg.appendChild(el("rect",{x:x,y:y+8,width:Math.max(v>0?2:0,Math.min(1,v/vmax)*w),height:18,rx:4,fill:col}));
+    T(svg,txt,{x:x+w+8,y:y+22,"font-family":MONO,"font-size":11,fill:c.ink});
+  }
+  const pct=v=>(v*100<1&&v>0?(v*100).toFixed(2):(v*100).toFixed(1))+"%";
+
+  /* ================================================================
+     I1 · THE DICE GRID
+  ================================================================ */
+  (function diceGrid(){
+    const svg=document.getElementById("dg-svg"), ro=document.getElementById("dg-readout");
+    const sIn=document.getElementById("dg-s"), wIn=document.getElementById("dg-w"), sV=document.getElementById("dg-s-v"), wV=document.getElementById("dg-w-v");
+    function draw(){
+      const c=pal(), s=+sIn.value, w=+wIn.value; sV.textContent=s; wV.textContent="×"+w;
+      const p1=[1,2,3,4,5,6].map(i=>(i===6?w:1)/(5+w)), p2=[1,2,3,4,5,6].map(()=>1/6);
+      frame(svg,c);
+      const X0=70,Y0=50,S=360; let y=Y0, hits=0, prob=0;
+      T(svg,"die 2 →",{x:X0+S/2,y:Y0-12,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"die 1 ↓",{x:X0-46,y:Y0+S/2,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:c.soft});
+      for(let i=0;i<6;i++){
+        const h=p1[i]*S; let x=X0;
+        T(svg,String(i+1),{x:X0-12,y:y+h/2+4,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+        for(let j=0;j<6;j++){
+          const wd=p2[j]*S, on=(i+j+2)===s;
+          if(on){hits++;prob+=p1[i]*p2[j];}
+          svg.appendChild(el("rect",{x:x+1,y:y+1,width:wd-2,height:h-2,rx:3,fill:on?c.A:c.bg2,opacity:on?0.9:1}));
+          if(h>16) T(svg,String(i+j+2),{x:x+wd/2,y:y+h/2+4,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:on?c.bg:c.soft});
+          if(i===0) T(svg,String(j+1),{x:x+wd/2,y:Y0-26,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:c.soft});
+          x+=wd;
+        }
+        y+=h;
+      }
+      T(svg,w===1?"each cell = 1/6 × 1/6 = 1/36":"row height = P(die 1), column width = P(die 2): cell = area",{x:X0,y:Y0+S+26,"font-family":MONO,"font-size":10,fill:c.soft});
+      const bx=520,bw=360,top=60,ht=250, dist=[]; for(let t=2;t<=12;t++){let q=0;for(let i=0;i<6;i++)for(let j=0;j<6;j++)if(i+j+2===t)q+=p1[i]*p2[j];dist.push(q);}
+      const mx=Math.max.apply(null,dist), cw=bw/11;
+      T(svg,"chance of each sum",{x:bx,y:top-14,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,bx,top+ht,bx+bw,top+ht,c.grid,1.5);
+      dist.forEach((q,k)=>{const hh=q/mx*ht; svg.appendChild(el("rect",{x:bx+k*cw+3,y:top+ht-hh,width:cw-6,height:hh,rx:3,fill:k+2===s?c.A:c.soft,opacity:k+2===s?1:0.55}));
+        T(svg,String(k+2),{x:bx+k*cw+cw/2,y:top+ht+16,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});});
+      T(svg,"P(sum = "+s+") = "+(w===1?hits+"/36 = ":"")+prob.toFixed(4),{x:bx,y:top+ht+50,"font-family":MONO,"font-size":14,fill:c.ink});
+      readout(ro,[["target sum",String(s)],["cells",String(hits)+" of 36"],["P(sum)",prob.toFixed(4),"teal"],["die 1",w===1?"fair":"6 is ×"+w+" as likely"]]);
+    }
+    [sIn,wIn].forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I2 · SHRINK THE UNIVERSE  (conditional probability)
+  ================================================================ */
+  (function given(){
+    const svg=document.getElementById("cu-svg"), ro=document.getElementById("cu-readout");
+    const aIn=document.getElementById("cu-a"), hIn=document.getElementById("cu-h"), xIn=document.getElementById("cu-x"), gBtn=document.getElementById("cu-given");
+    const V={a:document.getElementById("cu-a-v"),h:document.getElementById("cu-h-v"),x:document.getElementById("cu-x-v")};
+    let givenA=false; const WB=0.5;
+    gBtn.addEventListener("click",function(){givenA=!givenA;draw();});
+    function draw(){
+      const c=pal(), a=+aIn.value, h=+hIn.value, x=+xIn.value; V.a.textContent=a.toFixed(2); V.h.textContent=h.toFixed(2); V.x.textContent=x.toFixed(2);
+      const pA=a, pB=WB*h, ov=Math.max(0,Math.min(a,x+WB)-Math.max(0,x))*h, pBgA=ov/pA, pAgB=pB>0?ov/pB:0;
+      frame(svg,c);
+      const X0=60,Y0=50,S=370, X=v=>X0+v*S, Y=v=>Y0+(1-v)*S;
+      svg.appendChild(el("rect",{x:X0,y:Y0,width:S,height:S,fill:c.bg2,stroke:c.grid}));
+      svg.appendChild(el("rect",{x:X(0),y:Y(1),width:a*S,height:S,fill:c.B,opacity:0.45}));
+      svg.appendChild(el("rect",{x:X(x),y:Y(h),width:WB*S,height:h*S,fill:c.hi,opacity:0.45}));
+      if(givenA) svg.appendChild(el("rect",{x:X(a),y:Y0,width:(1-a)*S,height:S,fill:c.bg,opacity:0.85}));
+      T(svg,"A",{x:X(0)+10,y:Y(1)+22,"font-family":MONO,"font-size":16,fill:c.B,"font-weight":"600"});
+      T(svg,"B",{x:X(x)+WB*S-22,y:Y(h)+22,"font-family":MONO,"font-size":16,fill:c.hi,"font-weight":"600"});
+      T(svg,givenA?"given A: everything outside A is gone; A is the new universe":"the grey square = everything that can happen (area 1)",{x:X0,y:Y0-14,"font-family":MONO,"font-size":10,fill:c.soft});
+      const bx=520,bw=250;
+      T(svg,"shares of the whole square",{x:bx,y:50,"font-family":MONO,"font-size":11,fill:c.soft});
+      hbar(svg,c,bx,72,bw,"P(A)",pA,1,c.B,pA.toFixed(3));
+      hbar(svg,c,bx,118,bw,"P(B)",pB,1,c.hi,pB.toFixed(3));
+      hbar(svg,c,bx,164,bw,"P(A and B): the overlap",ov,1,c.soft,ov.toFixed(3));
+      T(svg,"shares inside one box",{x:bx,y:232,"font-family":MONO,"font-size":11,fill:c.soft});
+      hbar(svg,c,bx,254,bw,"P(B | A): overlap ÷ A",pBgA,1,c.A,pBgA.toFixed(3));
+      hbar(svg,c,bx,300,bw,"P(A | B): overlap ÷ B",pAgB,1,c.A,pAgB.toFixed(3));
+      const ratio=pB>0?pBgA/pB:0, indep=Math.abs(pBgA-pB)<0.01;
+      T(svg,indep?"independent: knowing A doesn't change B":(ratio>1?"knowing A makes B ×"+ratio.toFixed(2)+" more likely":"knowing A makes B less likely (×"+ratio.toFixed(2)+")"),{x:bx,y:380,"font-family":MONO,"font-size":13,fill:indep?c.B:c.ink,"font-weight":"600"});
+      readout(ro,[["P(B)",pB.toFixed(3)],["P(B | A)",pBgA.toFixed(3),"teal"],["P(A | B)",pAgB.toFixed(3)],["check: P(A) × P(B|A)",(pA*pBgA).toFixed(3)+" = overlap"],["verdict",indep?"independent":"dependent",indep?"teal":""]]);
+      gBtn.setAttribute("aria-pressed",givenA?"true":"false");
+    }
+    [aIn,hIn,xIn].forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I3 · THE TEST THAT CRIES WOLF  (Bayes with natural frequencies)
+  ================================================================ */
+  (function medTest(){
+    const svg=document.getElementById("md-svg"), ro=document.getElementById("md-readout");
+    const pIn=document.getElementById("md-prev"), sIn=document.getElementById("md-sens"), fIn=document.getElementById("md-fpr"), tBtn=document.getElementById("md-two");
+    const V={p:document.getElementById("md-prev-v"),s:document.getElementById("md-sens-v"),f:document.getElementById("md-fpr-v")};
+    let two=false; tBtn.addEventListener("click",function(){two=!two;draw();});
+    const prevOf=v=>Math.pow(10,-3+v*(Math.log10(0.5)+3));
+    function draw(){
+      const c=pal(), prev=prevOf(+pIn.value), sens=+sIn.value, fpr=+fIn.value;
+      V.p.textContent=pct(prev); V.s.textContent=pct(sens); V.f.textContent=pct(fpr);
+      const ev=sens*prev+fpr*(1-prev), post=sens*prev/ev, ev2=sens*post+fpr*(1-post), post2=sens*post/ev2;
+      const N=1000, sick=Math.round(N*prev), tp=Math.round(sick*sens), fp=Math.round((N-sick)*fpr);
+      frame(svg,c);
+      T(svg,"1,000 people. Each square is a person.",{x:40,y:30,"font-family":MONO,"font-size":11,fill:c.soft});
+      const cols=40, sz=10.5, X0=40, Y0=44;
+      for(let k=0;k<N;k++){
+        let col; if(k<tp) col=c.hi; else if(k<sick) col=c.A; else if(k<sick+fp) col=c.B; else col=c.bg2;
+        svg.appendChild(el("rect",{x:X0+(k%cols)*sz,y:Y0+Math.floor(k/cols)*sz,width:sz-1.5,height:sz-1.5,rx:1.5,fill:col}));
+      }
+      const ly=Y0+25*sz+20;
+      [["sick, test positive",c.hi,tp],["sick, test negative",c.A,sick-tp],["healthy, test positive",c.B,fp]].forEach((l,i)=>{
+        svg.appendChild(el("rect",{x:X0+i*150,y:ly-9,width:11,height:11,rx:2,fill:l[1]})); T(svg,l[0]+" ("+l[2]+")",{x:X0+i*150+16,y:ly,"font-family":MONO,"font-size":9,fill:c.soft});});
+      const bx=500,bw=280;
+      T(svg,"of everyone who tests positive, how many are sick?",{x:bx,y:44,"font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,tp+" sick  ÷  ("+tp+" + "+fp+") positives",{x:bx,y:72,"font-family":MONO,"font-size":13,fill:c.ink});
+      hbar(svg,c,bx,110,bw,"before the test (prior)",prev,1,c.soft,pct(prev));
+      hbar(svg,c,bx,160,bw,"after one positive (posterior)",post,1,c.hi,pct(post));
+      if(two) hbar(svg,c,bx,210,bw,"after a second positive",post2,1,c.hi,pct(post2));
+      T(svg,"posterior = sens × prior ÷ P(positive)",{x:bx,y:280,"font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"= "+sens.toFixed(2)+" × "+prev.toFixed(4)+" ÷ "+ev.toFixed(4)+" = "+post.toFixed(3),{x:bx,y:302,"font-family":MONO,"font-size":11,fill:c.ink});
+      if(two) T(svg,"second test: yesterday's posterior is today's prior",{x:bx,y:330,"font-family":MONO,"font-size":11,fill:c.A});
+      readout(ro,[["how common (prior)",pct(prev)],["P(positive)",pct(ev)],["P(sick | positive)",pct(post),post<0.5?"warn":"teal"],["after 2 positives",two?pct(post2):"press the button"]]);
+      tBtn.setAttribute("aria-pressed",two?"true":"false");
+    }
+    [pIn,sIn,fIn].forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I4 · SPAM SCORER  (multinomial naive Bayes with smoothing)
+  ================================================================ */
+  (function spam(){
+    const svg=document.getElementById("nb-svg"), ro=document.getElementById("nb-readout");
+    const aIn=document.getElementById("nb-a"), pIn=document.getElementById("nb-p"), aV=document.getElementById("nb-a-v"), pV=document.getElementById("nb-p-v");
+    const VOC=["free","prize","win","meeting","lunch","report"];
+    const SPAM=["free prize win","win free","prize free free","win prize"], HAM=["meeting lunch","report meeting","lunch","meeting report lunch"];
+    const cnt=(msgs)=>{const o={};VOC.forEach(w=>o[w]=0);msgs.forEach(m=>m.split(" ").forEach(w=>o[w]++));return o;};
+    const CS=cnt(SPAM), CH=cnt(HAM), TS=VOC.reduce((s,w)=>s+CS[w],0), TH=VOC.reduce((s,w)=>s+CH[w],0);
+    const btns=VOC.map(w=>document.getElementById("nb-"+w)), on={free:true,lunch:true};
+    btns.forEach((b,i)=>b.addEventListener("click",function(){on[VOC[i]]=!on[VOC[i]];draw();}));
+    function draw(){
+      const c=pal(), al=+aIn.value, pr=+pIn.value; aV.textContent=al.toFixed(1); pV.textContent=pr.toFixed(2);
+      const V=VOC.length, ps=w=>(CS[w]+al)/(TS+al*V), ph=w=>(CH[w]+al)/(TH+al*V), words=VOC.filter(w=>on[w]);
+      let ss=pr, sh=1-pr; words.forEach(w=>{ss*=ps(w);sh*=ph(w);});
+      const post=(ss+sh)>0?ss/(ss+sh):0.5;
+      frame(svg,c);
+      T(svg,"training: 4 spam messages ("+TS+" words), 4 ham messages ("+TH+" words)",{x:40,y:30,"font-family":MONO,"font-size":11,fill:c.soft});
+      const bx=40, rowH=50, bw=150;
+      T(svg,"word",{x:bx,y:62,"font-family":MONO,"font-size":10,fill:c.soft}); T(svg,"P(word | spam)",{x:bx+110,y:62,"font-family":MONO,"font-size":10,fill:c.A}); T(svg,"P(word | ham)",{x:bx+330,y:62,"font-family":MONO,"font-size":10,fill:c.B});
+      VOC.forEach((w,i)=>{
+        const y=78+i*rowH, act=on[w], vs=ps(w), vh=ph(w);
+        T(svg,w,{x:bx,y:y+15,"font-family":MONO,"font-size":12,fill:act?c.ink:c.soft,"font-weight":act?"600":"400"});
+        svg.appendChild(el("rect",{x:bx+110,y:y+3,width:bw,height:16,rx:3,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:bx+110,y:y+3,width:Math.max(vs>0?2:0,Math.min(1,vs*2)*bw),height:16,rx:3,fill:c.A,opacity:act?1:0.35}));
+        T(svg,vs.toFixed(3),{x:bx+110+bw+6,y:y+15,"font-family":MONO,"font-size":10,fill:c.ink});
+        svg.appendChild(el("rect",{x:bx+330,y:y+3,width:bw,height:16,rx:3,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:bx+330,y:y+3,width:Math.max(vh>0?2:0,Math.min(1,vh*2)*bw),height:16,rx:3,fill:c.B,opacity:act?1:0.35}));
+        T(svg,vh.toFixed(3),{x:bx+330+bw+6,y:y+15,"font-family":MONO,"font-size":10,fill:c.ink});
+        T(svg,"("+CS[w]+" / "+CH[w]+")",{x:bx+55,y:y+15,"font-family":MONO,"font-size":9,fill:c.soft});
+      });
+      const rx=700;
+      T(svg,"the message",{x:rx,y:62,"font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,words.length?"“"+words.join(" ")+"”":"(no words)",{x:rx,y:84,"font-family":MONO,"font-size":13,fill:c.ink});
+      T(svg,"spam score  "+ss.toExponential(2),{x:rx,y:130,"font-family":MONO,"font-size":11,fill:c.A});
+      T(svg,"ham score   "+sh.toExponential(2),{x:rx,y:152,"font-family":MONO,"font-size":11,fill:c.B});
+      svg.appendChild(el("rect",{x:rx,y:180,width:180,height:22,rx:5,fill:c.B}));
+      svg.appendChild(el("rect",{x:rx,y:180,width:180*post,height:22,rx:5,fill:c.A}));
+      T(svg,"P(spam | words) = "+post.toFixed(3),{x:rx,y:226,"font-family":MONO,"font-size":11,fill:c.ink});
+      const lab=ss===sh?"tie":(ss>sh?"SPAM":"HAM");
+      T(svg,"→ "+lab,{x:rx,y:266,"font-family":MONO,"font-size":24,fill:lab==="SPAM"?c.A:c.B,"font-weight":"600"});
+      if(al===0&&(ss===0||sh===0)&&words.length) T(svg,"a single unseen word made a score exactly 0",{x:rx-20,y:300,"font-family":MONO,"font-size":10,fill:c.hi});
+      readout(ro,[["message",words.join(" ")||"—"],["smoothing α",al.toFixed(1),al===0?"warn":""],["P(spam | words)",post.toFixed(3),"teal"],["label",lab]]);
+      btns.forEach((b,i)=>b.setAttribute("aria-pressed",on[VOC[i]]?"true":"false"));
+    }
+    [aIn,pIn].forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I5 · DARTS FOR π  (Monte Carlo, probability = area)
+  ================================================================ */
+  (function darts(){
+    const svg=document.getElementById("pi-svg"), ro=document.getElementById("pi-readout");
+    const nIn=document.getElementById("pi-n"), nV=document.getElementById("pi-n-v"), newBtn=document.getElementById("pi-new");
+    const NS=[10,30,100,300,1000,3000,10000,30000,100000]; let seed=1;
+    newBtn.addEventListener("click",function(){seed++;draw();});
+    function draw(){
+      const c=pal(), N=NS[+nIn.value]; nV.textContent=N.toLocaleString();
+      const rnd=mulberry32(seed*7919), xs=new Float64Array(N), ys=new Float64Array(N); let inside=0; const run=[];
+      for(let i=0;i<N;i++){xs[i]=rnd();ys[i]=rnd(); if(xs[i]*xs[i]+ys[i]*ys[i]<=1) inside++; if(((i+1)&(i))===0||i===N-1) run.push([i+1,4*inside/(i+1)]);}
+      const p=inside/N, est=4*p, se=4*Math.sqrt(p*(1-p)/N);
+      frame(svg,c);
+      const X0=50,Y0=40,S=380;
+      svg.appendChild(el("rect",{x:X0,y:Y0,width:S,height:S,fill:c.bg2}));
+      svg.appendChild(el("path",{d:"M"+X0+","+(Y0+S)+" L"+X0+","+Y0+" A"+S+","+S+" 0 0,1 "+(X0+S)+","+(Y0+S)+" Z",fill:c.B,opacity:0.18}));
+      const step=Math.max(1,Math.floor(N/3000));
+      for(let i=0;i<N;i+=step){const ins=xs[i]*xs[i]+ys[i]*ys[i]<=1; svg.appendChild(el("circle",{cx:X0+xs[i]*S,cy:Y0+S-ys[i]*S,r:N<=300?3.2:1.6,fill:ins?c.A:c.hi,opacity:0.8}));}
+      T(svg,"bronze = inside the quarter circle"+(step>1?"   (showing 1 dart in "+step+")":""),{x:X0,y:Y0+S+22,"font-family":MONO,"font-size":10,fill:c.soft});
+      const bx=490,bw=390;
+      T(svg,"π ≈ 4 × "+inside.toLocaleString()+" / "+N.toLocaleString()+" = "+est.toFixed(4),{x:bx,y:60,"font-family":MONO,"font-size":14,fill:c.ink});
+      T(svg,"true π = 3.1416     error = "+Math.abs(est-Math.PI).toFixed(4),{x:bx,y:86,"font-family":MONO,"font-size":11,fill:c.soft});
+      const lo=2.6,hi=3.7, Xp=v=>bx+(v-lo)/(hi-lo)*bw, yl=140;
+      L(svg,bx,yl,bx+bw,yl,c.grid,1.5);
+      [2.8,3.0,3.2,3.4,3.6].forEach(v=>T(svg,v.toFixed(1),{x:Xp(v),y:yl+16,"text-anchor":"middle","font-family":MONO,"font-size":9,fill:c.soft}));
+      svg.appendChild(el("rect",{x:Xp(Math.max(lo,est-1.96*se)),y:yl-10,width:Math.max(2,Xp(Math.min(hi,est+1.96*se))-Xp(Math.max(lo,est-1.96*se))),height:20,rx:4,fill:c.A,opacity:0.35}));
+      svg.appendChild(el("circle",{cx:Xp(Math.min(hi,Math.max(lo,est))),cy:yl,r:5,fill:c.A}));
+      L(svg,Xp(Math.PI),yl-18,Xp(Math.PI),yl+18,c.B,2.2,"4 3");
+      T(svg,"shaded = 95% interval   dashed = true π",{x:bx,y:yl+38,"font-family":MONO,"font-size":10,fill:c.soft});
+      const P={x0:bx,x1:bx+bw,y0:220,y1:400}, lx=v=>P.x0+Math.log10(v)/5*(P.x1-P.x0), ly=v=>P.y1-(v-2.6)/1.1*(P.y1-P.y0);
+      T(svg,"the estimate as darts are added (log scale)",{x:P.x0,y:P.y0-10,"font-family":MONO,"font-size":10,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.2); L(svg,P.x0,ly(Math.PI),P.x1,ly(Math.PI),c.B,1.4,"4 3");
+      let d=""; run.forEach((r,i)=>{d+=(i?"L":"M")+lx(r[0])+","+ly(Math.max(2.6,Math.min(3.7,r[1])));}); svg.appendChild(el("path",{d:d,fill:"none",stroke:c.A,"stroke-width":2.2}));
+      [1,10,100,1000,10000,100000].forEach(v=>T(svg,v>=1000?(v/1000)+"k":String(v),{x:lx(v),y:P.y1+14,"text-anchor":"middle","font-family":MONO,"font-size":9,fill:c.soft}));
+      readout(ro,[["darts",N.toLocaleString()],["π estimate",est.toFixed(4),"teal"],["error",Math.abs(est-Math.PI).toFixed(4)],["± (95%)",(1.96*se).toFixed(4)]]);
+    }
+    nIn.addEventListener("input",draw);
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I6 · THE LOTTERY MACHINE  (rare events)
+  ================================================================ */
+  (function lotto(){
+    const svg=document.getElementById("lt-svg"), ro=document.getElementById("lt-readout");
+    const nIn=document.getElementById("lt-n"), nV=document.getElementById("lt-n-v"), runBtn=document.getElementById("lt-run");
+    const NS=[1000,10000,100000,300000,1000000];
+    const comb=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;}, TOT=comb(69,5);
+    const TIERS=[[5,1,"jackpot 5+1"],[5,0,"5+0"],[4,1,"4+1"],[4,0,"4+0"],[3,1,"3+1"],[3,0,"3+0"],[2,1,"2+1"],[1,1,"1+1"],[0,1,"red only 0+1"]];
+    const pT=(k,r)=>comb(5,k)*comb(64,5-k)/TOT*(r?1/26:25/26);
+    let seed=1, sim=null;
+    function simulate(N){
+      const rnd=mulberry32(seed*104729), pool=new Uint8Array(69), hits={};
+      TIERS.forEach(t=>hits[t[2]]=0);
+      for(let i=0;i<69;i++) pool[i]=i;
+      const js=new Uint8Array(5);
+      for(let n=0;n<N;n++){
+        let m=0; for(let i=0;i<5;i++){const j=i+Math.floor(rnd()*(69-i)); js[i]=j; const t=pool[i];pool[i]=pool[j];pool[j]=t; if(pool[i]<5) m++;}
+        for(let i=4;i>=0;i--){const j=js[i]; const t=pool[i];pool[i]=pool[j];pool[j]=t;}
+        const red=rnd()<1/26;
+        for(const t of TIERS){ if(t[0]===m&&t[1]===(red?1:0)){hits[t[2]]++;break;} }
+      }
+      return {N:N,hits:hits};
+    }
+    runBtn.addEventListener("click",function(){seed++;sim=simulate(NS[+nIn.value]);draw();});
+    nIn.addEventListener("input",function(){sim=simulate(NS[+nIn.value]);draw();});
+    function draw(){
+      const c=pal(), N=NS[+nIn.value]; nV.textContent=N.toLocaleString();
+      if(!sim||sim.N!==N) sim=simulate(N);
+      frame(svg,c);
+      const cols=[40,210,370,520,660], y0=60;
+      ["prize tier","exact odds","expected hits","simulated hits","simulated odds"].forEach((h,i)=>T(svg,h,{x:cols[i],y:y0-18,"font-family":MONO,"font-size":10,fill:c.soft}));
+      TIERS.forEach((t,i)=>{
+        const y=y0+i*40, p=pT(t[0],t[1]), exp=N*p, got=sim.hits[t[2]], rare=exp<1;
+        svg.appendChild(el("rect",{x:30,y:y-6,width:850,height:32,rx:5,fill:i%2?c.bg:c.bg2,opacity:0.7}));
+        T(svg,t[2],{x:cols[0],y:y+14,"font-family":MONO,"font-size":11,fill:c.ink});
+        T(svg,"1 in "+Math.round(1/p).toLocaleString(),{x:cols[1],y:y+14,"font-family":MONO,"font-size":11,fill:c.ink});
+        T(svg,exp<0.01?exp.toExponential(1):exp.toFixed(exp<10?2:0),{x:cols[2],y:y+14,"font-family":MONO,"font-size":11,fill:rare?c.hi:c.ink});
+        T(svg,String(got),{x:cols[3],y:y+14,"font-family":MONO,"font-size":11,fill:got===0?c.hi:c.A,"font-weight":"600"});
+        T(svg,got?"1 in "+Math.round(N/got).toLocaleString():"never seen",{x:cols[4],y:y+14,"font-family":MONO,"font-size":11,fill:got?c.ink:c.hi});
+      });
+      T(svg,"red = fewer than 1 hit expected: the simulation can't see this tier yet",{x:40,y:y0+9*40+14,"font-family":MONO,"font-size":10,fill:c.hi});
+      const pj=pT(5,1);
+      readout(ro,[["tickets",N.toLocaleString()],["jackpots expected",(N*pj).toExponential(1),"warn"],["tickets for ~100 jackpots",(100/pj).toExponential(1)],["red-only seen",String(sim.hits["red only 0+1"]),"teal"]]);
+    }
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I7 · WOBBLE METER  (1/√N and antithetic variates)
+  ================================================================ */
+  (function wobble(){
+    const svg=document.getElementById("wb-svg"), ro=document.getElementById("wb-readout");
+    const nIn=document.getElementById("wb-n"), nV=document.getElementById("wb-n-v"), aBtn=document.getElementById("wb-anti");
+    const NS=[25,100,400,1600,6400], R=400, TRUE=Math.E-1; let anti=false, cache={};
+    aBtn.addEventListener("click",function(){anti=!anti;draw();});
+    function estimates(N,useAnti){
+      const key=N+"|"+useAnti; if(cache[key]) return cache[key];
+      const rnd=mulberry32(N*31+(useAnti?7:3)), out=[];
+      for(let r=0;r<R;r++){
+        let s=0;
+        if(useAnti){ for(let i=0;i<N/2;i++){const u=rnd(); s+=Math.exp(u)+Math.exp(1-u);} }
+        else { for(let i=0;i<N;i++) s+=Math.exp(rnd()); }
+        out.push(s/N);
+      }
+      cache[key]=out; return out;
+    }
+    function draw(){
+      const c=pal(), N=NS[+nIn.value]; nV.textContent=N.toLocaleString();
+      const est=estimates(N,anti), sd=sdev(est), sdPlain=sdev(estimates(N,false));
+      frame(svg,c);
+      const P={x0:50,x1:520,y0:60,y1:380}, lo=1.45, hi=1.99, X=v=>P.x0+(v-lo)/(hi-lo)*(P.x1-P.x0), NB=54, bins=new Array(NB).fill(0);
+      est.forEach(v=>{const k=Math.floor((v-lo)/(hi-lo)*NB); if(k>=0&&k<NB) bins[k]++;});
+      const mx=Math.max(12,Math.max.apply(null,bins)), bw=(P.x1-P.x0)/NB;
+      T(svg,R+" separate estimates, each from "+N.toLocaleString()+" random points"+(anti?" (in pairs u, 1−u)":""),{x:P.x0,y:P.y0-24,"font-family":MONO,"font-size":10,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5);
+      bins.forEach((v,i)=>{const h=v/mx*(P.y1-P.y0); svg.appendChild(el("rect",{x:P.x0+i*bw+0.5,y:P.y1-h,width:bw-1,height:h,fill:anti?c.B:c.A,opacity:0.85}));});
+      L(svg,X(TRUE),P.y0,X(TRUE),P.y1,c.hi,2.2,"5 3"); T(svg,"true value",{x:X(TRUE)+5,y:P.y0+10,"font-family":MONO,"font-size":10,fill:c.hi});
+      [1.5,1.6,1.7,1.8,1.9].forEach(v=>T(svg,v.toFixed(1),{x:X(v),y:P.y1+15,"text-anchor":"middle","font-family":MONO,"font-size":9,fill:c.soft}));
+      const tx=570;
+      T(svg,"spread (SD) of the estimates",{x:tx,y:60,"font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"N",{x:tx,y:84,"font-family":MONO,"font-size":10,fill:c.soft}); T(svg,"plain",{x:tx+80,y:84,"font-family":MONO,"font-size":10,fill:c.A}); T(svg,"antithetic",{x:tx+180,y:84,"font-family":MONO,"font-size":10,fill:c.B});
+      NS.forEach((n,i)=>{const y=110+i*30, cur=n===N;
+        T(svg,n.toLocaleString(),{x:tx,y:y,"font-family":MONO,"font-size":11,fill:cur?c.ink:c.soft,"font-weight":cur?"600":"400"});
+        T(svg,sdev(estimates(n,false)).toFixed(4),{x:tx+80,y:y,"font-family":MONO,"font-size":11,fill:c.A,"font-weight":cur&&!anti?"600":"400"});
+        T(svg,sdev(estimates(n,true)).toFixed(4),{x:tx+180,y:y,"font-family":MONO,"font-size":11,fill:c.B,"font-weight":cur&&anti?"600":"400"});});
+      T(svg,"each row is 4× more points:",{x:tx,y:280,"font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,"the spread halves (1/√N)",{x:tx,y:296,"font-family":MONO,"font-size":10,fill:c.soft});
+      readout(ro,[["points per estimate",N.toLocaleString()],["method",anti?"antithetic pairs":"plain"],["spread (SD)",sd.toFixed(4),"teal"],["plain at this N",sdPlain.toFixed(4)],["steadier by",anti?"×"+(sdPlain/sd).toFixed(1):"—"]]);
+      aBtn.setAttribute("aria-pressed",anti?"true":"false");
+    }
+    nIn.addEventListener("input",draw);
+    REDRAW.push(draw); draw();
+  })();
+
+})();
+</script>
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"Chains/Instruments",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads",atlas:"Big picture"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["Probability basics", "Conditional probability", "Bayes' theorem", "Naive Bayes", "The Monte Carlo idea", "Rare events", "Accuracy and variance reduction"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("atlas");
+})();
+</script>
+<script>
+"use strict";
+/* one short chain per method, shown one at a time (replaces the single snake) */
+(function(){
+  var chain=document.getElementById("chain"), stepper=chain.querySelector(".stepper"); if(!stepper) return;
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var heads=[].slice.call(holder.querySelectorAll(".act-head"));
+  var names=[].map.call(stepper.querySelectorAll(".actlbl"),function(x){return x.textContent;});
+  var nodes=[].slice.call(stepper.querySelectorAll(".snake .node"));
+  var by=heads.map(function(){return [];});
+  nodes.forEach(function(n){ for(var g=0;g<heads.length;g++){ if(n.classList.contains("g"+g)){ by[g].push(n); break; } } });
+  var wrap=document.createElement("div"); wrap.className="wrap mchains";
+  var pills=document.createElement("div"); pills.className="subtabs mpills"; pills.setAttribute("role","tablist");
+  wrap.appendChild(pills);
+  var INST=["i-dice","i-given","i-test","i-spam","i-darts","i-lotto","i-wobble"];
+  var btns=[], panels=[];
+  heads.forEach(function(h,g){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab"); b.dataset.g=g; b.textContent=names[g]||h.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ pick(g); });
+    pills.appendChild(b); btns.push(b);
+    var p=document.createElement("div"); p.className="mpanel";
+    var q=document.createElement("p"); q.className="mq"; q.textContent=h.querySelector(".q").textContent; p.appendChild(q);
+    var row=document.createElement("div"); row.className="snake mrow";
+    by[g].forEach(function(n){ n.classList.remove("cur","flat"); n.style.gridColumn=""; n.style.gridRow=""; row.appendChild(n); });
+    if(by[g].length>3) row.classList.add("mrow4");
+    p.appendChild(row);
+    var inst=document.getElementById(INST[g]); if(inst){ inst.classList.remove("on"); p.appendChild(inst); }
+    wrap.appendChild(p); panels.push(p);
+  });
+  function pick(g){
+    panels.forEach(function(p,i){ p.classList.toggle("on",i===g); });
+    btns.forEach(function(b,i){ b.setAttribute("aria-selected",i===g?"true":"false"); });
+  }
+  stepper.style.display="none";
+  var itab=document.querySelector('#tabbar button[data-tab="instruments"]'); if(itab) itab.parentNode.removeChild(itab);
+  var isec=document.getElementById("instruments"); if(isec) isec.parentNode.removeChild(isec);
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#i-"]'); if(!a) return;
+    var t=document.getElementById(a.getAttribute("href").slice(1)); if(!t) return;
+    var pn=t.closest(".mpanel"); if(!pn) return;
+    pick(panels.indexOf(pn));
+    try{ t.scrollIntoView({behavior:"smooth",block:"start"}); }catch(x){ t.scrollIntoView(); }
+  });
+  chain.appendChild(wrap);
+  pick(0);
+})();
+</script>
+</body>
+</html>

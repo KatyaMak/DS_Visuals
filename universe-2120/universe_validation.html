@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of Validation & Regression Metrics</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of Validation & Regress│
+  │  Siblings: PCA (done) · DBSCAN · Decision Trees · Naive Bayes · …    │
+  │  Shell kept identical to universe_pca.html: token block, masthead,   │
+  │  galaxy strip, section vocabulary, .instrument, footer.              │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6;          /* warm parchment — daytime ground */
+    --surface:#F1EAD8;
+    --surface-2:#F7F1E2;
+    --ink:#2C2318;
+    --ink-soft:#6E5C46;
+    --ink-faint:#94826A;
+    --bronze:#A66E33;       /* primary accent · class A / "near" */
+    --bronze-deep:#7A4E22;
+    --teal:#2F7D6B;         /* second accent · class B / "the other" */
+    --teal-deep:#1F5A4C;
+    --sky:#DCE9F0;          /* a breath of cool — mastheads, nav, hairlines */
+    --sky-soft:#E9F1F6;
+    --sky-line:#AEC8D6;
+    --rule:#C6A97C;
+    --rule-soft:#DAC49E;
+    --panel:#231B0E;        /* instrument canvas — a night window */
+    --panel-2:#2E2413;
+    --panel-grid:#463819;
+    --panel-ink:#ECD9AC;
+    --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14);
+    --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410;         /* Alchemist night, for free */
+      --surface:#221C13;
+      --surface-2:#2B2318;
+      --ink:#EFE6D2;
+      --ink-soft:#C6B594;
+      --ink-faint:#8E7C60;
+      --bronze:#D89B55;
+      --bronze-deep:#E7B87A;
+      --teal:#5FB6A0;
+      --teal-deep:#8BCBBA;
+      --sky:#22303A;
+      --sky-soft:#1B2831;
+      --sky-line:#3B5866;
+      --rule:#5A4526;
+      --rule-soft:#463619;
+      --panel:#0D0A05;
+      --panel-2:#161005;
+      --panel-grid:#382C18;
+      --panel-ink:#ECD9AC;
+      --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45);
+      --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{
+    font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);
+    text-wrap:balance;margin-bottom:.4rem;
+  }
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;
+  }
+  p{margin-bottom:1rem;}
+  p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;}
+  strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--sky-line);
+    background:
+      linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{
+    font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);
+    font-style:italic;max-width:32rem;
+  }
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{
+    font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);
+    padding-left:.7rem;font-style:italic;
+  }
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:var(--rule);outline-offset:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{position:relative;overflow:hidden;border-top:1px solid var(--sky-line);background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);padding:2.4rem 0 2.8rem;}
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+
+  .whatsin{margin-top:1.6rem;}
+  .whatsin h2{font-size:1.15rem;margin-bottom:.7rem;}
+  .whatsin > ul{columns:2;column-gap:3rem;list-style:none;}
+  .whatsin li{break-inside:avoid;font-size:.95rem;line-height:1.5;color:var(--ink-soft);margin-bottom:.45rem;}
+  .whatsin li ul{list-style:disc;margin:.3rem 0 .2rem 1.1rem;}
+  .whatsin li li{margin-bottom:.3rem;}
+  @media (max-width:760px){ .whatsin > ul{columns:1;} }
+
+  .g3{--gc:var(--warn);}
+  .assume-wrap{margin-top:1.2rem;}
+  .alegend{display:flex;flex-wrap:wrap;gap:1.4rem;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.7rem;}
+  .alegend i{display:inline-block;width:.9rem;height:.6rem;border-radius:2px;margin-right:.4rem;vertical-align:middle;}
+  .alegend i.tr{background:var(--bronze);} .alegend i.va{background:var(--teal);} .alegend i.te{background:var(--warn);}
+  .aband{margin-bottom:.95rem;}
+  .aband-t{font-family:"Cinzel",serif;font-size:.9rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);margin-bottom:.45rem;}
+  .aband-t em{font-family:"EB Garamond",serif;font-style:italic;font-weight:400;color:var(--ink-soft);font-size:.92rem;}
+  .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,15rem));gap:.8rem;}
+  .acards.five{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .scard{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:.45rem .7rem .65rem;}
+  .scard svg{display:block;width:100%;height:auto;margin-bottom:.15rem;}
+  .scard .tr{fill:var(--bronze);} .scard .va{fill:var(--teal);} .scard .te{fill:var(--warn);}
+  .scard .lb{font-family:"IBM Plex Mono",monospace;font-size:7px;fill:var(--ink-soft);}
+  .scard h4{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;margin-bottom:.1rem;}
+  .scard p{font-size:.8rem;line-height:1.35;color:var(--ink-soft);margin:0;}
+  @media (max-width:900px){ .acards.five{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));} }
+
+  .assume{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;}
+  .acard{background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--bronze);border-radius:6px;padding:.8rem .9rem .9rem;}
+  .acard.bonus{border-top-color:var(--teal);}
+  .acard h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.25rem;color:var(--ink);}
+  .acard .what{font-size:.88rem;color:var(--ink-soft);font-style:italic;margin-bottom:.45rem;}
+  .acard dl{display:grid;grid-template-columns:4.2rem 1fr;gap:.25rem .6rem;}
+  .acard dt{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);padding-top:.22rem;}
+  .acard dd{font-size:.82rem;line-height:1.35;color:var(--ink-soft);}
+  .assume-wrap h2{font-size:1.15rem;margin-bottom:.7rem;}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <a class="chip" href="universe_trees.html" data-galaxy="trees">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <span class="chip here">Validation & Regression Metrics</span> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 10</span>
+    <h1>The Galaxy of Validation & Regression Metrics</h1>
+    <p class="ess">Validation is how you find out whether a model will work on data it has <span class="key">never seen</span>. Hold data back, score it with the right ruler, and watch for the ways a good-looking score can lie.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= THE CHAIN ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The chain</span>
+    <h2>From a score to a trustworthy score</h2>
+    <p>Thirteen steps in three groups.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <div class="act-head">
+      <span class="k">Group 1</span>
+      <h3>Why validate</h3>
+      <p class="q">The score that matters is on data the model has not seen.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>The real goal is unseen data</h4>
+        <p><strong>Generalization</strong> is how well a model works on rows it has not seen. A score on the data it learned from is too optimistic, so never use it as the verdict.</p>
+        <p class="forces"><b>Opens</b> &nbsp;So who gets which rows?</p></div>
+      <div class="node reveal"><span class="num">2</span><h4>Training, validation, test</h4>
+        <p><strong>Training</strong> rows fit the model. <strong>Validation</strong> rows compare models and tune hyperparameters. <strong>Test</strong> rows give the final grade, once, and are never used to tune.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What goes wrong without this?</p></div>
+      <div class="node reveal"><span class="num">3</span><h4>Overfitting and underfitting</h4>
+        <p>Too flexible: great on training data, poor on new data, because it learned the noise. Too simple: poor on both. Training error keeps falling while test error turns up.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Why does that happen?</p>
+        <a class="try" href="#i-fit">try it · Overfit curve</a></div>
+      <div class="node reveal"><span class="num">4</span><h4>Bias and variance</h4>
+        <p>Expected error = bias² + variance + noise that cannot be removed. A simple model is off in a steady way (high bias); a flexible one jumps with each sample (high variance).</p>
+        <p class="forces"><b>Opens</b> &nbsp;A score can also lie for a sneakier reason.</p></div>
+      <div class="node reveal"><span class="num">5</span><h4>Data leakage</h4>
+        <p>Information from outside the training data gets in: scaling or imputing <em>before</em> the split, a column built from the target, or the future used to predict the past. <strong>Split first</strong>, or use a Pipeline.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Now the ruler.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 2</span>
+      <h3>The ruler</h3>
+      <p class="q">Four numbers for a regression's misses.</p>
+    </div>
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">6</span><h4>Miss sizes: MAE, MSE, RMSE</h4>
+        <p>MAE averages the absolute misses. MSE averages the squares, so big misses count more. RMSE is its square root, back in the units of y. Lower is better.</p>
+        <p class="forces"><b>Opens</b> &nbsp;A score relative to a baseline.</p>
+        <a class="try" href="#i-metrics">try it · Metrics lab</a></div>
+      <div class="node teal reveal"><span class="num">7</span><h4>R²: the share of variance explained</h4>
+        <p><code>R² = 1 − SS_res / SS_tot</code>. One is perfect, zero is no better than the mean, and on new data it can be negative.</p>
+        <p class="forces"><b>Opens</b> &nbsp;More inputs always help R².</p></div>
+      <div class="node teal reveal"><span class="num">8</span><h4>Adjusted R²</h4>
+        <p><code>1 − (1 − R²)(n − 1) / (n − p − 1)</code> charges for each extra predictor p, so adding a useless input no longer looks like progress.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Now: how to hold data back.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 3</span>
+      <h3>The schemes</h3>
+      <p class="q">Ways to hold rows back, and why one split is not enough.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">9</span><h4>One split is one roll of the dice</h4>
+        <p>Change the seed and the score changes. With a small test set the swing is large, so a single split can flatter or punish a model by luck.</p>
+        <p class="forces"><b>Opens</b> &nbsp;So repeat it, systematically.</p>
+        <a class="try" href="#i-lottery">try it · Split lottery</a></div>
+      <div class="node reveal"><span class="num">10</span><h4>The atlas of schemes</h4>
+        <p><strong>Splitters</strong> cut once (train–test, train–validation–test). <strong>Resamplers</strong> rotate or repeat (k-fold and its variants). <strong>Bootstrap</strong> samples with replacement. One picture each is in the atlas.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Start with the rotating one.</p>
+        <a class="try" href="#atlas">see · Scheme atlas</a></div>
+      <div class="node reveal"><span class="num">11</span><h4>Cross-validation: rotate the holdout</h4>
+        <p>Cut the rows into k folds. Train on k − 1, test on the other, and repeat so every row is tested once. Average the k scores. More fits, a steadier estimate.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Some data needs a special cut.</p>
+        <a class="try" href="#i-folds">try it · K-fold rotation</a></div>
+      <div class="node reveal"><span class="num">12</span><h4>Stratified, group, time-series</h4>
+        <p><strong>Stratified</strong> keeps a rare class’s share in every fold. <strong>Group</strong> keeps each entity on one side. <strong>Time-series</strong> trains on the past and tests on what follows: never shuffle, never use the future.</p>
+        <p class="forces"><b>Opens</b> &nbsp;One more way to resample.</p></div>
+      <div class="node reveal"><span class="num">13</span><h4>Bootstrap and out-of-bag</h4>
+        <p>Draw n rows <em>with replacement</em>. About 63.2% appear; the left-out 36.8% (≈ e⁻¹) are a free test set. Repeat many times (the seed must change each round) for a mean, a spread and a percentile interval.</p>
+        <a class="try" href="#i-boot">try it · Bootstrap</a></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= SCHEME ATLAS ================= -->
+<section id="atlas" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The schemes</span>
+    <h2>Scheme atlas: how to hold data back</h2>
+    <p>Eight ways, in three bands.</p>
+  </div>
+  <div class="wrap">
+    <div class="alegend">
+      <span><i class="tr"></i>train</span><span><i class="va"></i>validation or held-out fold</span><span><i class="te"></i>final test</span>
+    </div>
+
+    <div class="aband">
+      <h3 class="aband-t">Splitters <em>· cut once</em></h3>
+      <div class="acards">
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <rect class="tr" x="10" y="20" width="144" height="20" rx="3"/><rect class="te" x="154" y="20" width="36" height="20" rx="3"/>
+            <text class="lb" x="82" y="54" text-anchor="middle">train 80%</text><text class="lb" x="172" y="54" text-anchor="middle">test 20%</text>
+          </svg>
+          <h4>Train–test split</h4>
+          <p>Cut once. Fit on train, grade on test. Quick, but one score is noisy.</p>
+        </div>
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <rect class="tr" x="10" y="20" width="108" height="20" rx="3"/><rect class="va" x="118" y="20" width="36" height="20" rx="3"/><rect class="te" x="154" y="20" width="36" height="20" rx="3"/>
+            <text class="lb" x="64" y="54" text-anchor="middle">train 60%</text><text class="lb" x="136" y="54" text-anchor="middle">val 20%</text><text class="lb" x="172" y="64" text-anchor="middle">test 20%</text>
+          </svg>
+          <h4>Train–validation–test</h4>
+          <p>Tune on validation, grade once on test. Keeps tuning honest.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="aband">
+      <h3 class="aband-t">Resamplers <em>· rotate or repeat</em></h3>
+      <div class="acards five">
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <rect class="tr" x="10" y="6" width="180" height="8" rx="2"/><rect class="va" x="10" y="6" width="36" height="8" rx="2"/>
+            <rect class="tr" x="10" y="18" width="180" height="8" rx="2"/><rect class="va" x="46" y="18" width="36" height="8" rx="2"/>
+            <rect class="tr" x="10" y="30" width="180" height="8" rx="2"/><rect class="va" x="82" y="30" width="36" height="8" rx="2"/>
+            <rect class="tr" x="10" y="42" width="180" height="8" rx="2"/><rect class="va" x="118" y="42" width="36" height="8" rx="2"/>
+            <rect class="tr" x="10" y="54" width="180" height="8" rx="2"/><rect class="va" x="154" y="54" width="36" height="8" rx="2"/>
+          </svg>
+          <h4>K-fold</h4>
+          <p>Rotate the held-out fold; every row is tested once. Average the k scores.</p>
+        </div>
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <text class="lb" x="10" y="25">fold 1</text><text class="lb" x="10" y="53">fold 2</text>
+            <g class="tr"><circle cx="48" cy="22" r="5"/><circle cx="65" cy="22" r="5"/><circle cx="82" cy="22" r="5"/><circle cx="99" cy="22" r="5"/><circle cx="116" cy="22" r="5"/><circle cx="133" cy="22" r="5"/><circle cx="48" cy="50" r="5"/><circle cx="65" cy="50" r="5"/><circle cx="82" cy="50" r="5"/><circle cx="99" cy="50" r="5"/><circle cx="116" cy="50" r="5"/><circle cx="133" cy="50" r="5"/></g>
+            <g class="va"><circle cx="152" cy="22" r="5"/><circle cx="169" cy="22" r="5"/><circle cx="152" cy="50" r="5"/><circle cx="169" cy="50" r="5"/></g>
+          </svg>
+          <h4>Stratified k-fold</h4>
+          <p>Keep the rare class’s share the same in every fold.</p>
+        </div>
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <rect class="tr" x="10" y="16" width="16" height="16" rx="2"/><rect class="tr" x="29" y="16" width="16" height="16" rx="2"/><rect class="tr" x="48" y="16" width="16" height="16" rx="2"/><rect class="tr" x="67" y="16" width="16" height="16" rx="2"/>
+            <rect class="va" x="86" y="16" width="16" height="16" rx="2"/><rect class="va" x="105" y="16" width="16" height="16" rx="2"/>
+            <rect class="tr" x="124" y="16" width="16" height="16" rx="2"/><rect class="tr" x="143" y="16" width="16" height="16" rx="2"/><rect class="tr" x="162" y="16" width="16" height="16" rx="2"/>
+            <text class="lb" x="18" y="44" text-anchor="middle">A</text><text class="lb" x="37" y="44" text-anchor="middle">A</text><text class="lb" x="56" y="44" text-anchor="middle">B</text><text class="lb" x="75" y="44" text-anchor="middle">B</text>
+            <text class="lb" x="94" y="44" text-anchor="middle">C</text><text class="lb" x="113" y="44" text-anchor="middle">C</text><text class="lb" x="132" y="44" text-anchor="middle">D</text><text class="lb" x="151" y="44" text-anchor="middle">D</text><text class="lb" x="170" y="44" text-anchor="middle">E</text>
+          </svg>
+          <h4>Group k-fold</h4>
+          <p>Keep each entity (a person, a user) on one side of the cut.</p>
+        </div>
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <rect class="tr" x="10" y="4" width="180" height="5" rx="1"/><rect class="va" x="10" y="4" width="22" height="5" rx="1"/>
+            <rect class="tr" x="10" y="12" width="180" height="5" rx="1"/><rect class="va" x="32" y="12" width="22" height="5" rx="1"/>
+            <rect class="tr" x="10" y="20" width="180" height="5" rx="1"/><rect class="va" x="54" y="20" width="22" height="5" rx="1"/>
+            <rect class="tr" x="10" y="28" width="180" height="5" rx="1"/><rect class="va" x="76" y="28" width="22" height="5" rx="1"/>
+            <rect class="tr" x="10" y="36" width="180" height="5" rx="1"/><rect class="va" x="98" y="36" width="22" height="5" rx="1"/>
+            <rect class="tr" x="10" y="44" width="180" height="5" rx="1"/><rect class="va" x="120" y="44" width="22" height="5" rx="1"/>
+            <rect class="tr" x="10" y="52" width="180" height="5" rx="1"/><rect class="va" x="142" y="52" width="22" height="5" rx="1"/>
+            <rect class="tr" x="10" y="60" width="180" height="5" rx="1"/><rect class="va" x="164" y="60" width="22" height="5" rx="1"/>
+          </svg>
+          <h4>Leave-one-out</h4>
+          <p>k equals n. Thorough, but it needs n fits.</p>
+        </div>
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <rect class="tr" x="10" y="6" width="60" height="9" rx="2"/><rect class="va" x="70" y="6" width="20" height="9" rx="2"/>
+            <rect class="tr" x="10" y="19" width="80" height="9" rx="2"/><rect class="va" x="90" y="19" width="20" height="9" rx="2"/>
+            <rect class="tr" x="10" y="32" width="100" height="9" rx="2"/><rect class="va" x="110" y="32" width="20" height="9" rx="2"/>
+            <rect class="tr" x="10" y="45" width="120" height="9" rx="2"/><rect class="va" x="130" y="45" width="20" height="9" rx="2"/>
+            <text class="lb" x="190" y="66" text-anchor="end">time →</text>
+          </svg>
+          <h4>Time-series split</h4>
+          <p>Train on the past, test on what follows. Never shuffle.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="aband">
+      <h3 class="aband-t">Resampling with replacement <em>· bootstrap</em></h3>
+      <div class="acards">
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <g fill="none" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="3 2"><rect x="46" y="6" width="14" height="14" rx="2"/><rect x="100" y="6" width="14" height="14" rx="2"/><rect x="136" y="6" width="14" height="14" rx="2"/><rect x="172" y="6" width="14" height="14" rx="2"/></g>
+            <g class="tr"><rect x="10" y="6" width="14" height="14" rx="2"/><rect x="28" y="6" width="14" height="14" rx="2"/><rect x="64" y="6" width="14" height="14" rx="2"/><rect x="82" y="6" width="14" height="14" rx="2"/><rect x="118" y="6" width="14" height="14" rx="2"/><rect x="154" y="6" width="14" height="14" rx="2"/></g>
+            <text class="lb" x="10" y="32">dashed = out-of-bag (left out)</text>
+            <g class="tr"><rect x="10" y="40" width="14" height="14" rx="2"/><rect x="28" y="40" width="14" height="14" rx="2"/><rect x="46" y="40" width="14" height="14" rx="2"/><rect x="64" y="40" width="14" height="14" rx="2"/><rect x="82" y="40" width="14" height="14" rx="2"/><rect x="100" y="40" width="14" height="14" rx="2"/><rect x="118" y="40" width="14" height="14" rx="2"/><rect x="136" y="40" width="14" height="14" rx="2"/><rect x="154" y="40" width="14" height="14" rx="2"/><rect x="172" y="40" width="14" height="14" rx="2"/></g>
+            <text class="lb" x="10" y="66">one sample, drawn with repeats</text>
+          </svg>
+          <h4>Bootstrap and out-of-bag</h4>
+          <p>Draw with replacement; test on the ≈ 36.8% left out. Repeat for a spread.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Five things to turn with your hands</h2>
+    <p>Each is wired to a link in the chain.</p>
+  </div>
+
+  <div class="wrap">
+
+    <!-- I1 · OVERFIT CURVE -->
+    <div class="instrument" id="i-fit">
+      <header>
+        <span class="tag">Links 3–4 · overfitting and bias–variance</span>
+        <h3>Overfit curve</h3>
+        <p>A curve of a chosen degree is fitted to the training points (filled). The rings are held-out points the curve never saw. Training error always falls; held-out error falls, then climbs.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="fit-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Training and held-out points with a fitted polynomial curve, next to curves of training and held-out error against polynomial degree."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="fit-d">model complexity (polynomial degree) <b><span id="fit-d-v">3</span></b></label>
+          <input type="range" id="fit-d" min="1" max="10" value="3" step="1" /></div>
+        <button class="btn" id="fit-noise" type="button" aria-pressed="false">more noise</button>
+        <button class="btn" id="fit-new" type="button">new data</button>
+      </div>
+      <div class="readout" id="fit-readout"></div>
+    </div>
+
+    <!-- I2 · METRICS LAB -->
+    <div class="instrument" id="i-metrics">
+      <header>
+        <span class="tag">Links 6–7 · MAE, RMSE, R²</span>
+        <h3>Metrics lab</h3>
+        <p>Eight predictions, all close to the truth except one you control. Slide its miss and compare how MAE, RMSE and R² react. Squaring makes RMSE grow faster than MAE.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="met-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Predicted against actual values for eight points with one adjustable miss, and bars for MAE, RMSE and R squared."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="met-m">the one big miss <b><span id="met-m-v">0.0</span></b></label>
+          <input type="range" id="met-m" min="-6" max="6" value="0" step="0.1" /></div>
+      </div>
+      <div class="readout" id="met-readout"></div>
+    </div>
+
+    <!-- I3 · SPLIT LOTTERY -->
+    <div class="instrument" id="i-lottery">
+      <header>
+        <span class="tag">Link 9 · one split is one roll of the dice</span>
+        <h3>Split lottery</h3>
+        <p>The same 40 rows and the same model, split at random 300 times. Each result is a test RMSE; the histogram shows how much a single split can swing. Shrink the test share and the swing grows.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="lot-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A histogram of test RMSE over many random train-test splits of the same data."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="lot-f">share held out for testing <b><span id="lot-f-v">0.20</span></b></label>
+          <input type="range" id="lot-f" min="0.05" max="0.5" value="0.2" step="0.05" /></div>
+        <button class="btn" id="lot-draw" type="button">draw one split</button>
+      </div>
+      <div class="readout" id="lot-readout"></div>
+    </div>
+
+    <!-- I4 · K-FOLD ROTATION -->
+    <div class="instrument" id="i-folds">
+      <header>
+        <span class="tag">Link 11 · cross-validation</span>
+        <h3>K-fold rotation</h3>
+        <p>Twenty rows are cut into k folds. In each row of the picture one fold is held out (teal) and the model is fitted on the rest. The bars are each fold’s test RMSE; their average is the cross-validated score.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="fol-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Rows showing which fold is held out in each round, and bars of the test error of each fold."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="fol-k">number of folds k <b><span id="fol-k-v">5</span></b></label>
+          <input type="range" id="fol-k" min="2" max="20" value="5" step="1" /></div>
+        <button class="btn" id="fol-loo" type="button">leave-one-out (k = n)</button>
+      </div>
+      <div class="readout" id="fol-readout"></div>
+    </div>
+
+    <!-- I5 · BOOTSTRAP -->
+    <div class="instrument" id="i-boot">
+      <header>
+        <span class="tag">Link 13 · bootstrap and out-of-bag</span>
+        <h3>Bootstrap</h3>
+        <p>Each round draws 20 rows with replacement, fits on them, and tests on the rows left out. The left panel shows one sample (how many times each row was drawn). The histogram collects every round’s out-of-bag RMSE. (With 20 rows the left-out share averages 35.8%; it approaches 36.8% as n grows.)</p>
+      </header>
+      <div class="canvas-wrap"><svg id="bot-svg" viewBox="0 0 920 470" role="img"
+        aria-label="How many times each of twenty rows was drawn in one bootstrap sample, and a histogram of out-of-bag RMSE over many rounds with a percentile interval."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="bot-b">bootstrap rounds <b><span id="bot-b-v">200</span></b></label>
+          <input type="range" id="bot-b" min="10" max="1000" value="200" step="10" /></div>
+        <button class="btn" id="bot-next" type="button">show another sample</button>
+      </div>
+      <div class="readout" id="bot-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The toolbox</span>
+    <h2>Five ideas underneath every score</h2>
+    <p>Each is one operation with a plain reading.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="20" y1="72" x2="184" y2="72" stroke="var(--ink-faint)" stroke-width="1"/>
+          <path d="M20 30 C 70 56, 120 66, 184 70" fill="none" stroke="var(--bronze)" stroke-width="2.5"/>
+          <path d="M20 26 C 70 44, 120 40, 184 20" fill="none" stroke="var(--teal)" stroke-width="2.5"/>
+          <text x="100" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">training keeps falling, test turns up</text>
+        </svg>
+        <h4>Training vs test error</h4>
+        <span class="f">gap = test − training</span>
+        <p>A growing gap is the signature of overfitting.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="22" y="22" width="40" height="40" rx="4" fill="var(--bronze)"/><rect x="66" y="22" width="40" height="40" rx="4" fill="var(--teal)"/><rect x="110" y="22" width="40" height="40" rx="4" fill="var(--ink-faint)" opacity=".6"/>
+          <text x="42" y="46" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--surface)">bias²</text><text x="86" y="46" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--surface)">variance</text><text x="130" y="46" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--surface)">noise</text>
+        </svg>
+        <h4>Bias–variance</h4>
+        <span class="f">error = bias² + variance + noise</span>
+        <p>Simple models lean on bias, flexible ones on variance. Noise cannot be removed.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="16" y="22" width="40" height="14" rx="3" fill="var(--bronze)" opacity=".5"/><rect x="16" y="44" width="40" height="14" rx="3" fill="var(--bronze)"/><rect x="62" y="44" width="100" height="14" rx="3" fill="var(--teal)"/>
+          <text x="60" y="34" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">MAE: each miss as it is</text><text x="16" y="76" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--teal-deep)">RMSE: squared, so big misses weigh more</text>
+        </svg>
+        <h4>MAE and RMSE</h4>
+        <span class="f">mean |e| · √ mean e²</span>
+        <p>RMSE is never below MAE, and one big miss pulls it up far more.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <path d="M20 66 C 60 50, 110 34, 180 24" fill="none" stroke="var(--teal)" stroke-width="2.5"/>
+          <path d="M20 68 C 70 56, 120 50, 180 46" fill="none" stroke="var(--bronze)" stroke-width="2.5"/>
+          <text x="100" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">R² creeps up, adjusted R² can fall</text>
+        </svg>
+        <h4>Adjusted R²</h4>
+        <span class="f">1 − (1 − R²)(n − 1)/(n − p − 1)</span>
+        <p>R² corrected for the number of predictors p.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="100" y="40" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="16" fill="var(--bronze-deep)">seed = 2120</text>
+          <text x="100" y="64" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">same seed, same shuffle, same split</text>
+        </svg>
+        <h4>Seed</h4>
+        <span class="f">random_state</span>
+        <p>A number that fixes the random choices so a split or a sample can be repeated exactly.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Three places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Small, mechanical, and worth doing without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · MAE against RMSE, same misses</h4>
+      <p>RMSE is always at least MAE, and one big miss moves it far more.</p>
+      <div class="work">misses |e|:  2, 2, 2, 6
+
+MAE  = (2+2+2+6) / 4              = 3.0
+RMSE = √((4+4+4+36) / 4) = √13    ≈ 3.6
+               ↑ the 6 dominates the squares</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · Adjusted R² by hand</h4>
+      <p>Same R², more predictors, lower adjusted R².</p>
+      <div class="work">R² = 0.80   n = 50   p = 5
+adj = 1 − 0.20 · 49/44
+    = 1 − 0.223 = 0.777
+
+p = 15 (same R²):  1 − 0.20 · 49/34 = 0.712</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · How many fits, how many rows</h4>
+      <p>Count the fits a scheme costs, and the rows each one tests.</p>
+      <div class="work">n = 100, k-fold with k = 5
+  → 5 fits, each trains on 80, tests on 20
+
+leave-one-out → 100 fits, tests on 1 each
+
+bootstrap, 1000 rounds → 1000 fits
+  out-of-bag ≈ 0.368 · 100 ≈ 37 rows per round</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>Validation sits under every model in the course.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Linear Regression</span>
+        <h4>R², adjusted R² and the residuals</h4>
+        <p>The ruler here is the one used to judge a line. Fitted and scored on the same data, R² stays between 0 and 1; on held-out data it can go negative. <a href="universe_linear.html" data-galaxy="linear">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of k-NN</span>
+        <h4>Choosing k is a cross-validation job</h4>
+        <p>The U-curve of test error against k is found with held-out data, not by eye. <a href="universe_knn.html" data-galaxy="knn">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of Decision Trees</span>
+        <h4>Depth is a hyperparameter</h4>
+        <p>Maximum depth and minimum node size are tuned on validation data; a deep tree is the textbook overfit. <a href="universe_trees.html">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Classification metrics, M11 · Ensembles, M12</span>
+        <h4>Scoring yes/no, and bagging</h4>
+        <p>M11 swaps the ruler for the confusion matrix, precision and recall. M12’s bagging is the bootstrap, and its out-of-bag score is the same idea. <a href="universe_classification.html" data-galaxy="classification">open M11 →</a></p>
+      </div>
+
+    </div>
+  </div>
+  <div class="wrap whatsin">
+    <h2>What’s in it</h2>
+    <ul>
+      <li><strong>The chain</strong>, 13 steps in three groups:
+        <ul>
+          <li><strong>Why validate:</strong> unseen data, training/validation/test, over- and underfitting, bias–variance, data leakage.</li>
+          <li><strong>The ruler:</strong> MAE, MSE, RMSE, R², adjusted R².</li>
+          <li><strong>The schemes:</strong> one split is a roll of the dice, the atlas, cross-validation, stratified/group/time-series, bootstrap and out-of-bag.</li>
+        </ul></li>
+      <li><strong>Scheme atlas:</strong> a picture and a line for each of eight schemes, in three bands (splitters, resamplers, resampling with replacement).</li>
+      <li><strong>Five instruments:</strong>
+        <ul>
+          <li><strong>Overfit curve:</strong> raise the complexity and watch training and held-out error part.</li>
+          <li><strong>Metrics lab:</strong> slide one big miss and compare MAE, RMSE and R².</li>
+          <li><strong>Split lottery:</strong> 300 random splits of the same data and how far the score swings.</li>
+          <li><strong>K-fold rotation:</strong> move k and watch the held-out fold rotate, with each fold’s score.</li>
+          <li><strong>Bootstrap:</strong> resample with replacement, the out-of-bag share, and a percentile interval.</li>
+        </ul></li>
+      <li><strong>Toolbox:</strong> training vs test error, bias–variance, MAE and RMSE, adjusted R², and the seed.</li>
+      <li><strong>Slippery spots:</strong> MAE against RMSE, adjusted R² by hand, and counting fits and rows.</li>
+      <li><strong>Threads:</strong> back to Linear Regression and k-NN, across to Decision Trees, forward to Classification Metrics (M11) and Ensembles (M12).</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html",trees:"universe_trees.html",rules:"universe_rules.html",recommenders:"universe_recommenders.html",validation:"universe_validation.html",classification:"universe_classification.html",linear:"universe_linear.html",logistic:"universe_logistic.html",ensembles:"universe_ensembles.html",timeseries:"universe_timeseries.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e));e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e));});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLASS_COL=["--bronze","--teal"];
+
+  function twoBlobs(seed,n,cA,cB,sd){
+    const rnd=mulberry32(seed), pts=[];
+    for(let i=0;i<n;i++){
+      const cls=i%2, c=cls?cB:cA;
+      pts.push({x:c[0]+gaussFrom(rnd)*sd, y:c[1]+gaussFrom(rnd)*sd, c:cls});
+    }
+    return pts;
+  }
+
+  /* ================================================================
+     Regression instruments
+  ================================================================ */
+  const MONO="IBM Plex Mono, monospace";
+  function T(parent,s,a){const t=el("text",a);t.textContent=s;parent.appendChild(t);return t;}
+  function L(parent,x1,y1,x2,y2,stroke,w,dash){
+    const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:stroke,"stroke-width":w||1};
+    if(dash) a["stroke-dasharray"]=dash;
+    const n=el("line",a); parent.appendChild(n); return n;
+  }
+  function pal(){
+    return {bg:css("--panel"),bg2:css("--panel-2"),grid:css("--panel-grid"),ink:css("--panel-ink"),soft:css("--panel-ink-soft"),
+            A:css("--bronze"),B:css("--teal"),hi:css("--warn")};
+  }
+  const sig=z=>1/(1+Math.exp(-z));
+
+  /* ================================================================
+     Validation instruments
+  ================================================================ */
+  function mean(a){return a.reduce((s,v)=>s+v,0)/a.length;}
+  function sdev(a){const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length);}
+  function olsLine(xs,ys){
+    const xb=mean(xs), yb=mean(ys); let sxx=0,sxy=0;
+    for(let i=0;i<xs.length;i++){sxx+=(xs[i]-xb)*(xs[i]-xb);sxy+=(xs[i]-xb)*(ys[i]-yb);}
+    const b=sxx>1e-12?sxy/sxx:0; return [yb-b*xb,b];
+  }
+  function lineRmse(b,xs,ys){let s=0;for(let i=0;i<xs.length;i++){const e=ys[i]-(b[0]+b[1]*xs[i]);s+=e*e;}return Math.sqrt(s/xs.length);}
+  function linData(n,seed,sd){
+    const rnd=mulberry32(seed), xs=[], ys=[];
+    for(let i=0;i<n;i++){const x=rnd()*10; xs.push(x); ys.push(2+1.5*x+sd*gaussFrom(rnd));}
+    return {xs:xs,ys:ys};
+  }
+  function polyfit(xs,ys,deg){
+    const m=deg+1, n=xs.length, S=new Array(2*deg+1).fill(0), Ty=new Array(m).fill(0);
+    for(let k=0;k<n;k++){let p=1;for(let j=0;j<=2*deg;j++){S[j]+=p;if(j<m)Ty[j]+=p*ys[k];p*=xs[k];}}
+    const A=[]; for(let i=0;i<m;i++){const row=[];for(let j=0;j<m;j++)row.push(S[i+j]+(i===j?1e-8:0));row.push(Ty[i]);A.push(row);}
+    for(let c=0;c<m;c++){
+      let piv=c; for(let r=c+1;r<m;r++) if(Math.abs(A[r][c])>Math.abs(A[piv][c])) piv=r;
+      const t=A[c];A[c]=A[piv];A[piv]=t;
+      for(let r=0;r<m;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let j=c;j<=m;j++) A[r][j]-=f*A[c][j]; }
+    }
+    return A.map((row,i)=>row[m]/row[i]);
+  }
+  const polyval=(c,x)=>c.reduceRight((a,v)=>a*x+v,0);
+  const prmse=(c,xs,ys)=>Math.sqrt(xs.reduce((s,x,i)=>{const e=ys[i]-polyval(c,x);return s+e*e;},0)/xs.length);
+
+  /* ================================================================
+     I1 · OVERFIT CURVE
+  ================================================================ */
+  (function overfit(){
+    const svg=document.getElementById("fit-svg"), ro=document.getElementById("fit-readout");
+    const dIn=document.getElementById("fit-d"), dV=document.getElementById("fit-d-v");
+    const nBtn=document.getElementById("fit-noise"), newBtn=document.getElementById("fit-new");
+    const P={x0:60,x1:500,y0:30,y1:430}, Q={x0:590,x1:890,y0:50,y1:400}, NTR=14, NTE=60, MAXD=10, CAP=1.5;
+    let seed=3, noisy=false, tr={}, te={}, curve=[];
+    const f=x=>0.9*Math.sin(3*x);
+    function gen(){
+      const rnd=mulberry32(seed), sd=noisy?0.5:0.3; tr={xs:[],ys:[]}; te={xs:[],ys:[]};
+      [[tr,NTR],[te,NTE]].forEach(p=>{for(let i=0;i<p[1];i++){const x=-1+2*rnd();p[0].xs.push(x);p[0].ys.push(f(x)+sd*gaussFrom(rnd));}});
+      curve=[]; for(let d=1;d<=MAXD;d++){const c=polyfit(tr.xs,tr.ys,d);curve.push([prmse(c,tr.xs,tr.ys),prmse(c,te.xs,te.ys),c]);}
+    }
+    function draw(){
+      const c=pal(), d=+dIn.value; dV.textContent=d;
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const defs=el("defs"), cp=el("clipPath",{id:"fit-clip"}); cp.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0})); defs.appendChild(cp); svg.appendChild(defs);
+      const X=v=>P.x0+(v+1)/2*(P.x1-P.x0), Y=v=>P.y1-(v+2)/4*(P.y1-P.y0);
+      T(svg,"data and the fitted curve",{x:P.x0,y:P.y0-12,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      const g=el("g",{"clip-path":"url(#fit-clip)"}); svg.appendChild(g);
+      let dp=""; for(let i=0;i<=160;i++){const x=-1+2*i/160;dp+=(i?"L":"M")+X(x)+","+Y(polyval(curve[d-1][2],x));}
+      g.appendChild(el("path",{d:dp,fill:"none",stroke:c.A,"stroke-width":3}));
+      let dt=""; for(let i=0;i<=160;i++){const x=-1+2*i/160;dt+=(i?"L":"M")+X(x)+","+Y(f(x));}
+      g.appendChild(el("path",{d:dt,fill:"none",stroke:c.grid,"stroke-width":1.6,"stroke-dasharray":"5 4"}));
+      tr.xs.forEach((x,i)=>svg.appendChild(el("circle",{cx:X(x),cy:Y(tr.ys[i]),r:4.6,fill:c.ink,stroke:c.bg,"stroke-width":1.2})));
+      te.xs.forEach((x,i)=>svg.appendChild(el("circle",{cx:X(x),cy:Y(te.ys[i]),r:4.6,fill:"none",stroke:c.B,"stroke-width":1.8})));
+      T(svg,"filled = training   ring = held out   dashed = the true curve",{x:P.x0,y:P.y1+22,"font-family":MONO,"font-size":10,fill:c.soft});
+      const QX=k=>Q.x0+(k-1)/(MAXD-1)*(Q.x1-Q.x0), QY=v=>Q.y1-Math.min(v,CAP)/CAP*(Q.y1-Q.y0);
+      T(svg,"error against complexity",{x:Q.x0,y:Q.y0-14,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,Q.x0,Q.y1,Q.x1,Q.y1,c.grid,1.5); L(svg,Q.x0,Q.y0,Q.x0,Q.y1,c.grid,1.5);
+      for(let k=1;k<=MAXD;k+=1) T(svg,String(k),{x:QX(k),y:Q.y1+16,"text-anchor":"middle","font-family":MONO,"font-size":9,fill:c.soft});
+      T(svg,"polynomial degree",{x:Q.x1,y:Q.y1+34,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      let a="",b=""; curve.forEach((v,i)=>{a+=(i?"L":"M")+QX(i+1)+","+QY(v[0]);b+=(i?"L":"M")+QX(i+1)+","+QY(v[1]);});
+      svg.appendChild(el("path",{d:a,fill:"none",stroke:c.ink,"stroke-width":2,"stroke-dasharray":"6 4"}));
+      svg.appendChild(el("path",{d:b,fill:"none",stroke:c.B,"stroke-width":2.8}));
+      T(svg,"training",{x:Q.x1,y:QY(curve[MAXD-1][0])-8,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.ink});
+      T(svg,"held out",{x:QX(MAXD-1),y:Q.y0+14,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.B});
+      L(svg,QX(d),Q.y0,QX(d),Q.y1,c.soft,1,"3 4");
+      svg.appendChild(el("circle",{cx:QX(d),cy:QY(curve[d-1][0]),r:5,fill:c.ink,stroke:c.bg,"stroke-width":1.5}));
+      svg.appendChild(el("circle",{cx:QX(d),cy:QY(curve[d-1][1]),r:5.5,fill:c.B,stroke:c.bg,"stroke-width":1.5}));
+      let bd=0; curve.forEach((v,i)=>{if(v[1]<curve[bd][1]) bd=i;});
+      readout(ro,[["degree",String(d)],["training RMSE",fmt(curve[d-1][0],3)],["held-out RMSE",fmt(curve[d-1][1],3),d-1===bd?"teal":"warn"],
+                  ["gap",fmt(curve[d-1][1]-curve[d-1][0],3)],["best degree (held out)",String(bd+1),"teal"]]);
+      nBtn.setAttribute("aria-pressed",noisy?"true":"false");
+    }
+    dIn.addEventListener("input",draw);
+    nBtn.addEventListener("click",function(){noisy=!noisy;gen();draw();});
+    newBtn.addEventListener("click",function(){seed++;gen();draw();});
+    REDRAW.push(draw); gen(); draw();
+  })();
+
+  /* ================================================================
+     I2 · METRICS LAB
+  ================================================================ */
+  (function metrics(){
+    const svg=document.getElementById("met-svg"), ro=document.getElementById("met-readout");
+    const mIn=document.getElementById("met-m"), mV=document.getElementById("met-m-v");
+    const act=[3,5,4,7,6,9,8,10], err=[0.4,-0.5,0.3,-0.4,0.5,-0.3,0.4,0];
+    const P={x0:60,x1:440,y0:40,y1:410};
+    function draw(){
+      const c=pal(), m=+mIn.value; mV.textContent=(m>=0?"+":"")+m.toFixed(1);
+      const e=err.slice(); e[7]=m; const pred=act.map((v,i)=>v+e[i]);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const X=v=>P.x0+v/14*(P.x1-P.x0), Y=v=>P.y1-(v+2)/18*(P.y1-P.y0);
+      T(svg,"predicted against actual",{x:P.x0,y:P.y0-14,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      L(svg,X(0),Y(0),X(14),Y(14),c.grid,1.2,"5 5");
+      act.forEach((a,i)=>{
+        if(i===7) L(svg,X(a),Y(a),X(a),Y(pred[i]),c.hi,2);
+        svg.appendChild(el("circle",{cx:X(a),cy:Y(pred[i]),r:i===7?7:5.5,fill:i===7?c.hi:c.A,stroke:c.bg,"stroke-width":1.4}));
+      });
+      T(svg,"actual",{x:P.x1,y:P.y1+22,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"predicted",{x:P.x0-10,y:P.y0+4,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+      const ae=e.map(Math.abs), MAE=mean(ae), MSE=mean(e.map(v=>v*v)), RMSE=Math.sqrt(MSE);
+      const ab=mean(act), sst=act.reduce((s,v)=>s+(v-ab)*(v-ab),0), ssr=e.reduce((s,v)=>s+v*v,0), R2=1-ssr/sst;
+      const bx=540, bw=300;
+      T(svg,"the same eight predictions, four numbers",{x:bx,y:50,"font-family":MONO,"font-size":11,fill:c.soft});
+      [["MAE",MAE,5,c.A],["RMSE",RMSE,5,c.B],["R²",Math.max(0,R2),1,c.soft]].forEach((r,i)=>{
+        const y=84+i*88;
+        T(svg,r[0],{x:bx,y:y,"font-family":MONO,"font-size":12,fill:c.ink});
+        svg.appendChild(el("rect",{x:bx,y:y+12,width:bw,height:26,rx:5,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:bx,y:y+12,width:Math.max(2,Math.min(1,r[1]/r[2])*bw),height:26,rx:5,fill:r[3]}));
+        T(svg,fmt(i===2?R2:r[1],3),{x:bx+bw+10,y:y+31,"font-family":MONO,"font-size":12,fill:c.ink});
+      });
+      readout(ro,[["MAE",fmt(MAE,3)],["MSE",fmt(MSE,3)],["RMSE",fmt(RMSE,3),"teal"],["RMSE ÷ MAE",fmt(RMSE/MAE,2),RMSE/MAE>1.4?"warn":""],["R²",fmt(R2,3),R2<0.5?"warn":""]]);
+    }
+    mIn.addEventListener("input",draw);
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I3 · SPLIT LOTTERY
+  ================================================================ */
+  (function lottery(){
+    const svg=document.getElementById("lot-svg"), ro=document.getElementById("lot-readout");
+    const fIn=document.getElementById("lot-f"), fV=document.getElementById("lot-f-v"), drawBtn=document.getElementById("lot-draw");
+    const D=linData(40,11,2.5), N=40, B=300, P={x0:70,x1:870,y0:50,y1:400};
+    let pick=-1;
+    function runs(frac){
+      const m=Math.max(2,Math.round(frac*N)), out=[];
+      for(let b=0;b<B;b++){
+        const rnd=mulberry32(5000+b), idx=[...Array(N).keys()];
+        for(let i=N-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=idx[i];idx[i]=idx[j];idx[j]=t;}
+        const te=idx.slice(0,m), tr=idx.slice(m);
+        const bl=olsLine(tr.map(i=>D.xs[i]),tr.map(i=>D.ys[i]));
+        out.push(lineRmse(bl,te.map(i=>D.xs[i]),te.map(i=>D.ys[i])));
+      }
+      return {out:out,m:m};
+    }
+    function draw(){
+      const c=pal(), fr=+fIn.value; fV.textContent=fr.toFixed(2);
+      const r=runs(fr), v=r.out, lo=Math.min.apply(null,v), hi=Math.max.apply(null,v);
+      const full=lineRmse(olsLine(D.xs,D.ys),D.xs,D.ys);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const x0=Math.min(lo,full)*0.9, x1=Math.max(hi,full)*1.05, NB=26, bins=new Array(NB).fill(0);
+      v.forEach(a=>{const k=Math.min(NB-1,Math.floor((a-x0)/(x1-x0)*NB));bins[k]++;});
+      const mx=Math.max.apply(null,bins), X=a=>P.x0+(a-x0)/(x1-x0)*(P.x1-P.x0), bwid=(P.x1-P.x0)/NB;
+      T(svg,"test RMSE over "+B+" random splits ("+r.m+" of "+N+" rows held out each time)",{x:P.x0,y:P.y0-16,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5);
+      bins.forEach((n,k)=>{const h=n/mx*(P.y1-P.y0-10);svg.appendChild(el("rect",{x:P.x0+k*bwid+1,y:P.y1-h,width:bwid-2,height:h,rx:2,fill:c.A,opacity:0.85}));});
+      for(let t=0;t<=4;t++){const a=x0+(x1-x0)*t/4;T(svg,fmt(a,1),{x:X(a),y:P.y1+18,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});}
+      T(svg,"test RMSE of one split",{x:P.x1,y:P.y1+38,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      L(svg,X(mean(v)),P.y0,X(mean(v)),P.y1,c.B,2,"6 4"); T(svg,"average",{x:X(mean(v))+6,y:P.y0+6,"font-family":MONO,"font-size":10,fill:c.B});
+      if(pick>=0){L(svg,X(v[pick]),P.y0+20,X(v[pick]),P.y1,c.hi,2.4); T(svg,"this split: "+fmt(v[pick],2),{x:X(v[pick])+6,y:P.y0+26,"font-family":MONO,"font-size":11,fill:c.hi});}
+      readout(ro,[["splits",String(B)],["average test RMSE",fmt(mean(v),2),"teal"],["spread (SD)",fmt(sdev(v),2),sdev(v)>0.4?"warn":""],
+                  ["best split",fmt(lo,2)],["worst split",fmt(hi,2)],["one split says",pick>=0?fmt(v[pick],2):"press draw"]]);
+    }
+    fIn.addEventListener("input",draw);
+    drawBtn.addEventListener("click",function(){pick=Math.floor(Math.random()*B);draw();});
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I4 · K-FOLD ROTATION
+  ================================================================ */
+  (function folds(){
+    const svg=document.getElementById("fol-svg"), ro=document.getElementById("fol-readout");
+    const kIn=document.getElementById("fol-k"), kV=document.getElementById("fol-k-v"), looBtn=document.getElementById("fol-loo");
+    const D=linData(20,77,2.5), N=20;
+    function draw(){
+      const c=pal(), k=+kIn.value; kV.textContent=k;
+      const sizes=[]; for(let f=0;f<k;f++) sizes.push(Math.floor(N/k)+(f<N%k?1:0));
+      const rmses=[]; let start=0;
+      const spans=sizes.map(s=>{const sp=[start,start+s];start+=s;return sp;});
+      spans.forEach(sp=>{
+        const trI=[],teI=[]; for(let i=0;i<N;i++) (i>=sp[0]&&i<sp[1]?teI:trI).push(i);
+        const bl=olsLine(trI.map(i=>D.xs[i]),trI.map(i=>D.ys[i]));
+        rmses.push(lineRmse(bl,teI.map(i=>D.xs[i]),teI.map(i=>D.ys[i])));
+      });
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const rowH=Math.min(34,360/k), y0=60, cw=18, x0=70, bx=520, bw=300, top=Math.max.apply(null,rmses)*1.15;
+      T(svg,"each row: one round (teal = held-out fold)",{x:x0,y:40,"font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"test RMSE of that fold",{x:bx,y:40,"font-family":MONO,"font-size":11,fill:c.soft});
+      spans.forEach((sp,f)=>{
+        const y=y0+f*rowH;
+        for(let i=0;i<N;i++) svg.appendChild(el("rect",{x:x0+i*cw,y:y+1,width:cw-2,height:Math.max(3,rowH-3),rx:2,fill:(i>=sp[0]&&i<sp[1])?c.B:c.A,opacity:(i>=sp[0]&&i<sp[1])?1:0.7}));
+        svg.appendChild(el("rect",{x:bx,y:y+1,width:Math.max(2,rmses[f]/top*bw),height:Math.max(3,rowH-3),rx:2,fill:c.hi,opacity:0.85}));
+        if(rowH>=16) T(svg,fmt(rmses[f],2),{x:bx+Math.max(2,rmses[f]/top*bw)+6,y:y+rowH*0.62,"font-family":MONO,"font-size":10,fill:c.ink});
+      });
+      const mv=mean(rmses), yb=y0+k*rowH;
+      L(svg,bx+mv/top*bw,y0-4,bx+mv/top*bw,yb+2,c.B,2,"6 4"); T(svg,"average "+fmt(mv,2),{x:bx+mv/top*bw+6,y:yb+18,"font-family":MONO,"font-size":11,fill:c.B});
+      readout(ro,[["folds k",String(k)],["fits",String(k)],["rows tested per round",k===N?"1":(N%k?(Math.floor(N/k)+"–"+Math.ceil(N/k)):String(N/k))],
+                  ["cross-validated RMSE",fmt(mv,3),"teal"],["spread of the folds (SD)",fmt(sdev(rmses),3)],
+                  ["reading",k===N?"each fold's RMSE is one |error|":(k<=3?"few folds: each one tests a lot":"")]]);
+    }
+    kIn.addEventListener("input",draw);
+    looBtn.addEventListener("click",function(){kIn.value=N;draw();});
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I5 · BOOTSTRAP
+  ================================================================ */
+  (function boot(){
+    const svg=document.getElementById("bot-svg"), ro=document.getElementById("bot-readout");
+    const bIn=document.getElementById("bot-b"), bV=document.getElementById("bot-b-v"), nextBtn=document.getElementById("bot-next");
+    const D=linData(20,77,2.5), N=20, P={x0:60,x1:440}, Q={x0:520,x1:880,y0:60,y1:400};
+    let show=0;
+    function draws(b){const rnd=mulberry32(10*b+1),cn=new Array(N).fill(0);for(let i=0;i<N;i++) cn[Math.floor(rnd()*N)]++;return cn;}
+    function runAll(B){
+      const rm=[],oo=[];
+      for(let b=0;b<B;b++){
+        const cn=draws(b), trx=[],try_=[],tex=[],tey=[];
+        for(let i=0;i<N;i++){for(let j=0;j<cn[i];j++){trx.push(D.xs[i]);try_.push(D.ys[i]);} if(cn[i]===0){tex.push(D.xs[i]);tey.push(D.ys[i]);}}
+        oo.push(tex.length/N);
+        if(tex.length<1||new Set(trx).size<2) continue;
+        rm.push(lineRmse(olsLine(trx,try_),tex,tey));
+      }
+      return {rm:rm,oo:oo};
+    }
+    function draw(){
+      const c=pal(), B=+bIn.value; bV.textContent=B;
+      const r=runAll(B), cn=draws(show), sorted=r.rm.slice().sort((a,b)=>a-b);
+      const q=p=>sorted[Math.min(sorted.length-1,Math.max(0,Math.round(p*(sorted.length-1))))];
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      T(svg,"one sample: how many times each of the 20 rows was drawn",{x:P.x0,y:40,"font-family":MONO,"font-size":11,fill:c.soft});
+      const cw=(P.x1-P.x0)/N, base=330;
+      cn.forEach((n,i)=>{
+        const x=P.x0+i*cw;
+        if(n===0){ svg.appendChild(el("rect",{x:x+1,y:base-40,width:cw-3,height:40,rx:3,fill:"none",stroke:c.B,"stroke-width":1.6,"stroke-dasharray":"3 3"})); }
+        else svg.appendChild(el("rect",{x:x+1,y:base-n*38,width:cw-3,height:n*38,rx:3,fill:c.A}));
+        T(svg,String(n),{x:x+cw/2,y:base+16,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:n?c.ink:c.B});
+        T(svg,String(i+1),{x:x+cw/2,y:base+32,"text-anchor":"middle","font-family":MONO,"font-size":8,fill:c.soft});
+      });
+      const oob=cn.filter(n=>n===0).length;
+      T(svg,"dashed = out-of-bag: "+oob+" of "+N+" rows left out (35.8% on average for 20 rows; 36.8% as n grows)",{x:P.x0,y:base+60,"font-family":MONO,"font-size":10,fill:c.B});
+      T(svg,"out-of-bag RMSE over "+r.rm.length+" rounds",{x:Q.x0,y:40,"font-family":MONO,"font-size":11,fill:c.soft});
+      const lo=Math.min.apply(null,r.rm)*0.95, hi=Math.max.apply(null,r.rm)*1.05, NB=22, bins=new Array(NB).fill(0);
+      r.rm.forEach(a=>{bins[Math.min(NB-1,Math.floor((a-lo)/(hi-lo)*NB))]++;});
+      const mx=Math.max.apply(null,bins), X=a=>Q.x0+(a-lo)/(hi-lo)*(Q.x1-Q.x0), bw=(Q.x1-Q.x0)/NB;
+      L(svg,Q.x0,Q.y1,Q.x1,Q.y1,c.grid,1.5);
+      bins.forEach((n,k)=>{const h=n/mx*(Q.y1-Q.y0-14);svg.appendChild(el("rect",{x:Q.x0+k*bw+1,y:Q.y1-h,width:bw-2,height:h,rx:2,fill:c.A,opacity:0.85}));});
+      for(let t=0;t<=4;t++){const a=lo+(hi-lo)*t/4;T(svg,fmt(a,1),{x:X(a),y:Q.y1+18,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});}
+      L(svg,X(q(0.025)),Q.y0+10,X(q(0.025)),Q.y1,c.hi,2,"5 4"); L(svg,X(q(0.975)),Q.y0+10,X(q(0.975)),Q.y1,c.hi,2,"5 4");
+      T(svg,"95% interval",{x:(X(q(0.025))+X(q(0.975)))/2,y:Q.y0+6,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.hi});
+      readout(ro,[["rounds",String(B)],["average out-of-bag share",fmt(mean(r.oo)*100,1)+"%","teal"],["average RMSE",fmt(mean(r.rm),2)],
+                  ["spread (SD)",fmt(sdev(r.rm),2)],["95% interval",fmt(q(0.025),2)+" to "+fmt(q(0.975),2),"teal"]]);
+    }
+    bIn.addEventListener("input",draw);
+    nextBtn.addEventListener("click",function(){show=(show+1)%1000;draw();});
+    REDRAW.push(draw); draw();
+  })();
+
+})();
+</script>
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"The chain",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads",atlas:"Scheme atlas"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["Why validate", "The ruler", "The schemes"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("chain");
+})();
+</script>
+
+</body>
+</html>

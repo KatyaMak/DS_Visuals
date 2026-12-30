@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of Recommenders</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of Recommenders        │
+  │  Siblings: PCA (done) · DBSCAN · Decision Trees · Naive Bayes · …    │
+  │  Shell kept identical to universe_pca.html: token block, masthead,   │
+  │  galaxy strip, section vocabulary, .instrument, footer.              │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6;          /* warm parchment — daytime ground */
+    --surface:#F1EAD8;
+    --surface-2:#F7F1E2;
+    --ink:#2C2318;
+    --ink-soft:#6E5C46;
+    --ink-faint:#94826A;
+    --bronze:#A66E33;       /* primary accent · class A / "near" */
+    --bronze-deep:#7A4E22;
+    --teal:#2F7D6B;         /* second accent · class B / "the other" */
+    --teal-deep:#1F5A4C;
+    --sky:#DCE9F0;          /* a breath of cool — mastheads, nav, hairlines */
+    --sky-soft:#E9F1F6;
+    --sky-line:#AEC8D6;
+    --rule:#C6A97C;
+    --rule-soft:#DAC49E;
+    --panel:#231B0E;        /* instrument canvas — a night window */
+    --panel-2:#2E2413;
+    --panel-grid:#463819;
+    --panel-ink:#ECD9AC;
+    --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14);
+    --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410;         /* Alchemist night, for free */
+      --surface:#221C13;
+      --surface-2:#2B2318;
+      --ink:#EFE6D2;
+      --ink-soft:#C6B594;
+      --ink-faint:#8E7C60;
+      --bronze:#D89B55;
+      --bronze-deep:#E7B87A;
+      --teal:#5FB6A0;
+      --teal-deep:#8BCBBA;
+      --sky:#22303A;
+      --sky-soft:#1B2831;
+      --sky-line:#3B5866;
+      --rule:#5A4526;
+      --rule-soft:#463619;
+      --panel:#0D0A05;
+      --panel-2:#161005;
+      --panel-grid:#382C18;
+      --panel-ink:#ECD9AC;
+      --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45);
+      --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{
+    font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);
+    text-wrap:balance;margin-bottom:.4rem;
+  }
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;
+  }
+  p{margin-bottom:1rem;}
+  p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;}
+  strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--sky-line);
+    background:
+      linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{
+    font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);
+    font-style:italic;max-width:32rem;
+  }
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{
+    font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);
+    padding-left:.7rem;font-style:italic;
+  }
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:var(--rule);outline-offset:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{position:relative;overflow:hidden;border-top:1px solid var(--sky-line);background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);padding:2.4rem 0 2.8rem;}
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+
+  .whatsin{margin-top:1.6rem;}
+  .whatsin h2{font-size:1.15rem;margin-bottom:.7rem;}
+  .whatsin > ul{columns:2;column-gap:3rem;list-style:none;}
+  .whatsin li{break-inside:avoid;font-size:.95rem;line-height:1.5;color:var(--ink-soft);margin-bottom:.45rem;}
+  .whatsin li ul{list-style:disc;margin:.3rem 0 .2rem 1.1rem;}
+  .whatsin li li{margin-bottom:.3rem;}
+  @media (max-width:760px){ .whatsin > ul{columns:1;} }
+
+  .g3{--gc:var(--warn);}
+  .assume-wrap{margin-top:1.2rem;}
+  .alegend{display:flex;flex-wrap:wrap;gap:1.4rem;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.7rem;}
+  .alegend i{display:inline-block;width:.9rem;height:.6rem;border-radius:2px;margin-right:.4rem;vertical-align:middle;}
+  .alegend i.tr{background:var(--bronze);} .alegend i.va{background:var(--teal);} .alegend i.te{background:var(--warn);}
+  .aband{margin-bottom:.95rem;}
+  .aband-t{font-family:"Cinzel",serif;font-size:.9rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);margin-bottom:.45rem;}
+  .aband-t em{font-family:"EB Garamond",serif;font-style:italic;font-weight:400;color:var(--ink-soft);font-size:.92rem;}
+  .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,15rem));gap:.8rem;}
+  .acards.five{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .scard{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:.45rem .7rem .65rem;}
+  .scard svg{display:block;width:100%;height:auto;margin-bottom:.15rem;}
+  .scard .tr{fill:var(--bronze);} .scard .va{fill:var(--teal);} .scard .te{fill:var(--warn);}
+  .scard .lb{font-family:"IBM Plex Mono",monospace;font-size:7px;fill:var(--ink-soft);}
+  .scard h4{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;margin-bottom:.1rem;}
+  .scard p{font-size:.8rem;line-height:1.35;color:var(--ink-soft);margin:0;}
+  @media (max-width:900px){ .acards.five{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));} }
+
+  .assume{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;}
+  .acard{background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--bronze);border-radius:6px;padding:.8rem .9rem .9rem;}
+  .acard.bonus{border-top-color:var(--teal);}
+  .acard h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.25rem;color:var(--ink);}
+  .acard .what{font-size:.88rem;color:var(--ink-soft);font-style:italic;margin-bottom:.45rem;}
+  .acard dl{display:grid;grid-template-columns:4.2rem 1fr;gap:.25rem .6rem;}
+  .acard dt{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);padding-top:.22rem;}
+  .acard dd{font-size:.82rem;line-height:1.35;color:var(--ink-soft);}
+  .assume-wrap h2{font-size:1.15rem;margin-bottom:.7rem;}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <span class="chip here">Recommenders</span> <a class="chip" href="universe_trees.html" data-galaxy="trees">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation & Regression Metrics</a> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 5</span>
+    <h1>The Galaxy of Recommenders</h1>
+    <p class="ess">A recommender predicts the rating a user <span class="key">would</span> give an item, by borrowing from similar users or similar items. The table is mostly blanks, so everything is about measuring similarity on what overlaps.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= THE CHAIN ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The chain</span>
+    <h2>From a ratings table to a prediction</h2>
+    <p>Fourteen steps in three groups.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <div class="act-head">
+      <span class="k">Group 1</span>
+      <h3>Predict from similar users</h3>
+      <p class="q">The ratings table, similarity between rows, and a weighted average.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>Predict a missing rating</h4>
+        <p>A recommender predicts the rating a user <em>would</em> give an item. <strong>Collaborative filtering</strong> uses many users’ ratings collectively. The data is a table: users down, items across, blanks where nothing was rated.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Why not just use the item’s average?</p></div>
+      <div class="node reveal"><span class="num">2</span><h4>The column average is too blunt</h4>
+        <p>It works when everyone agrees. Users usually differ, so predict from the users who are <em>like</em> the active user.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How do we measure “like”?</p></div>
+      <div class="node reveal"><span class="num">3</span><h4>Similarity between users</h4>
+        <p>Compare two users only on items <em>both</em> rated. Jaccard counts exact matches, which is too strict. Better: a distance (Manhattan or Euclidean), then <code>sim = 1 / (1 + distance)</code>, so 0 distance means similarity 1.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Turn similarities into a prediction.</p></div>
+      <div class="node reveal"><span class="num">4</span><h4>A weighted average of the neighbourhood</h4>
+        <p>Keep the k most similar users who rated the item. <code>prediction = Σ wᵢ·rᵢ / Σ wᵢ</code>, with weights from step 3. Users who did not rate the item leave <em>both</em> sums.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What if users rate on different scales?</p>
+        <a class="try" href="#i-user">try it · User-based prediction</a></div>
+      <div class="node reveal"><span class="num">5</span><h4>Lenient and strict users</h4>
+        <p>A generous user rates everything high; a strict one low. Distances treat that as dissimilar. <strong>Pearson</strong> (−1 to +1) looks at the fit to <em>any</em> straight line, so a shift or a stretch does not hurt it.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Now flip the table.</p>
+        <a class="try" href="#i-scale">try it · Lenient &amp; strict</a></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 2</span>
+      <h3>Predict from similar items</h3>
+      <p class="q">Transpose the table and compare columns.</p>
+    </div>
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">6</span><h4>Flip the table</h4>
+        <p>Items become rows, users become columns. Each item is now a <em>vector</em> of its ratings. Compare two items on the users who rated both.</p>
+        <p class="forces"><b>Opens</b> &nbsp;A similarity made for vectors.</p></div>
+      <div class="node teal reveal"><span class="num">7</span><h4>Cosine similarity</h4>
+        <p><code>cos θ = A·B / (‖A‖ ‖B‖)</code>: the angle between two rating vectors. With ratings from 1 to 5 it cannot go below 0, and it often looks high.</p>
+        <p class="forces"><b>Opens</b> &nbsp;It ignores who is lenient.</p></div>
+      <div class="node teal reveal"><span class="num">8</span><h4>Adjusted cosine</h4>
+        <p>Subtract each <em>user’s own average</em> first, then take the cosine. Once leniency is removed, a “similar” pair can turn out unrelated, or even opposite.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Negative similarities need care.</p>
+        <a class="try" href="#i-cos">try it · Cosine vs adjusted</a></div>
+      <div class="node teal reveal"><span class="num">9</span><h4>Mind the sign</h4>
+        <p>Similarities in −1 to 1 can cancel. Normalise ratings to −1…1, use <code>Σ|wᵢ|</code> in the denominator, then de-normalise back to 1…5.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What do we do with item similarities?</p></div>
+      <div class="node teal reveal"><span class="num">10</span><h4>Fill in, or list the neighbours</h4>
+        <p>Either predict a missing rating with a weighted average, or sort items by similarity and show the top few as “similar to this item.”</p>
+        <p class="forces"><b>Opens</b> &nbsp;How do we know it works?</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 3</span>
+      <h3>Judging and shortcuts</h3>
+      <p class="q">Hide ratings, score the guesses, and one simpler method.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">11</span><h4>Hide some ratings, then check</h4>
+        <p>Split the ratings into training (the algorithm may use) and test (hidden). Predict the test ratings without peeking, then compare each with the truth.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Compare how?</p>
+        <a class="try" href="#i-eval">try it · Hide &amp; check</a></div>
+      <div class="node reveal"><span class="num">12</span><h4>MAE and RMSE</h4>
+        <p><code>MAE = mean |p − q|</code> and <code>RMSE = √ mean (p − q)²</code>, where p is the actual and q the predicted rating. RMSE punishes a few big misses more. Lower is better.</p>
+        <p class="forces"><b>Opens</b> &nbsp;A simpler algorithm.</p></div>
+      <div class="node reveal"><span class="num">13</span><h4>Slope One: the average difference</h4>
+        <p>Find how much higher item A is rated than B on average, keeping the <em>sign</em>, then add that gap to the user’s own rating of B. Average over items, weighted by how many users rated both.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What are the limits?</p>
+        <a class="try" href="#i-slope">try it · Slope One</a></div>
+      <div class="node reveal"><span class="num">14</span><h4>The limits</h4>
+        <p>Users share few items, so similarities rest on little data. Everything needs recomputing as ratings arrive. And personalising can trap people in a <strong>filter bubble</strong>.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Five things to turn with your hands</h2>
+    <p>Each is wired to a link in the chain.</p>
+  </div>
+
+  <div class="wrap">
+
+    <!-- I1 · USER-BASED PREDICTION -->
+    <div class="instrument" id="i-user">
+      <header>
+        <span class="tag">Links 3–4 · user-based collaborative filtering</span>
+        <h3>User-based prediction</h3>
+        <p>Pick the user and the item to predict. Each other user gets a weight from their similarity, the closest k are kept, and the prediction is their weighted average. If the rating is already known it is hidden, so you can see the error.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="ub-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A table of ratings with the chosen user and item highlighted, and bars of each other user's similarity and rating of the item."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>user</label><div id="ub-us" style="display:flex;gap:.4rem;flex-wrap:wrap"></div></div>
+        <div class="ctl"><label>item</label><div id="ub-is" style="display:flex;gap:.4rem;flex-wrap:wrap"></div></div>
+        <div class="ctl"><label>distance</label>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn" id="ub-man" type="button" aria-pressed="true">Manhattan</button>
+            <button class="btn" id="ub-euc" type="button" aria-pressed="false">Euclidean</button>
+          </div></div>
+        <div class="ctl teal"><label for="ub-k">neighbourhood size k <b><span id="ub-k-v">5</span></b></label>
+          <input type="range" id="ub-k" min="1" max="5" value="5" step="1" /></div>
+      </div>
+      <div class="readout" id="ub-readout"></div>
+    </div>
+
+    <!-- I2 · LENIENT & STRICT -->
+    <div class="instrument" id="i-scale">
+      <header>
+        <span class="tag">Link 5 · different rating scales</span>
+        <h3>Lenient &amp; strict</h3>
+        <p>User B rates the same five items as user A, but more generously or on a wider scale. The ranking of items never changes. Watch which similarity notices, and which one does not.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="sc-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A scatter of user B's ratings against user A's ratings, next to bars for three similarity measures."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="sc-s">B adds a constant (leniency) <b><span id="sc-s-v">0.0</span></b></label>
+          <input type="range" id="sc-s" min="0" max="3" value="0" step="0.1" /></div>
+        <div class="ctl teal"><label for="sc-m">B stretches the scale ×<b><span id="sc-m-v">1.0</span></b></label>
+          <input type="range" id="sc-m" min="0.5" max="2" value="1" step="0.1" /></div>
+      </div>
+      <div class="readout" id="sc-readout"></div>
+    </div>
+
+    <!-- I3 · COSINE VS ADJUSTED COSINE -->
+    <div class="instrument" id="i-cos">
+      <header>
+        <span class="tag">Links 6–8 · item-based similarity</span>
+        <h3>Cosine vs adjusted cosine</h3>
+        <p>Choose two items. The left plot uses the raw ratings (cosine). The right plot subtracts each user’s own average first (adjusted cosine). Same users, very different answers.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="co-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Two scatter plots of the ratings of two items by the users who rated both, raw on the left and centred on each user's average on the right."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>item A</label><div id="co-as" style="display:flex;gap:.4rem;flex-wrap:wrap"></div></div>
+        <div class="ctl"><label>item B</label><div id="co-bs" style="display:flex;gap:.4rem;flex-wrap:wrap"></div></div>
+      </div>
+      <div class="readout" id="co-readout"></div>
+    </div>
+
+    <!-- I4 · SLOPE ONE -->
+    <div class="instrument" id="i-slope">
+      <header>
+        <span class="tag">Link 13 · Slope One</span>
+        <h3>Slope One</h3>
+        <p>For each item the user rated, find how much the target is rated above or below it on average, add that gap to the user’s own rating, and combine the guesses weighted by how many users stand behind each gap.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="sl-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A ratings table with the chosen user and item highlighted, and a list of average differences, counts and the resulting guesses."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>user</label><div id="sl-us" style="display:flex;gap:.4rem;flex-wrap:wrap"></div></div>
+        <div class="ctl"><label>item</label><div id="sl-is" style="display:flex;gap:.4rem;flex-wrap:wrap"></div></div>
+      </div>
+      <div class="readout" id="sl-readout"></div>
+    </div>
+
+    <!-- I5 · HIDE & CHECK -->
+    <div class="instrument" id="i-eval">
+      <header>
+        <span class="tag">Links 11–12 · MAE and RMSE</span>
+        <h3>Hide &amp; check</h3>
+        <p>Hide each known rating in turn, predict it from the rest, and compare. The bars score three methods on the same hidden ratings; the dots show one method’s guesses against the truth.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="ev-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Bars of MAE or RMSE for three prediction methods, and a scatter of predicted against actual ratings for one method."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>score</label>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn" id="ev-mae" type="button" aria-pressed="true">MAE</button>
+            <button class="btn" id="ev-rmse" type="button" aria-pressed="false">RMSE</button>
+          </div></div>
+        <div class="ctl"><label>show the guesses of</label>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <button class="btn" id="ev-m0" type="button" aria-pressed="false">column average</button>
+            <button class="btn" id="ev-m1" type="button" aria-pressed="true">user-based</button>
+            <button class="btn" id="ev-m2" type="button" aria-pressed="false">Slope One</button>
+          </div></div>
+      </div>
+      <div class="readout" id="ev-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The toolbox</span>
+    <h2>Five ideas underneath the predictions</h2>
+    <p>Each is one operation with a plain reading.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <circle cx="40" cy="64" r="4.5" fill="var(--teal)"/><circle cx="150" cy="24" r="4.5" fill="var(--bronze-deep)"/>
+          <line x1="40" y1="64" x2="150" y2="64" stroke="var(--ink-faint)" stroke-width="1.5" stroke-dasharray="3 3"/><line x1="150" y1="64" x2="150" y2="24" stroke="var(--ink-faint)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="40" y1="64" x2="150" y2="24" stroke="var(--bronze)" stroke-width="2.5"/>
+          <text x="96" y="80" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">blocks vs straight line</text>
+        </svg>
+        <h4>Manhattan and Euclidean</h4>
+        <span class="f">Σ|aᵢ−bᵢ| · √Σ(aᵢ−bᵢ)²</span>
+        <p>Distance between two users’ ratings, over the items both rated. Euclidean is never larger.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="20" y1="70" x2="180" y2="70" stroke="var(--ink-faint)" stroke-width="1"/>
+          <path d="M20 16 C 60 50, 110 64, 180 68" fill="none" stroke="var(--bronze)" stroke-width="2.5"/>
+          <text x="24" y="86" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">distance 0 → 1</text><text x="180" y="86" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">far → 0</text>
+        </svg>
+        <h4>Distance to similarity</h4>
+        <span class="f">sim = 1 / (1 + distance)</span>
+        <p>Near gives a big weight. The 1 in the denominator avoids dividing by zero.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="22" y="18" width="30" height="48" rx="3" fill="var(--bronze)"/><rect x="62" y="40" width="30" height="26" rx="3" fill="var(--teal)"/><rect x="102" y="28" width="30" height="38" rx="3" fill="var(--bronze)" opacity=".6"/>
+          <text x="100" y="82" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">Σ w·r ÷ Σ w (not ÷ count)</text>
+        </svg>
+        <h4>Weighted average</h4>
+        <span class="f">Σ wᵢ rᵢ / Σ wᵢ</span>
+        <p>Closer users count more. Divide by the sum of the weights, never the number of users.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="20" y1="72" x2="180" y2="22" stroke="var(--bronze)" stroke-width="2.5"/>
+          <circle cx="40" cy="64" r="3.5" fill="var(--teal)"/><circle cx="78" cy="56" r="3.5" fill="var(--teal)"/><circle cx="116" cy="40" r="3.5" fill="var(--teal)"/><circle cx="154" cy="30" r="3.5" fill="var(--teal)"/>
+          <text x="100" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">any straight line, −1 to +1</text>
+        </svg>
+        <h4>Pearson correlation</h4>
+        <span class="f">r, from −1 to +1</span>
+        <p>How well two users’ ratings fit a straight line. A shift or a stretch does not change it.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="30" y1="70" x2="150" y2="70" stroke="var(--ink-faint)" stroke-width="1"/>
+          <line x1="30" y1="70" x2="140" y2="22" stroke="var(--bronze)" stroke-width="2.5"/><line x1="30" y1="70" x2="150" y2="38" stroke="var(--teal)" stroke-width="2.5"/>
+          <path d="M70 70 A40 40 0 0 0 66 55" fill="none" stroke="var(--ink-faint)" stroke-width="1.5"/>
+          <text x="100" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">angle between rating vectors</text>
+        </svg>
+        <h4>Cosine</h4>
+        <span class="f">A·B / (‖A‖ ‖B‖)</span>
+        <p>The angle between two vectors. Subtract each user’s average first to get the adjusted cosine.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Three places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Small, mechanical, and worth doing without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · Weighted average with a missing rating</h4>
+      <p>A user who did not rate the item leaves the top <em>and</em> the bottom.</p>
+      <div class="work">weights   0.5   0.2   1.0   0.3
+ratings    4     2     5     —   (no rating)
+
+top    = 0.5·4 + 0.2·2 + 1.0·5      = 7.4
+bottom = 0.5 + 0.2 + 1.0            = 1.7
+prediction = 7.4 / 1.7              = 4.35
+(0.3 is left out of both sums)</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · Cosine, then adjusted cosine</h4>
+      <p>Same three users and two items. Centring on each user’s average changes the answer.</p>
+      <div class="work">A = [1, 4, 5]    B = [3, 5, 4]
+cos = (3+20+20) / (√42 · √50) = 0.94
+
+user averages R = [2.5, 4.5, 4]
+A−R = [−1.5, −0.5, 1]   B−R = [0.5, 0.5, 0]
+adj = (−0.75 −0.25 + 0) / (√3.5 · √0.5)
+    = −1 / 1.32 = −0.76</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · Slope One by hand</h4>
+      <p>Keep the sign. Weight each guess by the number of users behind its gap.</p>
+      <div class="work">X: A 4, B 2, C 1    Y: A 5, B 4, C —
+predict A for Z, who rated B 3 and C 2
+
+dev(A,B) = ((4−2) + (5−4)) / 2 = 1.5   (2 users)
+dev(A,C) = (4−1) / 1           = 3.0   (1 user)
+guesses: 3 + 1.5 = 4.5   and   2 + 3 = 5
+prediction = (2·4.5 + 1·5) / 3 = 4.67</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>Recommenders are nearest-neighbour ideas on a table of ratings.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of k-NN</span>
+        <h4>A neighbourhood of the k most similar</h4>
+        <p>Same idea: find the closest rows, then combine their answers. Cosine is the dot product from 2105 divided by the lengths. <a href="universe_knn.html" data-galaxy="knn">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of Association Rules</span>
+        <h4>“Also bought” with and without you</h4>
+        <p>Rules find what goes together across all baskets. Recommenders add who you are like. <a href="universe_rules.html" data-galaxy="rules">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of Linear Regression</span>
+        <h4>Pearson r is the same r</h4>
+        <p>The correlation here is the one behind R² in simple regression: how well points follow a line. <a href="universe_linear.html" data-galaxy="linear">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Validation and metrics, M10</span>
+        <h4>The same hold-out idea</h4>
+        <p>Hiding ratings and scoring the guesses with MAE and RMSE is the train-test split and the regression metrics, applied to a ratings table.</p>
+      </div>
+
+    </div>
+  </div>
+  <div class="wrap whatsin">
+    <h2>What’s in it</h2>
+    <ul>
+      <li><strong>The chain</strong>, 14 steps in three groups:
+        <ul>
+          <li><strong>Predict from similar users:</strong> the ratings table, user similarity, the weighted average, lenient and strict users.</li>
+          <li><strong>Predict from similar items:</strong> flipping the table, cosine, adjusted cosine, the sign trap, filling in or listing neighbours.</li>
+          <li><strong>Judging and shortcuts:</strong> hiding ratings, MAE and RMSE, Slope One, the limits.</li>
+        </ul></li>
+      <li><strong>Five instruments:</strong>
+        <ul>
+          <li><strong>User-based prediction:</strong> pick a user and an item, set the distance and the neighbourhood size, and watch the weighted average form.</li>
+          <li><strong>Lenient &amp; strict:</strong> a shift or a stretch fools distance and cosine but not Pearson.</li>
+          <li><strong>Cosine vs adjusted cosine:</strong> the same two items, before and after centring each user.</li>
+          <li><strong>Slope One:</strong> average differences, their counts, and the weighted guess.</li>
+          <li><strong>Hide &amp; check:</strong> MAE and RMSE for three methods on the same hidden ratings.</li>
+        </ul></li>
+      <li><strong>Toolbox:</strong> Manhattan and Euclidean, distance to similarity, the weighted average, Pearson, and cosine.</li>
+      <li><strong>Slippery spots:</strong> a weighted average with a missing rating, cosine then adjusted cosine, and Slope One by hand.</li>
+      <li><strong>Threads:</strong> back to k-NN, across to Association Rules and Linear Regression, forward to validation (M10).</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html",trees:"universe_trees.html",rules:"universe_rules.html",recommenders:"universe_recommenders.html",validation:"universe_validation.html",classification:"universe_classification.html",linear:"universe_linear.html",logistic:"universe_logistic.html",ensembles:"universe_ensembles.html",timeseries:"universe_timeseries.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e));e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e));});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLASS_COL=["--bronze","--teal"];
+
+  function twoBlobs(seed,n,cA,cB,sd){
+    const rnd=mulberry32(seed), pts=[];
+    for(let i=0;i<n;i++){
+      const cls=i%2, c=cls?cB:cA;
+      pts.push({x:c[0]+gaussFrom(rnd)*sd, y:c[1]+gaussFrom(rnd)*sd, c:cls});
+    }
+    return pts;
+  }
+
+  /* ================================================================
+     Regression instruments
+  ================================================================ */
+  const MONO="IBM Plex Mono, monospace";
+  function T(parent,s,a){const t=el("text",a);t.textContent=s;parent.appendChild(t);return t;}
+  function L(parent,x1,y1,x2,y2,stroke,w,dash){
+    const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:stroke,"stroke-width":w||1};
+    if(dash) a["stroke-dasharray"]=dash;
+    const n=el("line",a); parent.appendChild(n); return n;
+  }
+  function pal(){
+    return {bg:css("--panel"),bg2:css("--panel-2"),grid:css("--panel-grid"),ink:css("--panel-ink"),soft:css("--panel-ink-soft"),
+            A:css("--bronze"),B:css("--teal"),hi:css("--warn")};
+  }
+  const sig=z=>1/(1+Math.exp(-z));
+
+  /* ================================================================
+     Recommender instruments  (six users, five items, some blanks)
+  ================================================================ */
+  const US=["Ann","Ben","Cai","Dee","Eli","Fay"], IS=["i1","i2","i3","i4","i5"];
+  const R=[[5,4,null,5,3],[2,1,2,null,1],[4,5,3,4,null],[3,2,1,3,2],[null,4,2,5,3],[4,null,3,5,null]];
+  const NU=US.length, NI=IS.length;
+  const rated=(u,i)=>R[u][i]!==null;
+  const ubar=u=>{let s=0,n=0;for(let i=0;i<NI;i++) if(rated(u,i)){s+=R[u][i];n++;}return s/n;};
+  function colAvg(t,ex){let s=0,n=0;for(let u=0;u<NU;u++){if(u===ex||!rated(u,t))continue;s+=R[u][t];n++;}return n?s/n:null;}
+  function simUser(a,u,t,metric){
+    let d=0,n=0;
+    for(let i=0;i<NI;i++){ if(i===t||!rated(a,i)||!rated(u,i)) continue; const df=R[a][i]-R[u][i]; d+=metric==="man"?Math.abs(df):df*df; n++; }
+    if(!n) return null; const dist=metric==="man"?d:Math.sqrt(d); return {s:1/(1+dist),dist:dist,n:n};
+  }
+  function userPred(a,t,metric,k){
+    const rows=[];
+    for(let u=0;u<NU;u++){ if(u===a||!rated(u,t)) continue; const sm=simUser(a,u,t,metric);
+      rows.push({u:u,r:R[u][t],sim:sm?sm.s:null,dist:sm?sm.dist:null,n:sm?sm.n:0,inK:false}); }
+    const cand=rows.filter(x=>x.sim!==null).sort((p,q)=>q.sim-p.sim).slice(0,k);
+    cand.forEach(x=>x.inK=true);
+    let num=0,den=0; cand.forEach(x=>{num+=x.sim*x.r;den+=x.sim;});
+    return {rows:rows,pred:den?num/den:null};
+  }
+  function slopeInfo(a,t){
+    const parts=[];
+    for(let j=0;j<NI;j++){
+      if(j===t||!rated(a,j)) continue;
+      let sum=0,c=0; for(let u=0;u<NU;u++){ if(u===a||!rated(u,t)||!rated(u,j)) continue; sum+=R[u][t]-R[u][j]; c++; }
+      if(!c) continue;
+      const dev=sum/c; parts.push({j:j,c:c,dev:dev,rj:R[a][j],guess:R[a][j]+dev});
+    }
+    let num=0,den=0; parts.forEach(p=>{num+=p.guess*p.c;den+=p.c;});
+    return {parts:parts,pred:den?num/den:null};
+  }
+  function setBtns(host,labels,onclick){
+    host.innerHTML="";
+    return labels.map(function(l,i){
+      const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent=l;
+      b.setAttribute("aria-pressed","false"); b.addEventListener("click",function(){onclick(i);}); host.appendChild(b); return b;
+    });
+  }
+  function drawMatrix(svg,c,x0,y0,a,t){
+    const cx=ci=>x0+110+ci*52, ry=ri=>y0+44+ri*40;
+    T(svg,"ratings (1–5)",{x:x0,y:y0+10,"font-family":MONO,"font-size":10,fill:c.soft});
+    IS.forEach((it,ci)=>{
+      if(ci===t) svg.appendChild(el("rect",{x:cx(ci)-24,y:y0+14,width:48,height:6*40+16,rx:6,fill:c.B,opacity:0.16}));
+      T(svg,it,{x:cx(ci),y:y0+34,"text-anchor":"middle","font-family":MONO,"font-size":12,fill:ci===t?c.B:c.soft,"font-weight":"600"});
+    });
+    US.forEach((nm,ri)=>{
+      if(ri===a) svg.appendChild(el("rect",{x:x0-6,y:ry(ri)-18,width:112+NI*52,height:34,rx:6,fill:c.A,opacity:0.2}));
+      T(svg,nm,{x:x0,y:ry(ri)+4,"font-family":MONO,"font-size":12,fill:ri===a?c.A:c.ink,"font-weight":ri===a?"600":"400"});
+      IS.forEach((it,ci)=>{
+        const v=R[ri][ci];
+        if(ri===a&&ci===t){
+          svg.appendChild(el("rect",{x:cx(ci)-20,y:ry(ri)-14,width:40,height:28,rx:5,fill:"none",stroke:c.hi,"stroke-width":2,"stroke-dasharray":"4 3"}));
+          T(svg,v===null?"?":"("+v+")",{x:cx(ci),y:ry(ri)+5,"text-anchor":"middle","font-family":MONO,"font-size":14,fill:c.hi,"font-weight":"600"});
+        } else {
+          T(svg,v===null?"·":String(v),{x:cx(ci),y:ry(ri)+5,"text-anchor":"middle","font-family":MONO,"font-size":14,fill:v===null?c.grid:c.ink});
+        }
+      });
+    });
+  }
+
+  /* ================================================================
+     I1 · USER-BASED PREDICTION
+  ================================================================ */
+  (function userBased(){
+    const svg=document.getElementById("ub-svg"), ro=document.getElementById("ub-readout");
+    const kIn=document.getElementById("ub-k"), kV=document.getElementById("ub-k-v");
+    const bM=document.getElementById("ub-man"), bE=document.getElementById("ub-euc");
+    let a=5, t=1, metric="man";
+    const ub=setBtns(document.getElementById("ub-us"),US,function(i){a=i;draw();});
+    const ib=setBtns(document.getElementById("ub-is"),IS,function(i){t=i;draw();});
+    function draw(){
+      const c=pal(), k=+kIn.value; kV.textContent=k;
+      const res=userPred(a,t,metric,k), truth=R[a][t], cav=colAvg(t,a);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      drawMatrix(svg,c,30,20,a,t);
+      T(svg,"dashed cell = the rating to predict"+(truth!==null?" (hidden: actual "+truth+")":""),{x:30,y:350,"font-family":MONO,"font-size":10,fill:c.hi});
+      const x0=460;
+      T(svg,"every other user who rated "+IS[t]+": weight = similarity to "+US[a],{x:x0,y:34,"font-family":MONO,"font-size":11,fill:c.soft});
+      res.rows.sort((p,q)=>(q.sim===null?-1:q.sim)-(p.sim===null?-1:p.sim));
+      res.rows.forEach((r,i)=>{
+        const y=60+i*58;
+        svg.appendChild(el("rect",{x:x0-8,y:y-6,width:440,height:50,rx:7,fill:r.inK?c.bg2:"none",stroke:r.inK?c.A:c.grid,"stroke-width":r.inK?1.6:1,"stroke-dasharray":r.inK?"":"3 4"}));
+        T(svg,US[r.u]+"  rated "+IS[t]+": "+r.r,{x:x0,y:y+14,"font-family":MONO,"font-size":12,fill:r.inK?c.ink:c.soft});
+        if(r.sim===null){ T(svg,"no items in common: not used",{x:x0,y:y+34,"font-family":MONO,"font-size":10,fill:c.hi}); return; }
+        svg.appendChild(el("rect",{x:x0+210,y:y+2,width:160,height:18,rx:4,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:x0+210,y:y+2,width:Math.max(2,r.sim*160),height:18,rx:4,fill:r.inK?c.A:c.grid}));
+        T(svg,"w = "+fmt(r.sim,3),{x:x0+380,y:y+16,"font-family":MONO,"font-size":11,fill:r.inK?c.ink:c.soft});
+        T(svg,"distance "+fmt(r.dist,2)+" over "+r.n+" item"+(r.n>1?"s":"")+(r.inK?"   ✓ in the neighbourhood":"   left out (not in top "+k+")"),{x:x0,y:y+34,"font-family":MONO,"font-size":10,fill:c.soft});
+      });
+      const num=res.rows.filter(r=>r.inK).map(r=>fmt(r.sim,2)+"·"+r.r).join(" + ");
+      T(svg,res.pred===null?"no prediction: no neighbour has items in common":"prediction = ("+num+") ÷ Σw = "+fmt(res.pred,2),{x:x0-8,y:60+res.rows.length*58+22,"font-family":MONO,"font-size":12,fill:res.pred===null?c.hi:c.ink});
+      const items=[["prediction",res.pred===null?"—":fmt(res.pred,2),"teal"],["column average",cav===null?"—":fmt(cav,2)],["neighbours used",String(res.rows.filter(r=>r.inK).length)]];
+      if(truth!==null&&res.pred!==null) items.push(["actual",String(truth)],["error, user-based",fmt(Math.abs(res.pred-truth),2),"teal"],["error, column average",fmt(Math.abs(cav-truth),2)]);
+      readout(ro,items);
+      ub.forEach((b,i)=>b.setAttribute("aria-pressed",i===a?"true":"false")); ib.forEach((b,i)=>b.setAttribute("aria-pressed",i===t?"true":"false"));
+      bM.setAttribute("aria-pressed",metric==="man"?"true":"false"); bE.setAttribute("aria-pressed",metric==="euc"?"true":"false");
+    }
+    kIn.addEventListener("input",draw);
+    bM.addEventListener("click",function(){metric="man";draw();}); bE.addEventListener("click",function(){metric="euc";draw();});
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I2 · LENIENT & STRICT
+  ================================================================ */
+  (function scale(){
+    const svg=document.getElementById("sc-svg"), ro=document.getElementById("sc-readout");
+    const sIn=document.getElementById("sc-s"), mIn=document.getElementById("sc-m");
+    const sV=document.getElementById("sc-s-v"), mV=document.getElementById("sc-m-v");
+    const A=[1,3,2,4,2], P={x0:70,x1:440,y0:40,y1:410}, MAXV=12;
+    function draw(){
+      const c=pal(), sh=+sIn.value, st=+mIn.value; sV.textContent=sh.toFixed(1); mV.textContent=st.toFixed(1);
+      const B=A.map(v=>st*v+sh);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const X=v=>P.x0+v/MAXV*(P.x1-P.x0), Y=v=>P.y1-v/MAXV*(P.y1-P.y0);
+      T(svg,"user B against user A, same five items",{x:P.x0,y:P.y0-14,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      L(svg,X(0),Y(0),X(MAXV),Y(MAXV),c.grid,1.2,"5 5"); T(svg,"B = A",{x:X(MAXV)-6,y:Y(MAXV)+14,"text-anchor":"end","font-family":MONO,"font-size":9,fill:c.soft});
+      L(svg,X(0),Y(sh),X(MAXV),Y(st*MAXV+sh),c.A,2.4);
+      A.forEach((v,i)=>{svg.appendChild(el("circle",{cx:X(v),cy:Y(B[i]),r:6,fill:c.B,stroke:c.bg,"stroke-width":1.4}));T(svg,IS[i],{x:X(v)+9,y:Y(B[i])-8,"font-family":MONO,"font-size":9,fill:c.soft});});
+      T(svg,"rating by A",{x:P.x1,y:P.y1+22,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+      T(svg,"rating by B",{x:P.x0-10,y:P.y0+4,"text-anchor":"end","font-family":MONO,"font-size":11,fill:c.soft});
+      const n=A.length, man=A.reduce((s,v,i)=>s+Math.abs(v-B[i]),0), simM=1/(1+man);
+      const dot=A.reduce((s,v,i)=>s+v*B[i],0), cos=dot/Math.sqrt(A.reduce((s,v)=>s+v*v,0))/Math.sqrt(B.reduce((s,v)=>s+v*v,0));
+      const ma=A.reduce((s,v)=>s+v,0)/n, mb=B.reduce((s,v)=>s+v,0)/n;
+      let sab=0,saa=0,sbb=0; A.forEach((v,i)=>{sab+=(v-ma)*(B[i]-mb);saa+=(v-ma)*(v-ma);sbb+=(B[i]-mb)*(B[i]-mb);});
+      const pr=sab/Math.sqrt(saa*sbb);
+      const bx=540,bw=300;
+      T(svg,"how alike do they look?",{x:bx,y:56,"font-family":MONO,"font-size":11,fill:c.soft});
+      [["1 / (1 + Manhattan)",simM,c.A],["cosine",cos,c.soft],["Pearson r",pr,c.B]].forEach((r,i)=>{
+        const y=96+i*96;
+        T(svg,r[0],{x:bx,y:y,"font-family":MONO,"font-size":12,fill:c.ink});
+        svg.appendChild(el("rect",{x:bx,y:y+12,width:bw,height:26,rx:5,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:bx,y:y+12,width:Math.max(2,Math.max(0,r[1])*bw),height:26,rx:5,fill:r[2]}));
+        T(svg,fmt(r[1],3),{x:bx+bw+10,y:y+31,"font-family":MONO,"font-size":12,fill:c.ink});
+      });
+      readout(ro,[["Manhattan distance",fmt(man,1)],["1 / (1 + distance)",fmt(simM,3),simM<0.5?"warn":""],["cosine",fmt(cos,3)],["Pearson r",fmt(pr,3),"teal"]]);
+    }
+    sIn.addEventListener("input",draw); mIn.addEventListener("input",draw);
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I3 · COSINE VS ADJUSTED COSINE
+  ================================================================ */
+  (function cosine(){
+    const svg=document.getElementById("co-svg"), ro=document.getElementById("co-readout");
+    let ia=0, ib=4;
+    const ab=setBtns(document.getElementById("co-as"),IS,function(i){ia=i;draw();});
+    const bb=setBtns(document.getElementById("co-bs"),IS,function(i){ib=i;draw();});
+    const P={x0:70,x1:400,y0:50,y1:400}, Q={x0:520,x1:850,y0:50,y1:400};
+    function draw(){
+      const c=pal(); svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const us=[]; for(let u=0;u<NU;u++) if(rated(u,ia)&&rated(u,ib)) us.push(u);
+      const A=us.map(u=>R[u][ia]), B=us.map(u=>R[u][ib]), M=us.map(ubar);
+      const dotp=(x,y)=>x.reduce((s,v,i)=>s+v*y[i],0), norm=x=>Math.sqrt(dotp(x,x));
+      const cos=us.length&&norm(A)*norm(B)>0?dotp(A,B)/(norm(A)*norm(B)):null;
+      const Ac=A.map((v,i)=>v-M[i]), Bc=B.map((v,i)=>v-M[i]);
+      const adj=us.length&&norm(Ac)*norm(Bc)>0?dotp(Ac,Bc)/(norm(Ac)*norm(Bc)):null;
+      const X1=v=>P.x0+(v-0)/6*(P.x1-P.x0), Y1=v=>P.y1-(v-0)/6*(P.y1-P.y0);
+      T(svg,"raw ratings → cosine "+(cos===null?"—":fmt(cos,3)),{x:P.x0,y:P.y0-18,"font-family":MONO,"font-size":12,fill:c.ink});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      L(svg,X1(0),Y1(0),X1(6),Y1(6),c.grid,1,"4 4");
+      us.forEach((u,i)=>{svg.appendChild(el("circle",{cx:X1(A[i]),cy:Y1(B[i]),r:6,fill:c.A,stroke:c.bg,"stroke-width":1.4}));T(svg,US[u],{x:X1(A[i])+9,y:Y1(B[i])-8,"font-family":MONO,"font-size":9,fill:c.soft});});
+      T(svg,IS[ia]+" rating",{x:P.x1,y:P.y1+22,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,IS[ib]+" rating",{x:P.x0-8,y:P.y0+4,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      const X2=v=>Q.x0+(v+3)/6*(Q.x1-Q.x0), Y2=v=>Q.y1-(v+3)/6*(Q.y1-Q.y0);
+      T(svg,"minus each user’s average → adjusted cosine "+(adj===null?"—":fmt(adj,3)),{x:Q.x0,y:Q.y0-18,"font-family":MONO,"font-size":12,fill:c.ink});
+      L(svg,Q.x0,Q.y1,Q.x1,Q.y1,c.grid,1.5); L(svg,Q.x0,Q.y0,Q.x0,Q.y1,c.grid,1.5);
+      L(svg,X2(0),Q.y0,X2(0),Q.y1,c.grid,1,"4 4"); L(svg,Q.x0,Y2(0),Q.x1,Y2(0),c.grid,1,"4 4");
+      us.forEach((u,i)=>{svg.appendChild(el("circle",{cx:X2(Ac[i]),cy:Y2(Bc[i]),r:6,fill:c.B,stroke:c.bg,"stroke-width":1.4}));T(svg,US[u],{x:X2(Ac[i])+9,y:Y2(Bc[i])-8,"font-family":MONO,"font-size":9,fill:c.soft});});
+      T(svg,IS[ia]+" − user average",{x:Q.x1,y:Q.y1+22,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,IS[ib]+" − user average",{x:Q.x0-8,y:Q.y0+4,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,"users who rated both: "+us.map(u=>US[u]).join(", "),{x:P.x0,y:446,"font-family":MONO,"font-size":10,fill:c.soft});
+      const same=ia===ib;
+      readout(ro,[["users who rated both",String(us.length)],["cosine",cos===null?"—":fmt(cos,3)],["adjusted cosine",adj===null?"—":fmt(adj,3),(adj!==null&&adj<0)?"warn":"teal"],
+                  ["reading",same?"pick two different items":(adj===null?"not enough data":(adj<0.1&&cos>0.8?"cosine says similar; adjusted says it is not":"the two roughly agree"))]]);
+      ab.forEach((b,i)=>b.setAttribute("aria-pressed",i===ia?"true":"false")); bb.forEach((b,i)=>b.setAttribute("aria-pressed",i===ib?"true":"false"));
+    }
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I4 · SLOPE ONE
+  ================================================================ */
+  (function slope(){
+    const svg=document.getElementById("sl-svg"), ro=document.getElementById("sl-readout");
+    let a=5, t=1;
+    const ub=setBtns(document.getElementById("sl-us"),US,function(i){a=i;draw();});
+    const ib=setBtns(document.getElementById("sl-is"),IS,function(i){t=i;draw();});
+    function draw(){
+      const c=pal(), s=slopeInfo(a,t), truth=R[a][t], cav=colAvg(t,a);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      drawMatrix(svg,c,30,20,a,t);
+      T(svg,"dashed cell = the rating to predict"+(truth!==null?" (hidden: actual "+truth+")":""),{x:30,y:350,"font-family":MONO,"font-size":10,fill:c.hi});
+      const x0=460;
+      T(svg,"for each item "+US[a]+" rated: the average gap to "+IS[t],{x:x0,y:34,"font-family":MONO,"font-size":11,fill:c.soft});
+      s.parts.forEach((p,i)=>{
+        const y=60+i*84;
+        svg.appendChild(el("rect",{x:x0-8,y:y-6,width:440,height:76,rx:7,fill:c.bg2,stroke:c.grid,"stroke-width":1}));
+        T(svg,"dev("+IS[t]+","+IS[p.j]+") = "+(p.dev>=0?"+":"−")+fmt(Math.abs(p.dev),2)+"   from "+p.c+" user"+(p.c>1?"s":""),{x:x0,y:y+14,"font-family":MONO,"font-size":12,fill:c.ink});
+        T(svg,US[a]+" rated "+IS[p.j]+" "+p.rj+"  →  "+p.rj+" "+(p.dev>=0?"+":"−")+" "+fmt(Math.abs(p.dev),2)+" = "+fmt(p.guess,2),{x:x0,y:y+36,"font-family":MONO,"font-size":11,fill:c.soft});
+        svg.appendChild(el("rect",{x:x0,y:y+46,width:Math.max(6,p.c*30),height:12,rx:3,fill:c.A}));
+        T(svg,"weight "+p.c,{x:x0+Math.max(6,p.c*30)+8,y:y+56,"font-family":MONO,"font-size":10,fill:c.soft});
+      });
+      const num=s.parts.map(p=>p.c+"·"+fmt(p.guess,2)).join(" + "), den=s.parts.map(p=>p.c).join(" + ");
+      T(svg,s.pred===null?"no prediction: no user rated this item together with "+US[a]+"’s items":"prediction = ("+num+") ÷ ("+den+") = "+fmt(s.pred,2),{x:x0-8,y:60+s.parts.length*84+22,"font-family":MONO,"font-size":12,fill:s.pred===null?c.hi:c.ink});
+      const items=[["Slope One",s.pred===null?"—":fmt(s.pred,2),"teal"],["column average",cav===null?"—":fmt(cav,2)],["items used",String(s.parts.length)]];
+      if(truth!==null&&s.pred!==null) items.push(["actual",String(truth)],["error, Slope One",fmt(Math.abs(s.pred-truth),2),"teal"],["error, column average",fmt(Math.abs(cav-truth),2)]);
+      readout(ro,items);
+      ub.forEach((b,i)=>b.setAttribute("aria-pressed",i===a?"true":"false")); ib.forEach((b,i)=>b.setAttribute("aria-pressed",i===t?"true":"false"));
+    }
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I5 · HIDE & CHECK  (leave one rating out, three methods)
+  ================================================================ */
+  (function evaluate(){
+    const svg=document.getElementById("ev-svg"), ro=document.getElementById("ev-readout");
+    const bMae=document.getElementById("ev-mae"), bRmse=document.getElementById("ev-rmse");
+    const bm=[0,1,2].map(i=>document.getElementById("ev-m"+i));
+    let metric="mae", show=1;
+    const cells=[];
+    for(let u=0;u<NU;u++) for(let t=0;t<NI;t++){
+      if(!rated(u,t)) continue;
+      const col=colAvg(t,u), ub=userPred(u,t,"man",NU).pred, so=slopeInfo(u,t).pred;
+      if(col===null||ub===null||so===null) continue;
+      cells.push({u:u,t:t,actual:R[u][t],p:[col,ub,so]});
+    }
+    const NAMES=["column average","user-based","Slope One"];
+    const mae=m=>cells.reduce((s,x)=>s+Math.abs(x.p[m]-x.actual),0)/cells.length;
+    const rmse=m=>Math.sqrt(cells.reduce((s,x)=>s+(x.p[m]-x.actual)*(x.p[m]-x.actual),0)/cells.length);
+    function draw(){
+      const c=pal(); svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const P={x0:70,x1:440,y0:50,y1:410}, X=v=>P.x0+(v-1)/4*(P.x1-P.x0), Y=v=>P.y1-(v-1)/4*(P.y1-P.y0);
+      T(svg,NAMES[show]+": predicted against actual",{x:P.x0,y:P.y0-18,"font-family":MONO,"font-size":12,fill:c.ink});
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      L(svg,X(1),Y(1),X(5),Y(5),c.grid,1.2,"5 5");
+      [1,2,3,4,5].forEach(v=>{T(svg,String(v),{x:X(v),y:P.y1+16,"text-anchor":"middle","font-family":MONO,"font-size":10,fill:c.soft});T(svg,String(v),{x:P.x0-8,y:Y(v)+4,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});});
+      cells.forEach(x=>{
+        const px=Math.max(1,Math.min(5,x.p[show])), py=x.actual;
+        L(svg,X(px),Y(py),X(py),Y(py),c.hi,1.2);
+        svg.appendChild(el("circle",{cx:X(px),cy:Y(py),r:5.5,fill:c.A,stroke:c.bg,"stroke-width":1.2}));
+      });
+      T(svg,"predicted",{x:P.x1,y:P.y1+34,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,"actual",{x:P.x0-8,y:P.y0+4,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      const vals=[0,1,2].map(m=>metric==="mae"?mae(m):rmse(m)), top=Math.max.apply(null,vals)*1.15, bx=540, bw=300;
+      T(svg,(metric==="mae"?"MAE":"RMSE")+" over "+cells.length+" hidden ratings (lower is better)",{x:bx,y:56,"font-family":MONO,"font-size":11,fill:c.soft});
+      const best=vals.indexOf(Math.min.apply(null,vals));
+      vals.forEach((v,i)=>{
+        const y=96+i*96;
+        T(svg,NAMES[i],{x:bx,y:y,"font-family":MONO,"font-size":12,fill:c.ink});
+        svg.appendChild(el("rect",{x:bx,y:y+12,width:bw,height:28,rx:5,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:bx,y:y+12,width:Math.max(2,v/top*bw),height:28,rx:5,fill:i===best?c.B:c.soft,opacity:i===best?1:0.55}));
+        T(svg,fmt(v,3),{x:bx+bw+10,y:y+32,"font-family":MONO,"font-size":12,fill:c.ink});
+      });
+      readout(ro,[["hidden ratings scored",String(cells.length)],["column average",fmt(metric==="mae"?mae(0):rmse(0),3)],
+                  ["user-based",fmt(metric==="mae"?mae(1):rmse(1),3),best===1?"teal":""],["Slope One",fmt(metric==="mae"?mae(2):rmse(2),3),best===2?"teal":""],
+                  ["best method",NAMES[best],"teal"]]);
+      bMae.setAttribute("aria-pressed",metric==="mae"?"true":"false"); bRmse.setAttribute("aria-pressed",metric==="rmse"?"true":"false");
+      bm.forEach((b,i)=>b.setAttribute("aria-pressed",i===show?"true":"false"));
+    }
+    bMae.addEventListener("click",function(){metric="mae";draw();}); bRmse.addEventListener("click",function(){metric="rmse";draw();});
+    bm.forEach((b,i)=>b.addEventListener("click",function(){show=i;draw();}));
+    REDRAW.push(draw); draw();
+  })();
+
+})();
+</script>
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"The chain",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["Predict from similar users", "Predict from similar items", "Judging and shortcuts"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("chain");
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of DBSCAN</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of DBSCAN    │
+  │  Siblings: PCA (done) · k-NN (done) · k-means (done) · …             │
+  │  Shell kept identical to the other universe_*.html files.            │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6; --surface:#F1EAD8; --surface-2:#F7F1E2;
+    --ink:#2C2318; --ink-soft:#6E5C46; --ink-faint:#94826A;
+    --bronze:#A66E33; --bronze-deep:#7A4E22;
+    --teal:#2F7D6B; --teal-deep:#1F5A4C;
+    --sky:#DCE9F0; --sky-soft:#E9F1F6; --sky-line:#AEC8D6;
+    --rule:#C6A97C; --rule-soft:#DAC49E;
+    --panel:#231B0E; --panel-2:#2E2413; --panel-grid:#463819;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14); --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+      --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+      --bronze:#D89B55; --bronze-deep:#E7B87A;
+      --teal:#5FB6A0; --teal-deep:#8BCBBA;
+      --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+      --rule:#5A4526; --rule-soft:#463619;
+      --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+      --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);text-wrap:balance;margin-bottom:.4rem;}
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;}
+  p{margin-bottom:1rem;} p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;} strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;border-bottom:1px solid var(--sky-line);
+    background:linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);font-style:italic;max-width:32rem;}
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);padding-left:.7rem;font-style:italic;}
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;background:var(--rule);outline-offset:4px;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{
+    position:relative;overflow:hidden;border-top:1px solid var(--sky-line);
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);
+    padding:2.4rem 0 2.8rem;
+  }
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <span class="chip here">DBSCAN</span> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <a class="chip" href="universe_trees.html">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation &amp; Regression Metrics</a> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 3 · Lesson 3</span>
+    <h1>The Galaxy of DBSCAN</h1>
+    <p class="ess">DBSCAN <span class="key">grows clusters outward from dense neighbourhoods</span>: no k to choose, and a point with no dense neighbourhood is labelled noise instead of forced into a cluster.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= THE CHAIN ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The chain — two numbers, three labels, one pass</span>
+    <h2>From “what counts as dense” to a finished clustering</h2>
+    <p>k-means needed one number (k) chosen up front and produced groups with no memory of how
+      they formed. DBSCAN needs two different numbers, produces three kinds of label instead of
+      one, and builds each cluster by literally growing it — worth watching happen.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <!-- ACT I -->
+    <div class="act-head reveal">
+      <span class="k">Act I</span>
+      <h3>Two parameters, three point types</h3>
+      <p class="q">Everything DBSCAN does is downstream of one question, asked at every point:
+        is your neighborhood dense enough?</p>
+    </div>
+
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>Two parameters replace k</h4><p><strong>ε</strong>: a radius for “nearby.” <strong>MinPts</strong>: how many points (counting itself) make a neighbourhood dense.</p><p class="forces"><b>Opens</b> &nbsp;Every point can be scored against that.</p></div>
+
+      <div class="node reveal"><span class="num">2</span><h4>Three point types</h4><p><strong>Core</strong>: at least MinPts within ε. <strong>Border</strong>: not core, but within ε of a core. <strong>Noise</strong>: neither, and the only type left in no cluster.</p><p class="forces"><b>Opens</b> &nbsp;A label can still change.</p><a class="try" href="#i-classify">try it · Point-type classifier</a></div>
+
+      <div class="node reveal"><span class="num">3</span><h4>A label isn’t final at first</h4><p>A lonely point can be marked noise, then become border once a nearby core point is found. “Noise” means “noise, for now.”</p><p class="forces"><b>Opens</b> &nbsp;See how a cluster grows.</p></div>
+    </div>
+
+    <!-- ACT II -->
+    <div class="act-head reveal">
+      <span class="k">Act II</span>
+      <h3>Growing a cluster</h3>
+      <p class="q">No assign/update loop. One pass, expanding outward from core points until it
+        runs out of neighbours to add.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">4</span><h4>Start a cluster at an unvisited core point</h4><p>The first core point you meet seeds a new cluster, and everything in its ε-neighbourhood joins.</p><p class="forces"><b>Opens</b> &nbsp;Some of them push the boundary further.</p></div>
+
+      <div class="node teal reveal"><span class="num">5</span><h4>Expand through core points</h4><p>A joined point that is itself core pulls in its own neighbourhood. A border point joins but doesn’t expand.</p><p class="forces"><b>Opens</b> &nbsp;Eventually nothing is left to add.</p><a class="try" href="#i-grow">try it · Region-growing animator</a></div>
+
+      <div class="node teal reveal"><span class="num">6</span><h4>Move on when growth stops</h4><p>Resume scanning for the next unvisited point: a new cluster or a noise label, until every point is visited once.</p><p class="forces"><b>Opens</b> &nbsp;Compare with k-means’ loop.</p></div>
+
+      <div class="node teal reveal"><span class="num">7</span><h4>One pass, not a loop</h4><p>DBSCAN never revisits a labelled point. k-means re-checks every assignment, round after round.</p><p class="forces"><b>Opens</b> &nbsp;Your two parameters now have visible effects.</p></div>
+    </div>
+
+    <!-- ACT III -->
+    <div class="act-head reveal">
+      <span class="k">Act III</span>
+      <h3>Living with ε and MinPts</h3>
+      <p class="q">DBSCAN traded “choose k” for “choose two other numbers” — and those two come
+        with their own failure mode.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node reveal"><span class="num">8</span><h4>Raising MinPts raises the bar</h4><p>Same ε, stricter MinPts: fewer core points, and some drop to border or noise. Nothing moved; the bar did.</p><p class="forces"><b>Opens</b> &nbsp;ε has failure modes at both ends.</p><a class="try" href="#i-density">try it · ε &amp; MinPts sweep</a></div>
+
+      <div class="node reveal"><span class="num">9</span><h4>ε too small, ε too large</h4><p>Too small: everything is noise. Too large: clusters melt together. Read a workable ε off a k-distance plot, or search.</p><p class="forces"><b>Opens</b> &nbsp;A good ε can still fail if density varies.</p></div>
+
+      <div class="node reveal"><span class="num">10</span><h4>The blind spot: uneven density</h4><p>One fixed ε can’t serve dense and sparse regions: one that suits the sparse area blurs the dense one, and vice versa.</p><p class="forces"><b>Opens</b> &nbsp;A version exists to fix this.</p></div>
+
+      <div class="node reveal"><span class="num">11</span><h4>HDBSCAN: the adaptive upgrade</h4><p>Hierarchical DBSCAN needs no ε or MinPts. It lowers the density threshold step by step and keeps the clusters that stay stable.</p><p class="forces"><b>Opens</b> &nbsp;Check the scorecard against k-means.</p></div>
+
+      <div class="node reveal"><span class="num">12</span><h4>The three cracks, patched</h4><p>No k needed. Noise is a legitimate label. Non-convex shapes work, because density doesn’t care about straight lines.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Things to turn with your hands</h2>
+    <p>Set ε and MinPts, watch labels flip, and step through a cluster growing one core point at
+      a time.</p>
+  </div>
+
+  <div class="wrap">
+
+    <!-- I1 · POINT-TYPE CLASSIFIER -->
+    <div class="instrument" id="i-classify">
+      <header>
+        <span class="tag">Links 1–2 · core, border, noise</span>
+        <h3>Point-type classifier</h3>
+        <p>Move ε and MinPts and watch every point recolour. Click a point to draw its ε-neighbourhood and count its neighbours.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="cls-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A scatter of points colored by core, border, or noise status, which updates as epsilon and MinPts change; clicking a point shows its neighborhood circle."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="cls-eps">ε (neighbourhood radius) <b><span id="cls-eps-v">0.90</span></b></label>
+          <input type="range" id="cls-eps" min="0.3" max="2.2" value="0.9" step="0.05" /></div>
+        <div class="ctl teal"><label for="cls-minpts">MinPts <b><span id="cls-minpts-v">4</span></b></label>
+          <input type="range" id="cls-minpts" min="2" max="10" value="4" step="1" /></div>
+      </div>
+      <div class="readout" id="cls-readout"></div>
+    </div>
+
+    <!-- I2 · REGION-GROWING ANIMATOR -->
+    <div class="instrument" id="i-grow">
+      <header>
+        <span class="tag">Links 4–7 · how a cluster actually grows</span>
+        <h3>Region-growing animator</h3>
+        <p>Click Step to run one move: visit the next point, or expand one core point from the queue.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="grow-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A scatter of points that fill in with cluster colors as the DBSCAN algorithm is stepped through, with the currently active point and pending queue highlighted."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="grow-eps">ε <b><span id="grow-eps-v">0.90</span></b></label>
+          <input type="range" id="grow-eps" min="0.3" max="2.2" value="0.9" step="0.05" /></div>
+        <div class="ctl teal"><label for="grow-minpts">MinPts <b><span id="grow-minpts-v">4</span></b></label>
+          <input type="range" id="grow-minpts" min="2" max="10" value="4" step="1" /></div>
+        <button class="btn" id="grow-step" type="button">Step</button>
+        <button class="btn" id="grow-run" type="button">Run to completion</button>
+        <button class="btn" id="grow-reset" type="button">Reset</button>
+      </div>
+      <div class="readout" id="grow-readout"></div>
+    </div>
+
+    <!-- I3 · DENSITY SWEEP -->
+    <div class="instrument" id="i-density">
+      <header>
+        <span class="tag">Link 10 · the uniform-density blind spot</span>
+        <h3>ε &amp; MinPts sweep</h3>
+        <p>Two tight sub-clusters and one loose cluster. An ε small enough for the tight pair is too small for the loose one; large enough for the loose one merges the pair.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="dens-svg" viewBox="0 0 920 430" role="img"
+        aria-label="Two clusters of very different density, colored by DBSCAN cluster assignment as epsilon and MinPts change."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="dens-eps">ε <b><span id="dens-eps-v">0.55</span></b></label>
+          <input type="range" id="dens-eps" min="0.2" max="2.4" value="0.55" step="0.05" /></div>
+        <div class="ctl teal"><label for="dens-minpts">MinPts <b><span id="dens-minpts-v">4</span></b></label>
+          <input type="range" id="dens-minpts" min="2" max="10" value="4" step="1" /></div>
+      </div>
+      <div class="presets" id="dens-presets">
+        <button type="button" data-v="0.55,4">small ε — resolves the dense pair</button>
+        <button type="button" data-v="1.8,4">large ε — resolves the sparse cluster</button>
+      </div>
+      <div class="readout" id="dens-readout"></div>
+    </div>
+
+    <!-- I4 · MOONS REMATCH -->
+    <div class="instrument" id="i-moons2">
+      <header>
+        <span class="tag">Link 12 · the k-means rematch</span>
+        <h3>Moons rematch</h3>
+        <p>The crescents k-means could not separate. With a reasonable ε DBSCAN traces both; push ε too far either way and it fails too.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="moons2-svg" viewBox="0 0 920 430" role="img"
+        aria-label="Two crescent-shaped clusters of points, colored by DBSCAN assignment, correctly tracing the crescent shapes at a well-chosen epsilon."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="moons2-eps">ε <b><span id="moons2-eps-v">1.10</span></b></label>
+          <input type="range" id="moons2-eps" min="0.15" max="1.6" value="1.1" step="0.025" /></div>
+        <div class="ctl teal"><label for="moons2-minpts">MinPts <b><span id="moons2-minpts-v">4</span></b></label>
+          <input type="range" id="moons2-minpts" min="2" max="8" value="4" step="1" /></div>
+      </div>
+      <div class="readout" id="moons2-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The toolbox</span>
+    <h2>The ideas underneath the two parameters</h2>
+    <p>DBSCAN’s machinery is almost entirely geometric — a radius, a count, and a rule for
+      chaining neighborhoods together.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <circle cx="100" cy="45" r="32" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="100" cy="45" r="4" fill="var(--bronze-deep)"/>
+          <circle cx="80" cy="30" r="3" fill="var(--bronze)"/><circle cx="120" cy="60" r="3" fill="var(--bronze)"/>
+          <circle cx="150" cy="20" r="3" fill="var(--ink-faint)"/>
+        </svg>
+        <h4>ε-neighbourhood</h4>
+        <span class="f">{ q : d(p, q) ≤ ε }</span>
+        <p>Every point within radius ε of p: a fixed radius, unlike k-NN’s fixed count.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <circle cx="100" cy="45" r="30" fill="none" stroke="var(--bronze)" stroke-width="2"/>
+          <circle cx="100" cy="45" r="4" fill="var(--bronze-deep)"/>
+          <circle cx="85" cy="30" r="3" fill="var(--bronze)"/><circle cx="115" cy="35" r="3" fill="var(--bronze)"/>
+          <circle cx="120" cy="58" r="3" fill="var(--bronze)"/><circle cx="80" cy="60" r="3" fill="var(--bronze)"/>
+          <text x="100" y="80" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">count ≥ MinPts?</text>
+        </svg>
+        <h4>MinPts threshold</h4>
+        <span class="f">|neighbourhood| ≥ MinPts</span>
+        <p>The density bar: is the neighbourhood crowded enough to count as core?</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <circle cx="55" cy="45" r="9" fill="var(--bronze)"/>
+          <circle cx="110" cy="35" r="6" fill="var(--teal)"/>
+          <circle cx="150" cy="55" r="4" fill="var(--ink-faint)"/>
+          <line x1="55" y1="45" x2="110" y2="35" stroke="var(--ink-soft)" stroke-width="1.4"/>
+        </svg>
+        <h4>Core · border · noise</h4>
+        <span class="f">dense · near-dense · neither</span>
+        <p>The only three labels; only noise belongs to nothing.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <circle cx="40" cy="55" r="7" fill="var(--bronze)"/>
+          <circle cx="75" cy="35" r="7" fill="var(--bronze)"/>
+          <circle cx="110" cy="50" r="7" fill="var(--bronze)"/>
+          <circle cx="145" cy="25" r="5" fill="var(--teal)"/>
+          <line x1="40" y1="55" x2="75" y2="35" stroke="var(--ink-soft)" stroke-width="1.6"/>
+          <line x1="75" y1="35" x2="110" y2="50" stroke="var(--ink-soft)" stroke-width="1.6"/>
+          <line x1="110" y1="50" x2="145" y2="25" stroke="var(--ink-soft)" stroke-width="1.6"/>
+        </svg>
+        <h4>Density-reachability</h4>
+        <span class="f">core → core → core → …</span>
+        <p>Chains of overlapping core neighbourhoods can wind anywhere, which is how a crescent is traced.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Worth being able to do without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · Label five points by hand</h4>
+      <p>Count neighbours within ε (including the point itself), compare to MinPts.</p>
+      <div class="work">ε = 1.5,  MinPts = 3
+neighbour counts (self included): A=4  B=2  C=3  D=1  E=2
+                                        (B and E are each within ε of a core point)
+
+A: 4 ≥ 3           → core
+C: 3 ≥ 3           → core
+B: 2 < 3, near A   → border
+E: 2 < 3, near C   → border
+D: 1 < 3, near none → noise</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · Same ε, stricter MinPts</h4>
+      <p>Raising MinPts alone can turn core points into border or noise — nobody moved, the bar
+        did.</p>
+      <div class="work">same 7 points, same ε
+
+MinPts=3:  4 core, 2 border, 1 noise
+MinPts=5:  1 core, 4 border, 2 noise   ← same layout, much less "core"</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · “Noise” can still flip to “border”</h4>
+      <p>Order of visiting points doesn’t change the final answer — but a point’s label along the
+        way isn’t guaranteed to be its final one.</p>
+      <div class="work">visit point Q early: neighbours found so far = 1 < MinPts → label Q = noise
+
+...later, core point R is discovered, and Q is within ε of R...
+
+Q gets relabelled: noise → border of R's cluster
+(the algorithm didn't second-guess itself — Q just hadn't been reached from R's side yet)</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>DBSCAN closes the loop k-means opened, and leans on the same distance work as k-NN.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of k-NN</span>
+        <h4>Two ways to ask “who’s nearby”</h4>
+        <p>k-NN fixes the count and asks who is closest. DBSCAN fixes the radius and asks how many fall inside. <a href="universe_knn.html" data-galaxy="knn">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of k-means</span>
+        <h4>The three cracks, side by side</h4>
+        <p>No k, noise is a legitimate label, non-convex shapes work: the three weaknesses of k-means. <a href="universe_kmeans.html" data-galaxy="kmeans">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of PCA</span>
+        <h4>Curse of dimensionality, again</h4>
+        <p>ε-neighbourhoods get sparse in high dimensions for the same reason k-NN’s “nearest” does, so PCA first helps. <a href="universe_pca.html" data-galaxy="pca">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">next up · Universe 2120</span>
+        <h4>More galaxies queued</h4>
+        <p>Decision Trees, regression, ensembles, time series, Naive Bayes: same shell, as their modules come up. <a href="universe_map.html">see the Manifold →</a></p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e));e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e));});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLUS_COL=["--bronze","--teal","--panel-ink-soft","--warn","--bronze-deep","--teal-deep"];
+
+  function makeBlobs(seed,groups){
+    const rnd=mulberry32(seed), pts=[];
+    groups.forEach(function(g){
+      for(let i=0;i<g.n;i++) pts.push({x:g.c[0]+gaussFrom(rnd)*g.sd, y:g.c[1]+gaussFrom(rnd)*g.sd});
+    });
+    return pts;
+  }
+  function neighborLists(pts,eps){
+    return pts.map(function(p){
+      const ns=[];
+      for(let j=0;j<pts.length;j++){ if(Math.hypot(p.x-pts[j].x,p.y-pts[j].y)<=eps) ns.push(j); }
+      return ns;
+    });
+  }
+  /* full DBSCAN, run to completion */
+  function dbscan(pts,eps,minPts){
+    const n=pts.length, neigh=neighborLists(pts,eps);
+    const isCore=neigh.map(function(ns){return ns.length>=minPts;});
+    const label=new Array(n).fill(-2); // -2 unvisited, -1 noise, >=0 cluster id
+    let cid=-1;
+    for(let i=0;i<n;i++){
+      if(label[i]!==-2) continue;
+      if(!isCore[i]){ label[i]=-1; continue; }
+      cid++; label[i]=cid;
+      const queue=[i];
+      while(queue.length){
+        const q=queue.shift();
+        if(!isCore[q]) continue;
+        neigh[q].forEach(function(j){
+          if(label[j]===-2){ label[j]=cid; if(isCore[j]) queue.push(j); }
+          else if(label[j]===-1){ label[j]=cid; }
+        });
+      }
+    }
+    return {label:label,isCore:isCore,neigh:neigh,clusters:cid+1};
+  }
+  function makeMoons(seed){
+    const rnd=mulberry32(seed), pts=[], NPM=26;
+    for(let i=0;i<NPM;i++){ const t=Math.PI*i/(NPM-1);
+      pts.push({x:5+3.6*Math.cos(t)+gaussFrom(rnd)*0.18, y:5.3+3.2*Math.sin(t)+gaussFrom(rnd)*0.18, moon:0}); }
+    for(let i=0;i<NPM;i++){ const t=Math.PI*i/(NPM-1);
+      pts.push({x:5+3.6*(1-Math.cos(t))+gaussFrom(rnd)*0.18, y:5.0-3.2*Math.sin(t)+1.6+gaussFrom(rnd)*0.18, moon:1}); }
+    return pts;
+  }
+
+  /* ================================================================
+     I1 · POINT-TYPE CLASSIFIER
+  ================================================================ */
+  (function classify(){
+    const svg=document.getElementById("cls-svg");
+    const epsIn=document.getElementById("cls-eps"), epsV=document.getElementById("cls-eps-v");
+    const mpIn=document.getElementById("cls-minpts"), mpV=document.getElementById("cls-minpts-v");
+    const ro=document.getElementById("cls-readout");
+    const P={x0:60,x1:860,y0:30,y1:430};
+    const DX=v=>P.x0+v/10*(P.x1-P.x0), DY=v=>P.y1-v/10*(P.y1-P.y0);
+    const INV_X=px=>(px-P.x0)/(P.x1-P.x0)*10, INV_Y=py=>(P.y1-py)/(P.y1-P.y0)*10;
+    const rnd0=mulberry32(3131);
+    const pts=makeBlobs(3131,[{c:[3.2,6.6],n:16,sd:0.8},{c:[7,3.4],n:16,sd:0.8}]);
+    for(let i=0;i<8;i++) pts.push({x:1+rnd0()*8,y:1+rnd0()*8});
+    let sel=-1;
+
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      hood=el("circle",{fill:"none",stroke:css("--panel-ink"),"stroke-width":1.5,"stroke-dasharray":"4 4",opacity:0});svg.appendChild(hood);
+      dotG=el("g",{});svg.appendChild(dotG);
+      pts.forEach(function(){ dotG.appendChild(el("circle",{r:5.5,stroke:css("--panel"),"stroke-width":1.2})); });
+    }
+    let hood,dotG;
+
+    function render(){
+      const eps=+epsIn.value, mp=+mpIn.value;
+      epsV.textContent=eps.toFixed(2); mpV.textContent=mp;
+      const res=dbscan(pts,eps,mp);
+      const cP=dotG.children;
+      let core=0,border=0,noise=0;
+      for(let i=0;i<pts.length;i++){
+        cP[i].setAttribute("cx",DX(pts[i].x));cP[i].setAttribute("cy",DY(pts[i].y));
+        let fill;
+        if(res.label[i]===-1){ fill=css("--panel-ink-soft"); noise++; }
+        else if(res.isCore[i]){ fill=css(CLUS_COL[res.label[i]%6]); core++; }
+        else { fill=css(CLUS_COL[res.label[i]%6]); border++; }
+        cP[i].setAttribute("fill",fill);
+        cP[i].setAttribute("stroke-width", res.isCore[i]?2.6:1.2);
+        cP[i].setAttribute("r", res.isCore[i]?6.5:5);
+        cP[i].setAttribute("opacity", res.label[i]===-1?0.55:1);
+      }
+      if(sel>=0){
+        hood.setAttribute("cx",DX(pts[sel].x));hood.setAttribute("cy",DY(pts[sel].y));
+        hood.setAttribute("r", eps/10*(P.x1-P.x0));
+        hood.setAttribute("opacity",1);
+      } else hood.setAttribute("opacity",0);
+      const selType = sel<0 ? "—" : (res.label[sel]===-1?"noise":(res.isCore[sel]?"core":"border"));
+      const selN = sel<0 ? "—" : String(res.neigh[sel].length);
+      readout(ro,[
+        ["ε",eps.toFixed(2)],["MinPts",String(mp)],
+        ["core points",String(core),"teal"],["border points",String(border)],["noise points",String(noise),"warn"],
+        ["selected point", sel<0?"click one":"#"+sel],
+        ["its neighbour count", selN],
+        ["its type", selType]
+      ]);
+    }
+    svg.addEventListener("pointerdown",function(e){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      const px=(e.clientX-r.left)/r.width*vb.width, py=(e.clientY-r.top)/r.height*vb.height;
+      let bd=Infinity,bi=-1;
+      for(let i=0;i<pts.length;i++){ const dx=DX(pts[i].x)-px, dy=DY(pts[i].y)-py, d=dx*dx+dy*dy; if(d<bd){bd=d;bi=i;} }
+      sel=bi; render();
+    });
+    epsIn.addEventListener("input",render); mpIn.addEventListener("input",render);
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I2 · REGION-GROWING ANIMATOR
+  ================================================================ */
+  (function grow(){
+    const svg=document.getElementById("grow-svg");
+    const epsIn=document.getElementById("grow-eps"), epsV=document.getElementById("grow-eps-v");
+    const mpIn=document.getElementById("grow-minpts"), mpV=document.getElementById("grow-minpts-v");
+    const stepBtn=document.getElementById("grow-step"), runBtn=document.getElementById("grow-run"), resetBtn=document.getElementById("grow-reset");
+    const ro=document.getElementById("grow-readout");
+    const P={x0:60,x1:860,y0:30,y1:430};
+    const DX=v=>P.x0+v/10*(P.x1-P.x0), DY=v=>P.y1-v/10*(P.y1-P.y0);
+    const pts=makeBlobs(4949,[{c:[3.2,6.6],n:15,sd:0.85},{c:[7,3.4],n:15,sd:0.85}]);
+    const rnd0=mulberry32(5050);
+    for(let i=0;i<6;i++) pts.push({x:1+rnd0()*8,y:1+rnd0()*8});
+
+    let eps,minPts,neigh,isCore,label,i,queue,cid,active,msg,done;
+
+    function reset(){
+      eps=+epsIn.value; minPts=+mpIn.value;
+      neigh=neighborLists(pts,eps); isCore=neigh.map(function(ns){return ns.length>=minPts;});
+      label=new Array(pts.length).fill(-2); i=0; queue=[]; cid=-1; active=-1; done=false;
+      msg="ready — press Step";
+    }
+    function stepOnce(){
+      if(done) return;
+      if(queue.length>0){
+        const q=queue.shift(); active=q;
+        if(isCore[q]){
+          let added=0;
+          neigh[q].forEach(function(j){
+            if(label[j]===-2){ label[j]=cid; if(isCore[j]) queue.push(j); added++; }
+            else if(label[j]===-1){ label[j]=cid; added++; }
+          });
+          msg="expanded core point #"+q+" (cluster "+cid+") — pulled in "+added+" point(s)";
+        } else { msg="border point #"+q+" dequeued — no further expansion"; }
+        return;
+      }
+      while(i<pts.length && label[i]!==-2) i++;
+      if(i>=pts.length){ done=true; active=-1; msg="all points visited — done"; return; }
+      active=i;
+      if(isCore[i]){ cid++; label[i]=cid; queue=[i]; msg="new cluster "+cid+" seeded at point #"+i; }
+      else { label[i]=-1; msg="point #"+i+" has fewer than MinPts neighbours → noise (for now)"; }
+      i++;
+    }
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      activeRing=el("circle",{r:10,fill:"none",stroke:css("--panel-ink"),"stroke-width":2.4,opacity:0});svg.appendChild(activeRing);
+      dotG=el("g",{});svg.appendChild(dotG);
+      pts.forEach(function(){ dotG.appendChild(el("circle",{r:5.5,stroke:css("--panel"),"stroke-width":1.2})); });
+    }
+    let activeRing,dotG;
+    function render(){
+      epsV.textContent=eps.toFixed(2); mpV.textContent=minPts;
+      const cP=dotG.children;
+      let core=0,border=0,noise=0,unvis=0;
+      for(let k=0;k<pts.length;k++){
+        cP[k].setAttribute("cx",DX(pts[k].x));cP[k].setAttribute("cy",DY(pts[k].y));
+        let fill;
+        if(label[k]===-2){ fill=css("--panel-2"); unvis++; }
+        else if(label[k]===-1){ fill=css("--panel-ink-soft"); noise++; }
+        else { fill=css(CLUS_COL[label[k]%6]); if(isCore[k]) core++; else border++; }
+        cP[k].setAttribute("fill",fill);
+        cP[k].setAttribute("stroke-width", (label[k]>=0 && isCore[k])?2.6:1.2);
+      }
+      if(active>=0){ activeRing.setAttribute("cx",DX(pts[active].x)); activeRing.setAttribute("cy",DY(pts[active].y)); activeRing.setAttribute("opacity",1); }
+      else activeRing.setAttribute("opacity",0);
+      readout(ro,[
+        ["status",msg],
+        ["clusters so far",String(cid+1),"teal"],
+        ["core / border / noise", core+" / "+border+" / "+noise],
+        ["still unvisited",String(unvis)],
+        ["queue length",String(queue.length)]
+      ]);
+    }
+    epsIn.addEventListener("input",function(){ reset(); build(); render(); });
+    mpIn.addEventListener("input",function(){ reset(); build(); render(); });
+    stepBtn.addEventListener("click",function(){ stepOnce(); render(); });
+    runBtn.addEventListener("click",function(){ let guard=0; while(!done && guard<2000){ stepOnce(); guard++; } render(); });
+    resetBtn.addEventListener("click",function(){ reset(); render(); });
+
+    reset(); build(); render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I3 · DENSITY SWEEP
+  ================================================================ */
+  (function density(){
+    const svg=document.getElementById("dens-svg");
+    const epsIn=document.getElementById("dens-eps"), epsV=document.getElementById("dens-eps-v");
+    const mpIn=document.getElementById("dens-minpts"), mpV=document.getElementById("dens-minpts-v");
+    const ro=document.getElementById("dens-readout");
+    const P={x0:60,x1:860,y0:30,y1:400};
+    const DX=v=>P.x0+v/10*(P.x1-P.x0), DY=v=>P.y1-v/10*(P.y1-P.y0);
+    const pts=makeBlobs(6161,[{c:[1.4,5],n:13,sd:0.32},{c:[3.8,5],n:13,sd:0.32},{c:[8.2,5],n:14,sd:1.35}]);
+    const denseIdx=new Set(); for(let i=0;i<26;i++) denseIdx.add(i);
+
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      dotG=el("g",{});svg.appendChild(dotG);
+      pts.forEach(function(){ dotG.appendChild(el("circle",{r:5.5,stroke:css("--panel"),"stroke-width":1.2})); });
+    }
+    let dotG;
+    function render(){
+      const eps=+epsIn.value, mp=+mpIn.value;
+      epsV.textContent=eps.toFixed(2); mpV.textContent=mp;
+      const res=dbscan(pts,eps,mp);
+      const cP=dotG.children;
+      let noise=0;
+      for(let i=0;i<pts.length;i++){
+        cP[i].setAttribute("cx",DX(pts[i].x));cP[i].setAttribute("cy",DY(pts[i].y));
+        cP[i].setAttribute("fill", res.label[i]===-1 ? css("--panel-ink-soft") : css(CLUS_COL[res.label[i]%6]));
+        if(res.label[i]===-1) noise++;
+      }
+      const denseClusters=new Set(); const sparseClusters=new Set();
+      for(let i=0;i<pts.length;i++){ if(res.label[i]<0) continue; (denseIdx.has(i)?denseClusters:sparseClusters).add(res.label[i]); }
+      let verdict, verdictCls="warn";
+      if(denseClusters.size>=2 && sparseClusters.size===0) verdict="dense pair correct, sparse lost to noise";
+      else if(denseClusters.size===1 && sparseClusters.size>=1) verdict="sparse resolved, dense pair lumped into one blob";
+      else if(denseClusters.size>=2 && sparseClusters.size>=1){ verdict="both read correctly — this ε happens to work"; verdictCls="teal"; }
+      else verdict="mostly noise either way";
+      readout(ro,[
+        ["ε",eps.toFixed(2)],["MinPts",String(mp)],
+        ["total clusters",String(res.clusters),"teal"],
+        ["dense region → clusters",String(denseClusters.size)],
+        ["sparse region → clusters",String(sparseClusters.size)],
+        ["noise points",String(noise)],
+        ["verdict",verdict,verdictCls]
+      ]);
+    }
+    epsIn.addEventListener("input",render); mpIn.addEventListener("input",render);
+    document.getElementById("dens-presets").addEventListener("click",function(ev){
+      const b=ev.target.closest("button"); if(!b) return;
+      const v=b.dataset.v.split(","); epsIn.value=v[0]; mpIn.value=v[1]; render();
+    });
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I4 · MOONS REMATCH
+  ================================================================ */
+  (function moons2(){
+    const svg=document.getElementById("moons2-svg");
+    const epsIn=document.getElementById("moons2-eps"), epsV=document.getElementById("moons2-eps-v");
+    const mpIn=document.getElementById("moons2-minpts"), mpV=document.getElementById("moons2-minpts-v");
+    const ro=document.getElementById("moons2-readout");
+    const P={x0:60,x1:860,y0:30,y1:400};
+    const DX=v=>P.x0+v/10*(P.x1-P.x0), DY=v=>P.y1-v/10*(P.y1-P.y0);
+    const pts=makeMoons(6402);
+
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      dotG=el("g",{});svg.appendChild(dotG);
+      pts.forEach(function(){ dotG.appendChild(el("circle",{r:5.5,"stroke-width":1.6})); });
+    }
+    let dotG;
+    function render(){
+      const eps=+epsIn.value, mp=+mpIn.value;
+      epsV.textContent=eps.toFixed(3); mpV.textContent=mp;
+      const res=dbscan(pts,eps,mp);
+      const cP=dotG.children;
+      for(let i=0;i<pts.length;i++){
+        cP[i].setAttribute("cx",DX(pts[i].x));cP[i].setAttribute("cy",DY(pts[i].y));
+        cP[i].setAttribute("fill", res.label[i]===-1 ? css("--panel-ink-soft") : css(CLUS_COL[res.label[i]%6]));
+        cP[i].setAttribute("stroke", pts[i].moon===0?css("--panel-ink"):css("--panel"));
+      }
+      const piecesFor=function(moonId){ const s=new Set(); let noiseCount=0; for(let i=0;i<pts.length;i++){ if(pts[i].moon===moonId){ if(res.label[i]===-1) noiseCount++; else s.add(res.label[i]); } } return {pieces:s.size,noise:noiseCount}; };
+      const a=piecesFor(0), b=piecesFor(1);
+      const merged = a.pieces>0 && b.pieces>0 && (function(){ const sa=new Set(),sb=new Set(); for(let i=0;i<pts.length;i++){ if(res.label[i]<0) continue; if(pts[i].moon===0) sa.add(res.label[i]); else sb.add(res.label[i]); } for(const c of sa) if(sb.has(c)) return true; return false; })();
+      const success = a.pieces===1 && b.pieces===1 && !merged && a.noise===0 && b.noise===0;
+      readout(ro,[
+        ["ε",eps.toFixed(3)],["MinPts",String(mp)],
+        ["moon A →", a.pieces+" cluster(s), "+a.noise+" noise"],
+        ["moon B →", b.pieces+" cluster(s), "+b.noise+" noise"],
+        ["moons merged into one?", merged?"yes":"no", merged?"warn":""],
+        ["verdict", success?"crescents traced correctly":"not quite — adjust ε", success?"teal":"warn"]
+      ]);
+    }
+    epsIn.addEventListener("input",render); mpIn.addEventListener("input",render);
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+})();
+</script>
+
+
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"The chain",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["Two parameters", "Growing a cluster", "Living with ε"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("chain");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of k-means</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of k-means   │
+  │  Siblings: PCA (done) · k-NN (done) · DBSCAN (next) · …              │
+  │  Shell kept identical to universe_pca.html / universe_knn.html.      │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6; --surface:#F1EAD8; --surface-2:#F7F1E2;
+    --ink:#2C2318; --ink-soft:#6E5C46; --ink-faint:#94826A;
+    --bronze:#A66E33; --bronze-deep:#7A4E22;
+    --teal:#2F7D6B; --teal-deep:#1F5A4C;
+    --sky:#DCE9F0; --sky-soft:#E9F1F6; --sky-line:#AEC8D6;
+    --rule:#C6A97C; --rule-soft:#DAC49E;
+    --panel:#231B0E; --panel-2:#2E2413; --panel-grid:#463819;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14); --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+      --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+      --bronze:#D89B55; --bronze-deep:#E7B87A;
+      --teal:#5FB6A0; --teal-deep:#8BCBBA;
+      --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+      --rule:#5A4526; --rule-soft:#463619;
+      --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+      --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);text-wrap:balance;margin-bottom:.4rem;}
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;}
+  p{margin-bottom:1rem;} p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;} strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;border-bottom:1px solid var(--sky-line);
+    background:linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);font-style:italic;max-width:32rem;}
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);padding-left:.7rem;font-style:italic;}
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;background:var(--rule);outline-offset:4px;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{
+    position:relative;overflow:hidden;border-top:1px solid var(--sky-line);
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);
+    padding:2.4rem 0 2.8rem;
+  }
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <span class="chip here">k-means</span> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <a class="chip" href="universe_trees.html">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation &amp; Regression Metrics</a> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 3 · Lessons 1–2</span>
+    <h1>The Galaxy of k-means</h1>
+    <p class="ess">k-means finds <span class="key">k centers</span> and alternates two steps — give every point to its nearest center, move each center to the mean of the points it just got — until nothing moves anymore.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= THE CHAIN ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The chain — the algorithm, then what it quietly assumes</span>
+    <h2>From two alternating steps to knowing when to trust them</h2>
+    <p>The algorithm itself is short. Most of what there is to learn is what it silently assumes
+      to make that shortness possible — and how to tell, after the fact, whether it worked.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <!-- ACT I -->
+    <div class="act-head reveal">
+      <span class="k">Act I</span>
+      <h3>The algorithm — Lloyd’s method</h3>
+      <p class="q">Two steps, repeated. Everything else in this galaxy is either a precondition
+        for these two steps or a check on what they produced.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>Choose k first</h4><p>k is fixed before the algorithm sees the data. k-means cannot discover it.</p><p class="forces"><b>Opens</b> &nbsp;You need k starting points.</p></div>
+
+      <div class="node reveal"><span class="num">2</span><h4>Pick k initial centers</h4><p>Random existing points is the common choice. <strong>k-means++</strong> spreads them out: each new center is likelier the farther it is from the others.</p><p class="forces"><b>Opens</b> &nbsp;Now every point needs a home.</p></div>
+
+      <div class="node reveal"><span class="num">3</span><h4>Assign each point to its nearest center</h4><p>Euclidean distance to each of the k centers; join the closest.</p><p class="forces"><b>Opens</b> &nbsp;The centers no longer sit where they started.</p></div>
+
+      <div class="node reveal"><span class="num">4</span><h4>Update: move each center to the mean</h4><p>Each center moves to the average of its points, its <em>centroid</em>. A center of mass, not a data point.</p><p class="forces"><b>Opens</b> &nbsp;New centers change who is nearest. Repeat.</p></div>
+
+      <div class="node reveal"><span class="num">5</span><h4>Repeat until nothing moves</h4><p>Alternate assign and update until a round has zero reassignments. A max-iteration cap is a safety net.</p><p class="forces"><b>Opens</b> &nbsp;Watch it converge before trusting the theory.</p><a class="try" href="#i-lloyd">try it · Lloyd’s stepper</a></div>
+    </div>
+
+    <!-- ACT II -->
+    <div class="act-head reveal">
+      <span class="k">Act II</span>
+      <h3>What the result is, and isn’t</h3>
+      <p class="q">The algorithm always finishes and always hands you k groups. Neither fact means
+        the answer is meaningful.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">6</span><h4>Cluster numbers are arbitrary</h4><p>k-means labels groups 0, 1, 2… in whatever order it finds them. To compare with known groups, match each center to its closest true-group mean.</p><p class="forces"><b>Opens</b> &nbsp;Does it carve the space sensibly?</p></div>
+
+      <div class="node teal reveal"><span class="num">7</span><h4>It assumes convex clusters</h4><p>k-means makes centroid-based regions, so it cannot represent a crescent or a ring. That is the geometry, not a bug.</p><p class="forces"><b>Opens</b> &nbsp;See how it fails.</p><a class="try" href="#i-moons">try it · Convexity breaker</a></div>
+
+      <div class="node teal reveal"><span class="num">8</span><h4>It assumes similar cluster sizes</h4><p>It minimises variance, so a big cluster drags a small cluster’s centroid toward it and absorbs its points.</p><p class="forces"><b>Opens</b> &nbsp;And every point still has to go somewhere.</p></div>
+
+      <div class="node teal reveal"><span class="num">9</span><h4>Every point is forced into a cluster</h4><p>There is no “belongs nowhere.” An outlier is claimed by the nearest center and drags it. DBSCAN is built to patch this.</p><p class="forces"><b>Opens</b> &nbsp;How do you choose k at all?</p></div>
+    </div>
+
+    <!-- ACT III -->
+    <div class="act-head reveal">
+      <span class="k">Act III</span>
+      <h3>Choosing k, and judging the result</h3>
+      <p class="q">Two numbers you compute after the fact — one about compactness, one about
+        separation — stand in for the ground truth you don’t have.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node reveal"><span class="num">10</span><h4>WCSS: within-cluster sum of squares</h4><p>Sum of squared distances from each point to its centroid; lower is tighter. But WCSS falls as k rises and reaches zero at k = n, so never pick k by minimising it.</p><p class="forces"><b>Opens</b> &nbsp;Read the curve, not the number.</p><a class="try" href="#i-elbow">try it · k &amp; WCSS</a></div>
+
+      <div class="node reveal"><span class="num">11</span><h4>The elbow method</h4><p>Plot WCSS against k and look where the steep drop flattens. Same visual logic as PCA’s scree plot.</p><p class="forces"><b>Opens</b> &nbsp;WCSS only looks inward.</p></div>
+
+      <div class="node reveal"><span class="num">12</span><h4>Silhouette: a second lens</h4><p>For each point: α = distance to its own cluster, β = to the nearest other cluster, <code>s = (β − α) / max(α, β)</code>, from −1 to +1. Average it to score a whole k.</p><p class="forces"><b>Opens</b> &nbsp;A good k still inherits every Act II assumption.</p><a class="try" href="#i-silhouette">try it · Silhouette reader</a></div>
+
+      <div class="node reveal"><span class="num">13</span><h4>What comes next</h4><p>k chosen in advance, every point forced in, only convex shapes: three real cracks. The next galaxy patches them.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Things to turn with your hands</h2>
+    <p>Each is wired to a link in the chain. Step through convergence, break the algorithm on
+      purpose, and read the numbers that are supposed to tell you it worked.</p>
+  </div>
+
+  <div class="wrap">
+
+    <!-- I1 · LLOYD'S STEPPER -->
+    <div class="instrument" id="i-lloyd">
+      <header>
+        <span class="tag">Links 1–5 · the algorithm itself</span>
+        <h3>Lloyd’s stepper</h3>
+        <p>Pick k and click Step for one assign-then-update round. Watch the reassignments fall to zero.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="lloyd-svg" viewBox="0 0 920 460" role="img"
+        aria-label="A cloud of points colored by their current cluster assignment, with k centroid markers that move as the algorithm steps."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>k</label>
+          <div style="display:flex;gap:.4rem" id="lloyd-k-btns">
+            <button class="btn" data-k="2" type="button">2</button>
+            <button class="btn" data-k="3" type="button" aria-pressed="true">3</button>
+            <button class="btn" data-k="4" type="button">4</button>
+            <button class="btn" data-k="5" type="button">5</button>
+          </div>
+        </div>
+        <button class="btn" id="lloyd-step" type="button">Step</button>
+        <button class="btn" id="lloyd-run" type="button">Run to convergence</button>
+        <button class="btn" id="lloyd-reinit" type="button">Reinit centroids</button>
+      </div>
+      <div class="readout" id="lloyd-readout"></div>
+    </div>
+
+    <!-- I2 · CONVEXITY BREAKER -->
+    <div class="instrument" id="i-moons">
+      <header>
+        <span class="tag">Link 7 · the convexity assumption</span>
+        <h3>Convexity breaker</h3>
+        <p>Two interleaved crescents, a shape k-means cannot represent. Move k and watch it fail in different ways.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="moons-svg" viewBox="0 0 920 430" role="img"
+        aria-label="Two crescent-shaped clusters of points, colored by k-means assignment, showing the algorithm failing to trace the true crescent shapes."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="moons-k">k <b><span id="moons-k-v">2</span></b></label>
+          <input type="range" id="moons-k" min="2" max="6" value="2" step="1" /></div>
+      </div>
+      <div class="readout" id="moons-readout"></div>
+    </div>
+
+    <!-- I3 · K & WCSS -->
+    <div class="instrument" id="i-elbow">
+      <header>
+        <span class="tag">Links 10–11 · choosing k</span>
+        <h3>k &amp; WCSS</h3>
+        <p>Move k: the partition changes on the left and WCSS drops on the right. The elbow is marked independently.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="elbow-svg" viewBox="0 0 920 430" role="img"
+        aria-label="Left: a scatter partitioned into k clusters with centroids marked. Right: a WCSS-versus-k curve with the current k and the elbow marked."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="elbow-k">k <b><span id="elbow-k-v">4</span></b></label>
+          <input type="range" id="elbow-k" min="1" max="8" value="4" step="1" /></div>
+      </div>
+      <div class="readout" id="elbow-readout"></div>
+    </div>
+
+    <!-- I4 · SILHOUETTE READER -->
+    <div class="instrument" id="i-silhouette">
+      <header>
+        <span class="tag">Link 12 · a second lens on “did it work”</span>
+        <h3>Silhouette reader</h3>
+        <p>Click any point: lines to its own cluster show α, lines to the nearest other cluster show β, and the gauge shows its silhouette score.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="sil-svg" viewBox="0 0 920 460" role="img"
+        aria-label="A clustered scatter; clicking a point draws lines to its own cluster and to the nearest other cluster, and a gauge shows its silhouette score from minus one to plus one."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="sil-k">k <b><span id="sil-k-v">4</span></b></label>
+          <input type="range" id="sil-k" min="2" max="6" value="4" step="1" /></div>
+      </div>
+      <div class="readout" id="sil-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The toolbox</span>
+    <h2>The math underneath, in its pieces</h2>
+    <p>k-means leans on very little machinery — distance and averages — but it’s worth seeing
+      each piece on its own.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <circle cx="40" cy="30" r="4" fill="var(--bronze)"/><circle cx="70" cy="55" r="4" fill="var(--bronze)"/>
+          <circle cx="55" cy="70" r="4" fill="var(--bronze)"/><circle cx="80" cy="25" r="4" fill="var(--bronze)"/>
+          <circle cx="61" cy="45" r="6" fill="none" stroke="var(--bronze-deep)" stroke-width="2.5"/>
+          <line x1="61" y1="45" x2="40" y2="30" stroke="var(--ink-faint)" stroke-width="1" stroke-dasharray="2 2"/>
+          <line x1="61" y1="45" x2="80" y2="25" stroke="var(--ink-faint)" stroke-width="1" stroke-dasharray="2 2"/>
+        </svg>
+        <h4>Centroid</h4>
+        <span class="f">c = mean(points in cluster)</span>
+        <p>Center of mass of the cluster’s current members, recomputed every round.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="20" y1="70" x2="120" y2="30" stroke="var(--bronze)" stroke-width="2.5"/>
+          <line x1="20" y1="70" x2="170" y2="70" stroke="var(--teal)" stroke-width="2.5"/>
+          <line x1="120" y1="30" x2="120" y2="70" stroke="var(--ink-faint)" stroke-width="1" stroke-dasharray="3 3"/>
+        </svg>
+        <h4>Euclidean distance</h4>
+        <span class="f">d = √Σ (xᵢ − cᵢ)²</span>
+        <p>The nearest-center check; the same distance k-NN uses.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <circle cx="100" cy="45" r="5" fill="var(--bronze-deep)"/>
+          <circle cx="70" cy="30" r="3" fill="var(--bronze)"/><circle cx="130" cy="60" r="3" fill="var(--bronze)"/>
+          <circle cx="85" cy="65" r="3" fill="var(--bronze)"/><circle cx="120" cy="25" r="3" fill="var(--bronze)"/>
+          <line x1="100" y1="45" x2="70" y2="30" stroke="var(--ink-faint)" stroke-width="1.4"/>
+          <line x1="100" y1="45" x2="130" y2="60" stroke="var(--ink-faint)" stroke-width="1.4"/>
+          <line x1="100" y1="45" x2="85" y2="65" stroke="var(--ink-faint)" stroke-width="1.4"/>
+          <line x1="100" y1="45" x2="120" y2="25" stroke="var(--ink-faint)" stroke-width="1.4"/>
+        </svg>
+        <h4>WCSS</h4>
+        <span class="f">Σ ‖point − its centroid‖²</span>
+        <p>Squared distances from points to their centroid, summed. A compactness score, not accuracy.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="18" y="42" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--ink)">WCSS ≈</text>
+          <text x="18" y="64" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--bronze-deep)">Σ within-cluster variance</text>
+        </svg>
+        <h4>The variance connection</h4>
+        <span class="f">same formula, per group</span>
+        <p>WCSS is ordinary variance, computed inside each cluster.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <circle cx="60" cy="45" r="5" fill="var(--bronze-deep)"/>
+          <circle cx="45" cy="30" r="3" fill="var(--bronze)"/><circle cx="50" cy="60" r="3" fill="var(--bronze)"/>
+          <line x1="60" y1="45" x2="45" y2="30" stroke="var(--bronze)" stroke-width="1.4"/>
+          <line x1="60" y1="45" x2="50" y2="60" stroke="var(--bronze)" stroke-width="1.4"/>
+          <circle cx="150" cy="45" r="3" fill="var(--teal)"/>
+          <line x1="60" y1="45" x2="150" y2="45" stroke="var(--teal)" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <text x="66" y="78" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">α (near) vs β (far)</text>
+        </svg>
+        <h4>Silhouette</h4>
+        <span class="f">s = (β − α) / max(α, β)</span>
+        <p>How much closer a point is to its own cluster than to the next one, scaled −1 to +1.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Worth being able to do without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · One round of k-means by hand</h4>
+      <p>Assign to the nearer centroid, then recompute each centroid as a mean.</p>
+      <div class="work">points: 1, 2, 3, 9, 11        C1 = 3,  C2 = 11
+
+assign (nearer centroid):
+  1 → C1 (|1−3|=2  < |1−11|=10)
+  2 → C1 (|2−3|=1  < |2−11|=9)
+  3 → C1 (|3−3|=0  < |3−11|=8)
+  9 → C2 (|9−3|=6  > |9−11|=2)
+ 11 → C2 (|11−3|=8 > |11−11|=0)
+
+update:
+  C1 = mean(1,2,3) = 2
+  C2 = mean(9,11)  = 10</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · WCSS is not a scoring rule on its own</h4>
+      <p>It always improves as k grows — that’s arithmetic, not evidence.</p>
+      <div class="work">3 points: 1, 5, 20
+
+k=1:  one centroid = mean(1,5,20) = 8.67
+      WCSS = (1−8.67)² + (5−8.67)² + (20−8.67)² ≈ 202.7
+
+k=3:  every point its own cluster, own centroid
+      WCSS = 0 + 0 + 0 = 0        ← "perfect," and useless</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · Reading a silhouette score</h4>
+      <p>Same formula, three very different stories.</p>
+      <div class="work">deep in its cluster:   α=1, β=4   s = (4−1)/4   =  0.75
+on the boundary:       α=3, β=3   s = (3−3)/3   =  0
+probably mislabeled:   α=5, β=2   s = (2−5)/5   = −0.60</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>k-means sits between the math course, k-NN’s distance work, and PCA’s elbow logic.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · 2105 Math — mean, variance</span>
+        <h4>Centroid and WCSS are old formulas, applied per group</h4>
+        <p>A centroid is the mean formula and WCSS is the variance formula, computed inside each cluster.</p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of k-NN</span>
+        <h4>Same distance, a different k</h4>
+        <p>Both use Euclidean distance on standardised features, but k-NN’s k is neighbours consulted and k-means’ k is clusters formed. <a href="universe_knn.html" data-galaxy="knn">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of PCA</span>
+        <h4>Two elbows, one shape</h4>
+        <p>The WCSS-vs-k elbow and the PCA scree elbow are the same logic: a steep drop, then a flat tail. <a href="universe_pca.html" data-galaxy="pca">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of DBSCAN</span>
+        <h4>Fixing exactly these three cracks</h4>
+        <p>No k to choose, noise as a label, and non-convex shapes. Built against Act II of this galaxy. <a href="universe_dbscan.html" data-galaxy="dbscan">open it →</a></p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e),true);e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e),false);});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLUS_COL=["--bronze","--teal","--panel-ink-soft","--warn","--bronze-deep","--teal-deep"];
+
+  function makeBlobs(seed,groups){
+    const rnd=mulberry32(seed), pts=[];
+    groups.forEach(function(g){
+      for(let i=0;i<g.n;i++) pts.push({x:g.c[0]+gaussFrom(rnd)*g.sd, y:g.c[1]+gaussFrom(rnd)*g.sd});
+    });
+    return pts;
+  }
+  /* k-means: `restarts` random-existing-point inits, keep the lowest-WCSS run */
+  function miniKMeans(pts,k,seed,restarts,iters){
+    restarts=restarts||6; iters=iters||25;
+    const rnd=mulberry32(seed);
+    let best=null;
+    for(let r=0;r<restarts;r++){
+      const idx=[]; while(idx.length<k){ const i=Math.floor(rnd()*pts.length); if(idx.indexOf(i)<0) idx.push(i); }
+      let centers=idx.map(function(i){return {x:pts[i].x,y:pts[i].y};});
+      let assign=new Array(pts.length).fill(-1);
+      for(let it=0;it<iters;it++){
+        let changed=false;
+        for(let i=0;i<pts.length;i++){
+          let bd=Infinity,bc=0;
+          for(let c=0;c<k;c++){ const d=Math.hypot(pts[i].x-centers[c].x,pts[i].y-centers[c].y); if(d<bd){bd=d;bc=c;} }
+          if(assign[i]!==bc){assign[i]=bc;changed=true;}
+        }
+        const sx=new Array(k).fill(0), sy=new Array(k).fill(0), n=new Array(k).fill(0);
+        for(let i=0;i<pts.length;i++){ sx[assign[i]]+=pts[i].x; sy[assign[i]]+=pts[i].y; n[assign[i]]++; }
+        for(let c=0;c<k;c++){ if(n[c]>0){ centers[c]={x:sx[c]/n[c],y:sy[c]/n[c]}; } }
+        if(!changed) break;
+      }
+      let wcss=0;
+      for(let i=0;i<pts.length;i++){ const c=centers[assign[i]]; wcss+=(pts[i].x-c.x)**2+(pts[i].y-c.y)**2; }
+      if(!best || wcss<best.wcss) best={assign:assign,centers:centers,wcss:wcss};
+    }
+    return best;
+  }
+
+  /* ================================================================
+     I1 · LLOYD'S STEPPER
+  ================================================================ */
+  (function lloyd(){
+    const svg=document.getElementById("lloyd-svg");
+    const ro=document.getElementById("lloyd-readout");
+    const stepBtn=document.getElementById("lloyd-step"), runBtn=document.getElementById("lloyd-run"), reinitBtn=document.getElementById("lloyd-reinit");
+    const kBtns=document.getElementById("lloyd-k-btns");
+    const P={x0:60,x1:860,y0:30,y1:430};
+    const pts=makeBlobs(5151,[{c:[2.6,7.2],n:16,sd:1.05},{c:[7.4,7.6],n:14,sd:1.05},{c:[5,2.6],n:16,sd:1.05}]);
+    const DX=v=>P.x0+v/10*(P.x1-P.x0), DY=v=>P.y1-v/10*(P.y1-P.y0);
+    let k=3, seed=9001, centers=[], assign=new Array(pts.length).fill(-1), round=0, converged=false;
+
+    function initCenters(){
+      const rnd=mulberry32(seed);
+      const idx=[]; while(idx.length<k){ const i=Math.floor(rnd()*pts.length); if(idx.indexOf(i)<0) idx.push(i); }
+      centers=idx.map(function(i){return {x:pts[i].x,y:pts[i].y};});
+      assign=new Array(pts.length).fill(-1);
+      round=0; converged=false;
+    }
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      dotG=el("g",{});svg.appendChild(dotG);
+      centerG=el("g",{});svg.appendChild(centerG);
+      pts.forEach(function(){ dotG.appendChild(el("circle",{r:5,fill:css("--panel-ink-soft"),stroke:css("--panel"),"stroke-width":1})); });
+      for(let c=0;c<6;c++){
+        const grp=el("g",{opacity:0});
+        grp.appendChild(el("circle",{r:9,fill:"none","stroke-width":2.5}));
+        grp.appendChild(el("line",{"stroke-width":1.4,opacity:.7}));
+        grp.appendChild(el("line",{"stroke-width":1.4,opacity:.7,transform:"rotate(90)"}));
+        centerG.appendChild(grp);
+      }
+    }
+    let dotG,centerG;
+
+    function oneRound(){
+      let changed=0;
+      for(let i=0;i<pts.length;i++){
+        let bd=Infinity,bc=0;
+        for(let c=0;c<k;c++){ const d=Math.hypot(pts[i].x-centers[c].x,pts[i].y-centers[c].y); if(d<bd){bd=d;bc=c;} }
+        if(assign[i]!==bc) changed++;
+        assign[i]=bc;
+      }
+      const sx=new Array(k).fill(0), sy=new Array(k).fill(0), n=new Array(k).fill(0);
+      for(let i=0;i<pts.length;i++){ sx[assign[i]]+=pts[i].x; sy[assign[i]]+=pts[i].y; n[assign[i]]++; }
+      for(let c=0;c<k;c++){ if(n[c]>0) centers[c]={x:sx[c]/n[c],y:sy[c]/n[c]}; }
+      round++;
+      converged=(changed===0);
+      return changed;
+    }
+    function wcssNow(){
+      let w=0;
+      for(let i=0;i<pts.length;i++){ if(assign[i]<0) continue; const c=centers[assign[i]]; w+=(pts[i].x-c.x)**2+(pts[i].y-c.y)**2; }
+      return w;
+    }
+    function render(lastChanged){
+      const cP=dotG.children;
+      for(let i=0;i<pts.length;i++){
+        cP[i].setAttribute("cx",DX(pts[i].x));cP[i].setAttribute("cy",DY(pts[i].y));
+        cP[i].setAttribute("fill", assign[i]<0 ? css("--panel-ink-soft") : css(CLUS_COL[assign[i]]));
+      }
+      const cG=centerG.children;
+      for(let c=0;c<6;c++){
+        const g=cG[c];
+        if(c<k){
+          g.setAttribute("opacity",1);
+          const circ=g.children[0]; circ.setAttribute("cx",DX(centers[c].x));circ.setAttribute("cy",DY(centers[c].y));circ.setAttribute("stroke",css(CLUS_COL[c]));
+          const l1=g.children[1]; l1.setAttribute("x1",DX(centers[c].x)-12);l1.setAttribute("y1",DY(centers[c].y));l1.setAttribute("x2",DX(centers[c].x)+12);l1.setAttribute("y2",DY(centers[c].y));l1.setAttribute("stroke",css(CLUS_COL[c]));
+          const l2=g.children[2]; l2.setAttribute("x1",DX(centers[c].x));l2.setAttribute("y1",DY(centers[c].y)-12);l2.setAttribute("x2",DX(centers[c].x));l2.setAttribute("y2",DY(centers[c].y)+12);l2.setAttribute("stroke",css(CLUS_COL[c]));l2.removeAttribute("transform");
+        } else { g.setAttribute("opacity",0); }
+      }
+      readout(ro,[
+        ["k",String(k)],
+        ["round",String(round)],
+        ["reassigned this round", lastChanged===undefined?"—":String(lastChanged), lastChanged>0?"warn":"teal"],
+        ["WCSS", round>0?fmt(wcssNow(),1):"—"],
+        ["converged", converged?"yes":"not yet", converged?"teal":""]
+      ]);
+    }
+    kBtns.addEventListener("click",function(ev){
+      const b=ev.target.closest("button"); if(!b) return;
+      [...kBtns.children].forEach(function(x){x.setAttribute("aria-pressed", x===b?"true":"false");});
+      k=+b.dataset.k; initCenters(); render();
+    });
+    stepBtn.addEventListener("click",function(){ if(converged) return; const c=oneRound(); render(c); });
+    runBtn.addEventListener("click",function(){
+      let guard=0;
+      while(!converged && guard<30){ oneRound(); guard++; }
+      render(0);
+    });
+    reinitBtn.addEventListener("click",function(){ seed=(seed*1664525+1013904223)>>>0; initCenters(); render(); });
+
+    initCenters(); build(); render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I2 · CONVEXITY BREAKER (half-moons)
+  ================================================================ */
+  (function moons(){
+    const svg=document.getElementById("moons-svg");
+    const kIn=document.getElementById("moons-k"), kV=document.getElementById("moons-k-v");
+    const ro=document.getElementById("moons-readout");
+    const P={x0:60,x1:860,y0:30,y1:400};
+    const rnd=mulberry32(6402);
+    const pts=[]; const NPM=26;
+    for(let i=0;i<NPM;i++){
+      const t=Math.PI*i/(NPM-1);
+      pts.push({x:5+3.6*Math.cos(t)+gaussFrom(rnd)*0.18, y:5.3+3.2*Math.sin(t)+gaussFrom(rnd)*0.18, moon:0});
+    }
+    for(let i=0;i<NPM;i++){
+      const t=Math.PI*i/(NPM-1);
+      pts.push({x:5+3.6*(1-Math.cos(t))+gaussFrom(rnd)*0.18, y:5.0-3.2*Math.sin(t)+1.6+gaussFrom(rnd)*0.18, moon:1});
+    }
+    const DX=v=>P.x0+v/10*(P.x1-P.x0), DY=v=>P.y1-v/10*(P.y1-P.y0);
+
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      dotG=el("g",{});svg.appendChild(dotG);
+      pts.forEach(function(){ dotG.appendChild(el("circle",{r:5.5,stroke:css("--panel"),"stroke-width":1.6})); });
+    }
+    let dotG;
+
+    function render(){
+      const k=+kIn.value; kV.textContent=k;
+      const res=miniKMeans(pts,k,4242,6,25);
+      const cP=dotG.children;
+      for(let i=0;i<pts.length;i++){
+        cP[i].setAttribute("cx",DX(pts[i].x));cP[i].setAttribute("cy",DY(pts[i].y));
+        cP[i].setAttribute("fill",css(CLUS_COL[res.assign[i]%6]));
+        cP[i].setAttribute("stroke",pts[i].moon===0?css("--panel-ink"):css("--panel"));
+        cP[i].setAttribute("stroke-width",pts[i].moon===0?2.4:1.2);
+      }
+      const piecesFor=function(moonId){ const s=new Set(); for(let i=0;i<pts.length;i++){ if(pts[i].moon===moonId) s.add(res.assign[i]); } return s.size; };
+      const pA=piecesFor(0), pB=piecesFor(1);
+      readout(ro,[
+        ["k",String(k)],
+        ["moon A (thick outline) split into","("+pA+") predicted cluster"+(pA===1?"":"s"), pA>1?"warn":""],
+        ["moon B split into","("+pB+") predicted cluster"+(pB===1?"":"s"), pB>1?"warn":""],
+        ["verdict", (pA>1||pB>1||k===2)?"shape not recovered":"still not the true crescents", "warn"]
+      ]);
+    }
+    kIn.addEventListener("input",render);
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I3 · K & WCSS (ELBOW)
+  ================================================================ */
+  (function elbow(){
+    const svg=document.getElementById("elbow-svg");
+    const kIn=document.getElementById("elbow-k"), kV=document.getElementById("elbow-k-v");
+    const ro=document.getElementById("elbow-readout");
+    const L={x0:40,x1:430,y0:30,y1:400};
+    const R={x0:500,x1:880,y0:30,y1:340};
+    const pts=makeBlobs(7373,[{c:[2.4,7.4],n:14,sd:0.85},{c:[7.6,7.6],n:14,sd:0.85},{c:[2.6,2.4],n:14,sd:0.85},{c:[7.4,2.6],n:14,sd:0.85}]);
+    const DXL=v=>L.x0+v/10*(L.x1-L.x0), DYL=v=>L.y1-v/10*(L.y1-L.y0);
+    const KMAX=8;
+    let wcssCurve=[];
+    for(let k=1;k<=KMAX;k++){ wcssCurve.push(miniKMeans(pts,k,8181,5,20).wcss); }
+    let elbowK=2,best=-1;
+    { const y0v=wcssCurve[0], y1v=wcssCurve[KMAX-1], den=Math.hypot(KMAX-1, y1v-y0v)||1;
+      for(let i=0;i<KMAX;i++){ const dist=Math.abs((y1v-y0v)*i - (KMAX-1)*(wcssCurve[i]-y0v))/den; if(dist>best){best=dist;elbowK=i+1;} } }
+
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:L.x0,y:L.y0,width:L.x1-L.x0,height:L.y1-L.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      dotG=el("g",{});svg.appendChild(dotG);
+      centerG=el("g",{fill:"none","stroke-width":2.5});svg.appendChild(centerG);
+      pts.forEach(function(){ dotG.appendChild(el("circle",{r:5})); });
+      for(let c=0;c<8;c++) centerG.appendChild(el("circle",{r:9,opacity:0}));
+
+      svg.appendChild(el("line",{x1:R.x0,y1:R.y1,x2:R.x1,y2:R.y1,stroke:css("--panel-grid"),"stroke-width":1}));
+      svg.appendChild(el("line",{x1:R.x0,y1:R.y0,x2:R.x0,y2:R.y1,stroke:css("--panel-grid"),"stroke-width":1}));
+      const t1=el("text",{x:R.x0,y:R.y0-10,"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});t1.textContent="WCSS vs k";svg.appendChild(t1);
+      curvePath=el("path",{fill:"none",stroke:css("--panel-ink"),"stroke-width":2});svg.appendChild(curvePath);
+      elbowLine=el("line",{stroke:css("--bronze"),"stroke-width":1,"stroke-dasharray":"4 4"});svg.appendChild(elbowLine);
+      elbowLbl=el("text",{"font-family":"IBM Plex Mono, monospace","font-size":10,fill:css("--bronze")});elbowLbl.textContent="elbow";svg.appendChild(elbowLbl);
+      curMarker=el("circle",{r:4.5,fill:css("--teal")});svg.appendChild(curMarker);
+      for(let k=1;k<=KMAX;k++){
+        const x=R.x0+(k-1)/(KMAX-1)*(R.x1-R.x0);
+        const t=el("text",{x:x,y:R.y1+18,"text-anchor":"middle","font-family":"IBM Plex Mono, monospace","font-size":10,fill:css("--panel-ink-soft")});t.textContent=k;svg.appendChild(t);
+      }
+    }
+    let dotG,centerG,curvePath,elbowLine,elbowLbl,curMarker;
+
+    function render(){
+      const k=+kIn.value; kV.textContent=k;
+      const res=miniKMeans(pts,k,8181,6,25);
+      const cP=dotG.children;
+      for(let i=0;i<pts.length;i++){
+        cP[i].setAttribute("cx",DXL(pts[i].x));cP[i].setAttribute("cy",DYL(pts[i].y));
+        cP[i].setAttribute("fill",css(CLUS_COL[res.assign[i]%6]));
+      }
+      const cC=centerG.children;
+      for(let c=0;c<8;c++){
+        if(c<k){ cC[c].setAttribute("opacity",1); cC[c].setAttribute("cx",DXL(res.centers[c].x)); cC[c].setAttribute("cy",DYL(res.centers[c].y)); cC[c].setAttribute("stroke",css(CLUS_COL[c%6])); }
+        else cC[c].setAttribute("opacity",0);
+      }
+      const maxW=Math.max.apply(null,wcssCurve)*1.08;
+      const RX=kk=>R.x0+(kk-1)/(KMAX-1)*(R.x1-R.x0), RY=w=>R.y1-(w/maxW)*(R.y1-R.y0);
+      let d=""; for(let i=0;i<KMAX;i++){ d+=(i?"L":"M")+RX(i+1).toFixed(1)+" "+RY(wcssCurve[i]).toFixed(1)+" "; }
+      curvePath.setAttribute("d",d);
+      elbowLine.setAttribute("x1",RX(elbowK));elbowLine.setAttribute("y1",R.y0);elbowLine.setAttribute("x2",RX(elbowK));elbowLine.setAttribute("y2",R.y1);
+      elbowLbl.setAttribute("x",RX(elbowK)+4);elbowLbl.setAttribute("y",R.y0+12);
+      curMarker.setAttribute("cx",RX(k));curMarker.setAttribute("cy",RY(wcssCurve[k-1]));
+      const drop = k>1 ? Math.round(100*(1-wcssCurve[k-1]/wcssCurve[k-2])) : null;
+      readout(ro,[
+        ["k",String(k)],
+        ["WCSS",fmt(wcssCurve[k-1],1)],
+        ["drop from k−1", drop===null?"—":drop+"%"],
+        ["elbow at","k = "+elbowK,"teal"]
+      ]);
+    }
+    kIn.addEventListener("input",render);
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I4 · SILHOUETTE READER
+  ================================================================ */
+  (function silhouette(){
+    const svg=document.getElementById("sil-svg");
+    const kIn=document.getElementById("sil-k"), kV=document.getElementById("sil-k-v");
+    const ro=document.getElementById("sil-readout");
+    const P={x0:60,x1:640,y0:30,y1:430};
+    const G={cx:770,cy:230,r:90};
+    const pts=makeBlobs(7373,[{c:[2.4,7.4],n:14,sd:0.85},{c:[7.6,7.6],n:14,sd:0.85},{c:[2.6,2.4],n:14,sd:0.85},{c:[7.4,2.6],n:14,sd:0.85}]);
+    const DX=v=>P.x0+v/10*(P.x1-P.x0), DY=v=>P.y1-v/10*(P.y1-P.y0);
+    let sel=0, res=null;
+
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      alphaG=el("g",{stroke:css("--teal"),"stroke-width":1,opacity:.6});svg.appendChild(alphaG);
+      betaG=el("g",{stroke:css("--warn"),"stroke-width":1,opacity:.6});svg.appendChild(betaG);
+      dotG=el("g",{});svg.appendChild(dotG);
+      pts.forEach(function(){ dotG.appendChild(el("circle",{r:5.5,stroke:css("--panel"),"stroke-width":1})); });
+      selRing=el("circle",{r:9,fill:"none",stroke:css("--panel-ink"),"stroke-width":2.2});svg.appendChild(selRing);
+
+      // gauge
+      svg.appendChild(el("text",{x:G.cx,y:G.cy-G.r-16,"text-anchor":"middle","font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")})).textContent="silhouette of selected point";
+      gaugeBg=el("path",{fill:"none",stroke:css("--panel-grid"),"stroke-width":14,"stroke-linecap":"round"});svg.appendChild(gaugeBg);
+      gaugeFg=el("path",{fill:"none",stroke:css("--teal"),"stroke-width":14,"stroke-linecap":"round"});svg.appendChild(gaugeFg);
+      gaugeTxt=el("text",{x:G.cx,y:G.cy+8,"text-anchor":"middle","font-family":"IBM Plex Mono, monospace","font-size":22,fill:css("--panel-ink")});svg.appendChild(gaugeTxt);
+      const a0=Math.PI, a1=2*Math.PI;
+      gaugeBg.setAttribute("d",arcPath(G.cx,G.cy,G.r,a0,a1));
+    }
+    let alphaG,betaG,dotG,selRing,gaugeBg,gaugeFg,gaugeTxt;
+    function arcPath(cx,cy,r,a0,a1){
+      const x0=cx+r*Math.cos(a0), y0=cy+r*Math.sin(a0), x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+      const large=(a1-a0)>Math.PI?1:0;
+      return "M "+x0+" "+y0+" A "+r+" "+r+" 0 "+large+" 1 "+x1+" "+y1;
+    }
+
+    function computeSilhouette(i){
+      const own=res.assign[i];
+      let sumA=0,cA=0;
+      for(let j=0;j<pts.length;j++){ if(j!==i && res.assign[j]===own){ sumA+=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y); cA++; } }
+      const alpha = cA>0 ? sumA/cA : 0;
+      const k=res.centers.length;
+      let bestBeta=Infinity;
+      for(let c=0;c<k;c++){
+        if(c===own) continue;
+        let sumB=0,cB=0;
+        for(let j=0;j<pts.length;j++){ if(res.assign[j]===c){ sumB+=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y); cB++; } }
+        if(cB>0){ const m=sumB/cB; if(m<bestBeta) bestBeta=m; }
+      }
+      const beta = isFinite(bestBeta) ? bestBeta : alpha;
+      const s = (Math.max(alpha,beta)>0) ? (beta-alpha)/Math.max(alpha,beta) : 0;
+      return {alpha:alpha,beta:beta,s:s,own:own};
+    }
+
+    function render(){
+      const k=+kIn.value; kV.textContent=k;
+      res=miniKMeans(pts,k,8181,6,25);
+      if(sel>=pts.length) sel=0;
+      const cP=dotG.children;
+      for(let i=0;i<pts.length;i++){
+        cP[i].setAttribute("cx",DX(pts[i].x));cP[i].setAttribute("cy",DY(pts[i].y));
+        cP[i].setAttribute("fill",css(CLUS_COL[res.assign[i]%6]));
+      }
+      const info=computeSilhouette(sel);
+      alphaG.innerHTML=""; betaG.innerHTML="";
+      for(let j=0;j<pts.length;j++){
+        if(j===sel) continue;
+        if(res.assign[j]===info.own){ alphaG.appendChild(el("line",{x1:DX(pts[sel].x),y1:DY(pts[sel].y),x2:DX(pts[j].x),y2:DY(pts[j].y)})); }
+      }
+      // nearest-other-cluster id
+      let bestC=-1,bestM=Infinity;
+      for(let c=0;c<res.centers.length;c++){ if(c===info.own) continue; const d=Math.hypot(pts[sel].x-res.centers[c].x,pts[sel].y-res.centers[c].y); if(d<bestM){bestM=d;bestC=c;} }
+      for(let j=0;j<pts.length;j++){ if(res.assign[j]===bestC){ betaG.appendChild(el("line",{x1:DX(pts[sel].x),y1:DY(pts[sel].y),x2:DX(pts[j].x),y2:DY(pts[j].y)})); } }
+      selRing.setAttribute("cx",DX(pts[sel].x));selRing.setAttribute("cy",DY(pts[sel].y));
+
+      const a0=Math.PI, frac=(info.s+1)/2, a1=a0+frac*Math.PI;
+      gaugeFg.setAttribute("d",arcPath(G.cx,G.cy,G.r,a0,a1));
+      gaugeFg.setAttribute("stroke", info.s>0.3?css("--teal"):(info.s<0?css("--warn"):css("--panel-ink-soft")));
+      gaugeTxt.textContent=fmt(info.s,2);
+
+      let sumAll=0; for(let i=0;i<pts.length;i++) sumAll+=computeSilhouette(i).s;
+      readout(ro,[
+        ["k",String(k)],
+        ["selected point's α (cohesion)",fmt(info.alpha,2),"teal"],
+        ["selected point's β (separation)",fmt(info.beta,2),"warn"],
+        ["silhouette s",fmt(info.s,2)],
+        ["average silhouette, all points",fmt(sumAll/pts.length,2)]
+      ]);
+    }
+    dragSVG(svg,function(p,isDown){
+      if(!isDown) return;
+      let bd=Infinity,bi=sel;
+      for(let i=0;i<pts.length;i++){
+        const dx=DX(pts[i].x)-p[0], dy=DY(pts[i].y)-p[1], d=dx*dx+dy*dy;
+        if(d<bd){bd=d;bi=i;}
+      }
+      sel=bi; render();
+    });
+    kIn.addEventListener("input",render);
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+})();
+</script>
+
+
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"The chain",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["The algorithm", "What it gives", "Choosing k"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("chain");
+})();
+</script>
+</body>
+</html>

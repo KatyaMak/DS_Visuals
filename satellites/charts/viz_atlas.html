@@ -649,7 +649,7 @@ sns.pairplot(df[['col1', 'col2', 'col3']])
 
 # KDE on diagonal instead of histogram
 sns.pairplot(df, diag_kind='kde')`,
-    params: [['hue=','color all panels by a categorical column'],['diag_kind=','\'hist\' (default) or \'kde\' — diagonal panels'],['kind=','\'scatter\' (default), \'kde\', \'hist\', \'reg\' — off-diagonal'],['vars=','list of columns to include (subset)'],['corner=True','show only lower triangle']]
+    params: [['hue=','color all panels by a categorical column'],['diag_kind=','\'hist\' (default) or \'kde\' — diagonal panels'],['kind=','\'scatter\' (default), \'kde\', \'hist\', \'reg\' — off-diagonal'],['vars=','list of columns to include (subset)'],['corner=True','show only lower triangle'],['diag_kws={"common_norm": False}','fixes smaller groups looking artificially flatter on the diagonal — fair shape comparison regardless of group size']]
   },
   corr: {
     title: 'Correlation Plot',
@@ -706,5 +706,17 @@ function handleOverlayClick(e) {
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
 </script>
+
+<!-- back to the front page: same button on every satellite -->
+<style>
+  .back-home{position:fixed;left:1rem;bottom:1rem;z-index:4;padding:.55rem 1rem;border-radius:999px;
+    font:500 13px/1.2 "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.04em;text-decoration:none;
+    background:#F7F1E2;color:#7A4E22;border:1px solid #A66E33;box-shadow:0 4px 14px rgba(44,35,24,.22);}
+  .back-home:hover{background:#7A4E22;color:#F7F1E2;}
+  .back-home:focus-visible{outline:2px solid #2F7D6B;outline-offset:2px;}
+  @media screen{body{padding-bottom:5rem;}}
+  @media print{.back-home{display:none;}}
+</style>
+<a class="back-home" href="../../index.html">&larr; DS Visuals</a>
 </body>
 </html>

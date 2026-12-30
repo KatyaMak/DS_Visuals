@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of k-NN</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of k-NN      │
+  │  Siblings: PCA (done) · DBSCAN · Decision Trees · Naive Bayes · …    │
+  │  Shell kept identical to universe_pca.html: token block, masthead,   │
+  │  galaxy strip, section vocabulary, .instrument, footer.              │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6;          /* warm parchment — daytime ground */
+    --surface:#F1EAD8;
+    --surface-2:#F7F1E2;
+    --ink:#2C2318;
+    --ink-soft:#6E5C46;
+    --ink-faint:#94826A;
+    --bronze:#A66E33;       /* primary accent · class A / "near" */
+    --bronze-deep:#7A4E22;
+    --teal:#2F7D6B;         /* second accent · class B / "the other" */
+    --teal-deep:#1F5A4C;
+    --sky:#DCE9F0;          /* a breath of cool — mastheads, nav, hairlines */
+    --sky-soft:#E9F1F6;
+    --sky-line:#AEC8D6;
+    --rule:#C6A97C;
+    --rule-soft:#DAC49E;
+    --panel:#231B0E;        /* instrument canvas — a night window */
+    --panel-2:#2E2413;
+    --panel-grid:#463819;
+    --panel-ink:#ECD9AC;
+    --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14);
+    --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410;         /* Alchemist night, for free */
+      --surface:#221C13;
+      --surface-2:#2B2318;
+      --ink:#EFE6D2;
+      --ink-soft:#C6B594;
+      --ink-faint:#8E7C60;
+      --bronze:#D89B55;
+      --bronze-deep:#E7B87A;
+      --teal:#5FB6A0;
+      --teal-deep:#8BCBBA;
+      --sky:#22303A;
+      --sky-soft:#1B2831;
+      --sky-line:#3B5866;
+      --rule:#5A4526;
+      --rule-soft:#463619;
+      --panel:#0D0A05;
+      --panel-2:#161005;
+      --panel-grid:#382C18;
+      --panel-ink:#ECD9AC;
+      --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45);
+      --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{
+    font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);
+    text-wrap:balance;margin-bottom:.4rem;
+  }
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;
+  }
+  p{margin-bottom:1rem;}
+  p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;}
+  strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--sky-line);
+    background:
+      linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{
+    font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);
+    font-style:italic;max-width:32rem;
+  }
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{
+    font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);
+    padding-left:.7rem;font-style:italic;
+  }
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:var(--rule);outline-offset:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{position:relative;overflow:hidden;border-top:1px solid var(--sky-line);background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);padding:2.4rem 0 2.8rem;}
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <span class="chip here">k-NN</span> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <a class="chip" href="universe_trees.html">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <a class="chip" href="universe_ensembles.html" data-galaxy="ensembles">Ensembles</a> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation &amp; Regression Metrics</a> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 1 · Lesson 3</span>
+    <h1>The Galaxy of k-NN</h1>
+    <p class="ess">k-NN predicts a new point by finding the <span class="key">k closest labelled points</span> and copying them — vote for a class, average for a number. There is no model; the training data <em>is</em> the model.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= THE CHAIN ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The chain — a simple rule and its consequences</span>
+    <h2>From “look nearby” to a working method</h2>
+    <p>Fourteen steps in three acts. The rule itself is four lines. Everything after it is a
+      question the rule leaves open — how to measure “close,” how many neighbours, how to know it
+      works, and where it quietly breaks.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <!-- ACT I -->
+    <div class="act-head reveal">
+      <span class="k">Act I</span>
+      <h3>The rule</h3>
+      <p class="q">This is the entire algorithm. If you can run it by hand on five points, you
+        have Act&nbsp;I.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>Every point carries an answer</h4><p>Each training point is a position plus an answer: a <strong>class</strong> (classification) or a <strong>number</strong> (regression). Same algorithm either way.</p><p class="forces"><b>Opens</b> &nbsp;To find the nearest points we need a meaning for “near.”</p></div>
+
+      <div class="node reveal"><span class="num">2</span><h4>“Close” needs a distance</h4><p>The default is <em>Euclidean</em> distance: square each axis difference, add, take the root. Pythagoras in any number of dimensions.</p><p class="forces"><b>Opens</b> &nbsp;Given a distance, how do we predict?</p></div>
+
+      <div class="node reveal"><span class="num">3</span><h4>Rank everyone, keep the k nearest</h4><p>Measure the new point’s distance to <em>every</em> training point, sort, keep the first <em>k</em>. Only those get a say.</p><p class="forces"><b>Opens</b> &nbsp;Combine k answers into one.</p><a class="try" href="#i-vote">try it · Neighbourhood vote</a></div>
+
+      <div class="node reveal"><span class="num">4</span><h4>Vote, or average</h4><p>Classification: the <em>majority vote</em>. Regression: the <em>average</em>. That is the whole method.</p><p class="forces"><b>Opens</b> &nbsp;Notice: no training happened.</p></div>
+
+      <div class="node reveal"><span class="num">5</span><h4>The data is the model</h4><p>k-NN is <em>lazy</em>: nothing is fitted ahead of time, all the work happens at prediction. Linear regression is the opposite.</p><p class="forces"><b>Opens</b> &nbsp;If k is the only dial, everything rides on it.</p></div>
+    </div>
+
+    <!-- ACT II -->
+    <div class="act-head reveal">
+      <span class="k">Act II</span>
+      <h3>The choices the rule forces</h3>
+      <p class="q">k-NN has almost no assumptions — which means almost every decision is left to
+        you. Five of them.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">6</span><h4>Choosing k: bias vs variance</h4><p><strong>Small k</strong>: a jagged boundary that chases single points (high variance). <strong>Large k</strong>: smooth, but blurs real boundaries (high bias).</p><p class="forces"><b>Opens</b> &nbsp;Some values of k can’t even decide.</p><figure>
+          <svg viewBox="0 0 620 210" role="img" aria-label="A U-shaped test-error curve against k: high on the left (overfitting), dips to a sweet spot in the middle, rises on the right (underfitting). Training error falls steadily toward k equals 1.">
+            <g transform="translate(46,16)">
+              <line x1="0" y1="0" x2="0" y2="150" stroke="var(--rule)" stroke-width="1"/>
+              <line x1="0" y1="150" x2="540" y2="150" stroke="var(--rule)" stroke-width="1"/>
+              <text x="-8" y="8" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-faint)">error</text>
+              <text x="540" y="168" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-faint)">k  (large →)</text>
+              <text x="6" y="168" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-faint)">k = 1</text>
+              <path d="M6 26 C 90 120, 150 138, 250 138 C 360 138, 460 96, 534 40" fill="none" stroke="var(--bronze)" stroke-width="2.5"/>
+              <text x="360" y="118" font-family="EB Garamond, serif" font-size="12" fill="var(--bronze-deep)">test error</text>
+              <path d="M6 148 C 120 138, 300 118, 534 86" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="5 4"/>
+              <text x="352" y="150" font-family="EB Garamond, serif" font-size="12" fill="var(--teal-deep)">training error</text>
+              <line x1="250" y1="138" x2="250" y2="150" stroke="var(--ink-faint)" stroke-width="1"/>
+              <circle cx="250" cy="138" r="3.5" fill="var(--bronze-deep)"/>
+              <text x="250" y="196" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">sweet spot — cross-validation finds this</text>
+              <text x="40" y="196" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-faint)">overfit</text>
+              <text x="500" y="196" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-faint)">underfit</text>
+            </g>
+          </svg>
+          <figcaption>Training error keeps falling toward k = 1 (pure memorisation). Test error is
+            U-shaped — its bottom is the k you want.</figcaption>
+        </figure><a class="try" href="#i-boundary">try it · Boundary vs k</a></div>
+
+      <div class="node teal reveal"><span class="num">7</span><h4>k and ties</h4><p>With 2 classes an <strong>even k</strong> can split evenly, so use odd k. Averaging in regression never ties.</p><p class="forces"><b>Opens</b> &nbsp;Odd k avoids ties; it doesn’t say <em>which</em> odd k.</p></div>
+
+      <div class="node teal reveal"><span class="num">8</span><h4>k is tuned, not guessed</h4><p>Try a range of k on held-out data and take the one with the lowest error: the bottom of the U. Cross-validation does this properly.</p><p class="forces"><b>Opens</b> &nbsp;Tuning assumes distances are meaningful. Are they?</p><a class="try" href="#i-errork">try it · Error vs k</a></div>
+
+      <div class="node teal reveal"><span class="num">9</span><h4>Scaling is not optional</h4><p>A feature with a big numeric range buries the others. <strong>Standardise first</strong> so one unit means the same on every axis.</p><p class="forces"><b>Opens</b> &nbsp;Even scaled, plain voting has a blind spot.</p><a class="try" href="#i-scaling">try it · Scaling changes the answer</a></div>
+
+      <div class="node teal reveal"><span class="num">10</span><h4>Distance-weighted voting</h4><p>Closer neighbours count more. It helps with imbalanced classes and allows a larger k. Cost: one very close, mislabelled point can hijack the vote.</p><p class="forces"><b>Opens</b> &nbsp;Every choice assumed we can tell whether it worked.</p></div>
+    </div>
+
+    <!-- ACT III -->
+    <div class="act-head reveal">
+      <span class="k">Act III</span>
+      <h3>Judging it, and where it breaks</h3>
+      <p class="q">The method is easy. Knowing when to trust it is the harder half.</p>
+    </div>
+
+    <div class="chain">
+      <div class="node reveal"><span class="num">11</span><h4>Judge it on held-out data</h4><p>Split roughly 80% training (the pool to search) and 20% test. Predict the test answers, then unmask and compare. More in Module 10.</p><p class="forces"><b>Opens</b> &nbsp;Compare how? It depends on the task.</p></div>
+
+      <div class="node reveal"><span class="num">12</span><h4>Metrics: votes vs numbers</h4><p>Classification: precision, recall, F1 (Module 11). Regression: <code>MAE</code> and <code>RMSE</code>; squaring makes RMSE punish a few large misses.</p><p class="forces"><b>Opens</b> &nbsp;Both assume the right neighbours were found.</p></div>
+
+      <div class="node reveal"><span class="num">13</span><h4>The curse of dimensionality</h4><p>Add dimensions and points spread out: everything is roughly far from everything, so “nearest” loses meaning. PCA exists to reduce this.</p><p class="forces"><b>Opens</b> &nbsp;It’s worse if some dimensions are useless.</p><a class="try" href="#thread-pca">see · The Galaxy of PCA</a></div>
+
+      <div class="node reveal"><span class="num">14</span><h4>Irrelevant features add noise</h4><p>Distance sums over <em>all</em> axes, so a useless feature adds noise to every measurement. Feature selection and tuning k fix different stages.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Four things to turn with your hands</h2>
+    <p>Each is wired to a link in the chain. Drag the query point, move <em>k</em>, watch the
+      prediction and the error respond.</p>
+  </div>
+
+  <div class="wrap">
+
+    <!-- I1 · NEIGHBOURHOOD VOTE -->
+    <div class="instrument" id="i-vote">
+      <header>
+        <span class="tag">Links 1–5 · the whole algorithm</span>
+        <h3>Neighbourhood vote</h3>
+        <p>Drag the hollow query point. Its k nearest neighbours are ringed and vote; the query takes the winning class. Try an even k in the contested zone to see a tie.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="vote-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A scatter of two classes of points with a draggable query point; its k nearest neighbours are ringed and connected, and a circle shows the neighbourhood radius."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="vote-k">k (neighbours consulted) <b><span id="vote-k-v">5</span></b></label>
+          <input type="range" id="vote-k" min="1" max="12" value="5" step="1" /></div>
+      </div>
+      <div class="presets" id="vote-presets">
+        <button type="button" data-q="5,5">query: contested zone</button>
+        <button type="button" data-q="3,6.6">query: deep in class A</button>
+        <button type="button" data-q="7,3.4">query: deep in class B</button>
+      </div>
+      <div class="readout" id="vote-readout"></div>
+    </div>
+
+    <!-- I2 · BOUNDARY VS K -->
+    <div class="instrument" id="i-boundary">
+      <header>
+        <span class="tag">Link 6 · k trades bias against variance</span>
+        <h3>Boundary vs k</h3>
+        <p>The shaded map is what k-NN predicts everywhere. Small k: jagged. Large k: smooth but blunt. Flip labels to noise and watch small k chase them.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="bnd-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A decision-boundary map for k-NN over a two-class scatter, updating as k changes."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="bnd-k">k <b><span id="bnd-k-v">1</span></b></label>
+          <input type="range" id="bnd-k" min="1" max="21" value="1" step="2" /></div>
+        <button class="btn" id="bnd-noise" type="button" aria-pressed="false">flip 3 labels → noise</button>
+      </div>
+      <div class="readout" id="bnd-readout"></div>
+    </div>
+
+    <!-- I3 · SCALING -->
+    <div class="instrument" id="i-scaling">
+      <header>
+        <span class="tag">Link 9 · scaling is not optional</span>
+        <h3>Scaling changes the answer</h3>
+        <p>Two features on ranges 0–10 and 0–1000. Switch between raw and standardised distance and watch the five nearest neighbours change. Hollow squares mark the other metric’s picks.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="scl-svg" viewBox="0 0 920 430" role="img"
+        aria-label="A two-class scatter in standardised coordinates; the five nearest neighbours to a query point are shown for the currently selected distance metric."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>distance metric</label>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn" id="scl-raw" type="button" aria-pressed="true">raw units</button>
+            <button class="btn" id="scl-std" type="button" aria-pressed="false">standardised</button>
+          </div>
+        </div>
+      </div>
+      <div class="presets" id="scl-presets">
+        <button type="button" data-q="0,0">query: centre</button>
+        <button type="button" data-q="0.6,-0.4">query: upper mass</button>
+        <button type="button" data-q="-0.7,0.5">query: lower mass</button>
+      </div>
+      <div class="readout" id="scl-readout"></div>
+    </div>
+
+    <!-- I4 · ERROR VS K -->
+    <div class="instrument" id="i-errork">
+      <header>
+        <span class="tag">Links 6 &amp; 8 · the U-curve, for real</span>
+        <h3>Error vs k</h3>
+        <p>A smooth curve plus noise. For each k, training and test error are plotted. Raise the noise and watch the best k shift.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="err-svg" viewBox="0 0 920 400" role="img"
+        aria-label="Two curves versus k: training error rising from near zero, and a U-shaped test error, with the current k and the best k marked."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="err-k">k <b><span id="err-k-v">5</span></b></label>
+          <input type="range" id="err-k" min="1" max="20" value="5" step="1" /></div>
+        <div class="ctl teal"><label for="err-noise">noise σ <b><span id="err-noise-v">1.0</span></b></label>
+          <input type="range" id="err-noise" min="0.2" max="2.5" value="1.0" step="0.1" /></div>
+        <button class="btn" id="err-resample" type="button">resample</button>
+      </div>
+      <div class="readout" id="err-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The distance toolbox</span>
+    <h2>Five ideas underneath the word “near”</h2>
+    <p>k-NN’s only real machinery is distance. These five are the whole of it — and the last three
+      are why the 2105 vector material keeps showing up.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="30" y1="70" x2="150" y2="70" stroke="var(--ink-faint)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="150" y1="70" x2="150" y2="24" stroke="var(--ink-faint)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="30" y1="70" x2="150" y2="24" stroke="var(--bronze)" stroke-width="2.5"/>
+          <circle cx="30" cy="70" r="3" fill="var(--teal)"/><circle cx="150" cy="24" r="3" fill="var(--bronze-deep)"/>
+          <text x="86" y="84" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">Δx</text>
+          <text x="156" y="50" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">Δy</text>
+        </svg>
+        <h4>Euclidean distance</h4>
+        <span class="f">d = √Σ (aᵢ − bᵢ)²</span>
+        <p>Straight-line gap: Pythagoras, one term per axis.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="24" y1="76" x2="120" y2="30" stroke="var(--teal)" stroke-width="2.5"/>
+          <line x1="24" y1="76" x2="170" y2="60" stroke="var(--bronze)" stroke-width="2.5"/>
+          <line x1="120" y1="30" x2="170" y2="60" stroke="var(--bronze-deep)" stroke-width="2.5"/>
+          <text x="128" y="40" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--bronze-deep)">a − b</text>
+        </svg>
+        <h4>Distance = norm of the difference</h4>
+        <span class="f">d(a, b) = ‖a − b‖</span>
+        <p>Subtract the position vectors, then take the length of what is left.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="12" y="40" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--ink)">‖a−b‖²</text>
+          <text x="12" y="62" font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--bronze-deep)">= ‖a‖² − 2(a·b) + ‖b‖²</text>
+        </svg>
+        <h4>The dot product lives inside it</h4>
+        <span class="f">expand the squared norm</span>
+        <p>‖a−b‖² contains a·b, so libraries get all pairwise distances from dot products.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <line x1="20" y1="60" x2="180" y2="60" stroke="var(--ink-faint)" stroke-width="1"/>
+          <line x1="100" y1="52" x2="100" y2="68" stroke="var(--ink-faint)" stroke-width="1"/>
+          <circle cx="66" cy="60" r="3.5" fill="var(--bronze)"/><circle cx="120" cy="60" r="3.5" fill="var(--bronze)"/><circle cx="150" cy="60" r="3.5" fill="var(--bronze)"/>
+          <text x="92" y="82" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-soft)">mean 0, sd 1</text>
+        </svg>
+        <h4>Standardise</h4>
+        <span class="f">z = (x − mean) / sd</span>
+        <p>Rescale so one unit is one standard deviation. No axis wins by having bigger numbers.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <circle cx="45" cy="34" r="7" fill="var(--bronze)"/><circle cx="65" cy="30" r="7" fill="var(--bronze)"/><circle cx="55" cy="50" r="7" fill="var(--teal)"/>
+          <text x="88" y="30" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--bronze-deep)">vote → class</text>
+          <text x="88" y="58" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--teal-deep)">mean → value</text>
+        </svg>
+        <h4>Vote, or mean — the only fork</h4>
+        <span class="f">majority label · average value</span>
+        <p>Same search; the last step either counts labels or averages numbers.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Three places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Small, mechanical, and worth being able to do without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · A Euclidean distance by hand</h4>
+      <p>Difference on each axis, square, sum, root. Don’t forget the final square root.</p>
+      <div class="work">a = (2, 1),  b = (5, 5)
+Δ  = (5−2, 5−1) = (3, 4)
+d  = √(3² + 4²) = √25 = 5
+
+3-D:  a = (1, 0, 2),  b = (1, 4, 5)
+d  = √(0² + 4² + 3²) = √25 = 5</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · Run the vote — and spot the tie</h4>
+      <p>Given <em>k</em> and the neighbour labels in distance order, count and call it.</p>
+      <div class="work">neighbours (nearest → farthest):  B  G  G  B  G
+
+k = 1 → [B]                → B
+k = 2 → [B, G]             → TIE   (even k, 2 classes)
+k = 3 → [B, G, G]          → G
+k = 4 → [B, G, G, B]       → TIE
+k = 5 → [B, G, G, B, G]    → G     (3 G vs 2 B)</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · MAE vs RMSE on the same errors</h4>
+      <p>Same misses, two numbers. RMSE is always ≥ MAE, and one big error moves it far more.</p>
+      <div class="work">errors |Pᵢ − Qᵢ|:   2,  2,  2,  6
+
+MAE  = (2 + 2 + 2 + 6) / 4             = 3.0
+RMSE = √((4 + 4 + 4 + 36) / 4) = √13   ≈ 3.6
+                       ↑ the single 6 dominates the sum of squares</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>k-NN sits right on top of the 2105 vector material and right next to PCA.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · 2105 Math — vectors, dot product</span>
+        <h4>Distance is a norm; a dot product is inside it</h4>
+        <p>Euclidean distance is <code>‖a − b‖</code>, and expanding it produces dot-product terms: the 2105 vector material, applied to a whole dataset.</p>
+      </div>
+
+      <div class="thread" id="thread-pca">
+        <span class="dir">across to · The Galaxy of PCA</span>
+        <h4>PCA is the fix for k-NN’s worst enemy</h4>
+        <p>PCA reduces the curse of dimensionality, so “nearest” means similar again. Both need standardising first. <a href="universe_pca.html" data-galaxy="pca">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Decision Trees, M6</span>
+        <h4>The other non-parametric, dual-use method</h4>
+        <p>Trees also do classification and regression without distribution assumptions, but they do build a model.</p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">forward to · Model validation, M10</span>
+        <h4>Choosing k is a cross-validation problem</h4>
+        <p>You find the bottom of the U-curve with cross-validation. “Use odd k” only settles ties.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e));e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e));});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLASS_COL=["--bronze","--teal"];
+
+  function twoBlobs(seed,n,cA,cB,sd){
+    const rnd=mulberry32(seed), pts=[];
+    for(let i=0;i<n;i++){
+      const cls=i%2, c=cls?cB:cA;
+      pts.push({x:c[0]+gaussFrom(rnd)*sd, y:c[1]+gaussFrom(rnd)*sd, c:cls});
+    }
+    return pts;
+  }
+
+  /* ================================================================
+     I1 · NEIGHBOURHOOD VOTE
+  ================================================================ */
+  (function vote(){
+    const svg=document.getElementById("vote-svg");
+    const kIn=document.getElementById("vote-k"), kV=document.getElementById("vote-k-v");
+    const ro=document.getElementById("vote-readout");
+    const P={x0:60,x1:620,y0:30,y1:440};
+    const DX=v=>P.x0+v/10*(P.x1-P.x0);
+    const DY=v=>P.y1-v/10*(P.y1-P.y0);
+    const INV_X=px=>(px-P.x0)/(P.x1-P.x0)*10;
+    const INV_Y=py=>(P.y1-py)/(P.y1-P.y0)*10;
+    const pts=twoBlobs(4114,30,[3.6,6.2],[6.4,3.8],1.35);
+    let q={x:5,y:5};
+
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      for(let g=2;g<10;g+=2){
+        svg.appendChild(el("line",{x1:DX(g),y1:P.y0,x2:DX(g),y2:P.y1,stroke:css("--panel-grid"),"stroke-width":1,opacity:.35}));
+        svg.appendChild(el("line",{x1:P.x0,y1:DY(g),x2:P.x1,y2:DY(g),stroke:css("--panel-grid"),"stroke-width":1,opacity:.35}));
+      }
+      hood=el("circle",{fill:"none",stroke:css("--panel-ink-soft"),"stroke-width":1,"stroke-dasharray":"4 4",opacity:.7});svg.appendChild(hood);
+      linkG=el("g",{stroke:css("--panel-ink-soft"),"stroke-width":1,opacity:.55});svg.appendChild(linkG);
+      ringG=el("g",{fill:"none",stroke:css("--panel-ink"),"stroke-width":1.6});svg.appendChild(ringG);
+      dotG=el("g",{});svg.appendChild(dotG);
+      pts.forEach(function(p){
+        dotG.appendChild(el("circle",{cx:DX(p.x),cy:DY(p.y),r:5.5,fill:css(CLASS_COL[p.c]),stroke:css("--panel"),"stroke-width":1}));
+      });
+      qDot=el("circle",{r:8,"stroke-width":3});svg.appendChild(qDot);
+      const lg=el("g",{});svg.appendChild(lg);
+      lg.appendChild(el("circle",{cx:664,cy:52,r:6,fill:css("--bronze")}));
+      const t1=el("text",{x:678,y:56,"font-family":"IBM Plex Mono, monospace","font-size":12,fill:css("--panel-ink-soft")});t1.textContent="class A";lg.appendChild(t1);
+      lg.appendChild(el("circle",{cx:664,cy:76,r:6,fill:css("--teal")}));
+      const t2=el("text",{x:678,y:80,"font-family":"IBM Plex Mono, monospace","font-size":12,fill:css("--panel-ink-soft")});t2.textContent="class B";lg.appendChild(t2);
+      const t3=el("text",{x:648,y:112,"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});t3.textContent="drag the ring";lg.appendChild(t3);
+    }
+    let hood,linkG,ringG,dotG,qDot;
+
+    function render(){
+      const k=+kIn.value; kV.textContent=k;
+      const withd=pts.map(function(p){return {p:p,d:Math.hypot(p.x-q.x,p.y-q.y)};})
+        .sort(function(a,b){return a.d-b.d;});
+      const near=withd.slice(0,Math.min(k,pts.length));
+      let w=[0,0]; near.forEach(function(o){w[o.p.c]++;});
+      const pred=(w[0]===w[1])?-1:(w[0]>w[1]?0:1);
+      hood.setAttribute("cx",DX(q.x));hood.setAttribute("cy",DY(q.y));
+      hood.setAttribute("r",Math.max(2,near[near.length-1].d/10*(P.x1-P.x0)));
+      linkG.innerHTML=""; ringG.innerHTML="";
+      near.forEach(function(o){
+        linkG.appendChild(el("line",{x1:DX(q.x),y1:DY(q.y),x2:DX(o.p.x),y2:DY(o.p.y)}));
+        ringG.appendChild(el("circle",{cx:DX(o.p.x),cy:DY(o.p.y),r:8.5}));
+      });
+      qDot.setAttribute("cx",DX(q.x));qDot.setAttribute("cy",DY(q.y));
+      qDot.setAttribute("fill",pred===-1?css("--panel"):css(CLASS_COL[pred]));
+      qDot.setAttribute("stroke",css("--panel-ink"));
+      const even=(k%2===0);
+      readout(ro,[
+        ["k",String(k)],
+        ["class A votes",String(w[0])],
+        ["class B votes",String(w[1])],
+        ["prediction", pred===-1?"TIE — pick odd k":(pred===0?"CLASS A":"CLASS B"), pred===-1?"warn":(pred===1?"teal":"")],
+        ["even k?", even?"yes — tie possible":"no", even?"warn":""]
+      ]);
+    }
+    dragSVG(svg,function(p){
+      q.x=Math.max(0,Math.min(10,INV_X(p[0])));
+      q.y=Math.max(0,Math.min(10,INV_Y(p[1])));
+      render();
+    });
+    kIn.addEventListener("input",render);
+    document.getElementById("vote-presets").addEventListener("click",function(ev){
+      const b=ev.target.closest("button");if(!b)return;
+      const xy=b.dataset.q.split(",").map(Number); q.x=xy[0]; q.y=xy[1]; render();
+    });
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I2 · BOUNDARY VS K
+  ================================================================ */
+  (function boundary(){
+    const svg=document.getElementById("bnd-svg");
+    const kIn=document.getElementById("bnd-k"), kV=document.getElementById("bnd-k-v");
+    const noiseBtn=document.getElementById("bnd-noise");
+    const ro=document.getElementById("bnd-readout");
+    const P={x0:60,x1:620,y0:30,y1:440};
+    const DX=v=>P.x0+v/10*(P.x1-P.x0), DY=v=>P.y1-v/10*(P.y1-P.y0);
+    const base=twoBlobs(9027,30,[4.3,5.9],[5.7,4.1],1.9);
+    const flipIdx=[3,10,19,24];
+    let noise=false;
+    const NX=42, NY=31;
+
+    function pointSet(){
+      return base.map(function(p,i){
+        return (noise && flipIdx.indexOf(i)>=0) ? {x:p.x,y:p.y,c:1-p.c} : p;
+      });
+    }
+    function classifyAt(pts,gx,gy,k){
+      const d=pts.map(function(p){return {c:p.c,d:Math.hypot(p.x-gx,p.y-gy)};})
+        .sort(function(a,b){return a.d-b.d;});
+      let w=[0,0]; for(let i=0;i<Math.min(k,d.length);i++) w[d[i].c]++;
+      return w[0]>=w[1]?0:1;
+    }
+    function build(){
+      svg.innerHTML="";
+      cellG=el("g",{});svg.appendChild(cellG);
+      for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+        cellG.appendChild(el("rect",{
+          x:P.x0+i/NX*(P.x1-P.x0), y:P.y0+j/NY*(P.y1-P.y0),
+          width:(P.x1-P.x0)/NX+0.6, height:(P.y1-P.y0)/NY+0.6
+        }));
+      }
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      dotG=el("g",{});svg.appendChild(dotG);
+      const lg=el("g",{});svg.appendChild(lg);
+      lg.appendChild(el("circle",{cx:664,cy:52,r:6,fill:css("--bronze")}));
+      const t1=el("text",{x:678,y:56,"font-family":"IBM Plex Mono, monospace","font-size":12,fill:css("--panel-ink-soft")});t1.textContent="class A";lg.appendChild(t1);
+      lg.appendChild(el("circle",{cx:664,cy:76,r:6,fill:css("--teal")}));
+      const t2=el("text",{x:678,y:80,"font-family":"IBM Plex Mono, monospace","font-size":12,fill:css("--panel-ink-soft")});t2.textContent="class B";lg.appendChild(t2);
+    }
+    let cellG,dotG;
+
+    function render(){
+      const k=+kIn.value; kV.textContent=k;
+      noiseBtn.setAttribute("aria-pressed",noise?"true":"false");
+      const pts=pointSet();
+      const grid=[];
+      let rough=0;
+      const cells=cellG.children;
+      for(let j=0;j<NY;j++){
+        grid[j]=[];
+        for(let i=0;i<NX;i++){
+          const gx=(i+0.5)/NX*10, gy=10-(j+0.5)/NY*10;
+          const cl=classifyAt(pts,gx,gy,k);
+          grid[j][i]=cl;
+          const rect=cells[j*NX+i];
+          rect.setAttribute("fill",css(CLASS_COL[cl]));
+          rect.setAttribute("opacity",0.18);
+          if(i>0 && grid[j][i]!==grid[j][i-1]) rough++;
+          if(j>0 && grid[j][i]!==grid[j-1][i]) rough++;
+        }
+      }
+      dotG.innerHTML="";
+      pts.forEach(function(p){
+        dotG.appendChild(el("circle",{cx:DX(p.x),cy:DY(p.y),r:5,fill:css(CLASS_COL[p.c]),stroke:css("--panel"),"stroke-width":1.4}));
+      });
+      // wiggle factor: boundary transitions vs. a clean single split (~1.5·NY)
+      const wiggle=rough/(1.5*NY);
+      readout(ro,[
+        ["k",String(k)],
+        ["boundary wiggle",wiggle.toFixed(1)+"×"],
+        ["shape", wiggle>1.6?"jagged — chasing points":(wiggle>1.05?"a little uneven":"smooth"), wiggle>1.6?"warn":""],
+        ["noise labels", noise?"4 flipped":"none", noise?"warn":""]
+      ]);
+    }
+    kIn.addEventListener("input",render);
+    noiseBtn.addEventListener("click",function(){noise=!noise;render();});
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I3 · SCALING CHANGES THE ANSWER
+  ================================================================ */
+  (function scaling(){
+    const svg=document.getElementById("scl-svg");
+    const ro=document.getElementById("scl-readout");
+    const rawBtn=document.getElementById("scl-raw"), stdBtn=document.getElementById("scl-std");
+    const P={x0:70,x1:640,y0:30,y1:400};
+    const rnd=mulberry32(7731);
+    const raw=[];
+    for(let i=0;i<20;i++){
+      const cls=i%2;
+      const f1=(cls?6.2:3.8)+gaussFrom(rnd)*1.2;
+      const f2=200+rnd()*600;                     // f2 carries no class info
+      raw.push({f1:f1,f2:f2,c:cls});
+    }
+    const m1=raw.reduce(function(s,p){return s+p.f1;},0)/raw.length;
+    const m2=raw.reduce(function(s,p){return s+p.f2;},0)/raw.length;
+    const s1=Math.sqrt(raw.reduce(function(s,p){return s+(p.f1-m1)*(p.f1-m1);},0)/raw.length);
+    const s2=Math.sqrt(raw.reduce(function(s,p){return s+(p.f2-m2)*(p.f2-m2);},0)/raw.length);
+    raw.forEach(function(p){p.z1=(p.f1-m1)/s1; p.z2=(p.f2-m2)/s2;});
+    let metric="raw", q={z1:0,z2:0};
+    const K=5;
+    const DX=z=>P.x0+(z+2.6)/5.2*(P.x1-P.x0);
+    const DY=z=>P.y1-(z+2.6)/5.2*(P.y1-P.y0);
+    const INV_X=px=>(px-P.x0)/(P.x1-P.x0)*5.2-2.6;
+    const INV_Y=py=>(P.y1-py)/(P.y1-P.y0)*5.2-2.6;
+
+    function nearestSet(useStd){
+      const qf1=q.z1*s1+m1, qf2=q.z2*s2+m2;
+      const d=raw.map(function(p){
+        const dist = useStd ? Math.hypot(p.z1-q.z1, p.z2-q.z2)
+                            : Math.hypot(p.f1-qf1, p.f2-qf2);
+        return {p:p,d:dist};
+      });
+      d.sort(function(a,b){return a.d-b.d;});
+      return d.slice(0,K).map(function(o){return o.p;});
+    }
+    function predict(set){
+      let w=[0,0]; set.forEach(function(p){w[p.c]++;});
+      return w[0]===w[1]?-1:(w[0]>w[1]?0:1);
+    }
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("rect",{x:P.x0,y:P.y0,width:P.x1-P.x0,height:P.y1-P.y0,fill:"none",stroke:css("--panel-grid"),"stroke-width":1}));
+      svg.appendChild(el("line",{x1:DX(0),y1:P.y0,x2:DX(0),y2:P.y1,stroke:css("--panel-grid"),"stroke-width":1,opacity:.5}));
+      svg.appendChild(el("line",{x1:P.x0,y1:DY(0),x2:P.x1,y2:DY(0),stroke:css("--panel-grid"),"stroke-width":1,opacity:.5}));
+      const xl=el("text",{x:P.x1-6,y:P.y1-8,"text-anchor":"end","font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});xl.textContent="bill length (z)";svg.appendChild(xl);
+      const yl=el("text",{x:P.x0+6,y:P.y0+16,"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});yl.textContent="body mass (z)";svg.appendChild(yl);
+      otherG=el("g",{fill:"none",stroke:css("--panel-ink-soft"),"stroke-width":1.4,opacity:.85});svg.appendChild(otherG);
+      linkG=el("g",{stroke:css("--panel-ink-soft"),"stroke-width":1,opacity:.5});svg.appendChild(linkG);
+      ringG=el("g",{fill:"none",stroke:css("--panel-ink"),"stroke-width":1.8});svg.appendChild(ringG);
+      dotG=el("g",{});svg.appendChild(dotG);
+      raw.forEach(function(p){
+        dotG.appendChild(el("circle",{cx:DX(p.z1),cy:DY(p.z2),r:6,fill:css(CLASS_COL[p.c]),stroke:css("--panel"),"stroke-width":1}));
+      });
+      qDot=el("circle",{r:8,"stroke-width":3,stroke:css("--panel-ink")});svg.appendChild(qDot);
+      const t=el("text",{x:P.x1+18,y:P.y0+18,"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});t.textContent="□ = other metric";svg.appendChild(t);
+    }
+    let otherG,linkG,ringG,dotG,qDot;
+
+    function render(){
+      rawBtn.setAttribute("aria-pressed",metric==="raw"?"true":"false");
+      stdBtn.setAttribute("aria-pressed",metric==="std"?"true":"false");
+      const active=nearestSet(metric==="std");
+      const other=nearestSet(metric!=="std");
+      let changed=0; active.forEach(function(p){ if(other.indexOf(p)<0) changed++; });
+      linkG.innerHTML=""; ringG.innerHTML=""; otherG.innerHTML="";
+      other.forEach(function(p){ otherG.appendChild(el("rect",{x:DX(p.z1)-7,y:DY(p.z2)-7,width:14,height:14})); });
+      active.forEach(function(p){
+        linkG.appendChild(el("line",{x1:DX(q.z1),y1:DY(q.z2),x2:DX(p.z1),y2:DY(p.z2)}));
+        ringG.appendChild(el("circle",{cx:DX(p.z1),cy:DY(p.z2),r:9}));
+      });
+      const pred=predict(active);
+      qDot.setAttribute("cx",DX(q.z1));qDot.setAttribute("cy",DY(q.z2));
+      qDot.setAttribute("fill",pred===-1?css("--panel"):css(CLASS_COL[pred]));
+      readout(ro,[
+        ["metric", metric==="std"?"standardised":"raw units", metric==="std"?"teal":"warn"],
+        ["prediction", pred===-1?"tie":(pred===0?"CLASS A":"CLASS B")],
+        ["driven by", metric==="std"?"both features":"body mass (bigger range)"],
+        ["neighbours that differ from the other metric", String(changed), changed>0?"warn":""]
+      ]);
+    }
+    dragSVG(svg,function(p){
+      q.z1=Math.max(-2.4,Math.min(2.4,INV_X(p[0])));
+      q.z2=Math.max(-2.4,Math.min(2.4,INV_Y(p[1])));
+      render();
+    });
+    rawBtn.addEventListener("click",function(){metric="raw";render();});
+    stdBtn.addEventListener("click",function(){metric="std";render();});
+    document.getElementById("scl-presets").addEventListener("click",function(ev){
+      const b=ev.target.closest("button");if(!b)return;
+      const xy=b.dataset.q.split(",").map(Number); q.z1=xy[0]; q.z2=xy[1]; render();
+    });
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+  /* ================================================================
+     I4 · ERROR VS K
+  ================================================================ */
+  (function errork(){
+    const svg=document.getElementById("err-svg");
+    const kIn=document.getElementById("err-k"), kV=document.getElementById("err-k-v");
+    const nIn=document.getElementById("err-noise"), nV=document.getElementById("err-noise-v");
+    const reBtn=document.getElementById("err-resample");
+    const ro=document.getElementById("err-readout");
+    const P={x0:70,x1:880,y0:36,y1:330};
+    const KMAX=20, N=40;
+    let seed=2222, sigma=1.0;
+    let curveTrain=[], curveTest=[], kStar=1;
+
+    function trueF(x){ return 4 + 3*Math.sin(x*0.8) + 0.15*x; }
+    function predictAt(pool,x,k){
+      const d=pool.map(function(p){return {y:p.y,d:Math.abs(p.x-x)};});
+      d.sort(function(a,b){return a.d-b.d;});
+      let s=0,c=0;
+      for(let i=0;i<d.length && c<k;i++){ s+=d[i].y; c++; }
+      return s/c;
+    }
+    function gen(){
+      const rnd=mulberry32(seed);
+      const train=[], test=[];
+      for(let i=0;i<N;i++){ const x=i/(N-1)*10 + (rnd()-0.5)*0.2; train.push({x:x,y:trueF(x)+gaussFrom(rnd)*sigma}); }
+      for(let i=0;i<N;i++){ const x=(i+0.5)/N*10; test.push({x:x,y:trueF(x)+gaussFrom(rnd)*sigma}); }
+      train.sort(function(a,b){return a.x-b.x;});
+      curveTrain=[]; curveTest=[];
+      for(let k=1;k<=KMAX;k++){
+        let e1=0; train.forEach(function(p){ e1+=Math.abs(predictAt(train,p.x,k)-p.y); });
+        let e2=0; test.forEach(function(p){ e2+=Math.abs(predictAt(train,p.x,k)-p.y); });
+        curveTrain.push(e1/N); curveTest.push(e2/N);
+      }
+      kStar=1; for(let k=2;k<=KMAX;k++) if(curveTest[k-1]<curveTest[kStar-1]) kStar=k;
+    }
+
+    function build(){
+      svg.innerHTML="";
+      svg.appendChild(el("line",{x1:P.x0,y1:P.y1,x2:P.x1,y2:P.y1,stroke:css("--panel-grid"),"stroke-width":1}));
+      svg.appendChild(el("line",{x1:P.x0,y1:P.y0,x2:P.x0,y2:P.y1,stroke:css("--panel-grid"),"stroke-width":1}));
+      const xlab=el("text",{x:P.x1,y:P.y1+22,"text-anchor":"end","font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});xlab.textContent="k  →";svg.appendChild(xlab);
+      const ylab=el("text",{x:P.x0-2,y:P.y0-12,"font-family":"IBM Plex Mono, monospace","font-size":11,fill:css("--panel-ink-soft")});ylab.textContent="mean abs error";svg.appendChild(ylab);
+      for(let k=2;k<=KMAX;k+=2){
+        const x=P.x0+(k-1)/(KMAX-1)*(P.x1-P.x0);
+        const t=el("text",{x:x,y:P.y1+22,"text-anchor":"middle","font-family":"IBM Plex Mono, monospace","font-size":10,fill:css("--panel-ink-soft")});t.textContent=k;svg.appendChild(t);
+      }
+      trainPath=el("path",{fill:"none",stroke:css("--teal"),"stroke-width":2,"stroke-dasharray":"5 4"});svg.appendChild(trainPath);
+      testPath=el("path",{fill:"none",stroke:css("--bronze"),"stroke-width":2.5});svg.appendChild(testPath);
+      starLine=el("line",{stroke:css("--panel-ink-soft"),"stroke-width":1,"stroke-dasharray":"3 3"});svg.appendChild(starLine);
+      starTxt=el("text",{"font-family":"IBM Plex Mono, monospace","font-size":10,fill:css("--panel-ink-soft"),"text-anchor":"middle"});svg.appendChild(starTxt);
+      kLine=el("line",{stroke:css("--panel-ink"),"stroke-width":1.5});svg.appendChild(kLine);
+      dotTrain=el("circle",{r:4,fill:css("--teal")});svg.appendChild(dotTrain);
+      dotTest=el("circle",{r:4,fill:css("--bronze-deep")});svg.appendChild(dotTest);
+      const l1=el("text",{x:P.x1-96,y:P.y0+14,"font-family":"EB Garamond, serif","font-size":12,fill:css("--bronze-deep")});l1.textContent="test error";svg.appendChild(l1);
+      const l2=el("text",{x:P.x1-96,y:P.y0+32,"font-family":"EB Garamond, serif","font-size":12,fill:css("--teal-deep")});l2.textContent="training error";svg.appendChild(l2);
+    }
+    let trainPath,testPath,starLine,starTxt,kLine,dotTrain,dotTest;
+
+    function render(){
+      sigma=+nIn.value; nV.textContent=sigma.toFixed(1);
+      const k=+kIn.value; kV.textContent=k;
+      gen();
+      const maxE=Math.max.apply(null,curveTest.concat(curveTrain))*1.1 || 1;
+      const KX=kk=>P.x0+(kk-1)/(KMAX-1)*(P.x1-P.x0);
+      const EY=e=>P.y1-(e/maxE)*(P.y1-P.y0);
+      function path(arr){let d="";for(let i=0;i<arr.length;i++){d+=(i?"L":"M")+KX(i+1).toFixed(1)+" "+EY(arr[i]).toFixed(1)+" ";}return d;}
+      trainPath.setAttribute("d",path(curveTrain));
+      testPath.setAttribute("d",path(curveTest));
+      starLine.setAttribute("x1",KX(kStar));starLine.setAttribute("y1",P.y0);
+      starLine.setAttribute("x2",KX(kStar));starLine.setAttribute("y2",P.y1);
+      starTxt.setAttribute("x",KX(kStar));starTxt.setAttribute("y",P.y0-2);starTxt.textContent="k* = "+kStar;
+      kLine.setAttribute("x1",KX(k));kLine.setAttribute("y1",P.y0);kLine.setAttribute("x2",KX(k));kLine.setAttribute("y2",P.y1);
+      dotTrain.setAttribute("cx",KX(k));dotTrain.setAttribute("cy",EY(curveTrain[k-1]));
+      dotTest.setAttribute("cx",KX(k));dotTest.setAttribute("cy",EY(curveTest[k-1]));
+      const regime = k<kStar ? "→ overfitting (variance)" : (k>kStar ? "→ underfitting (bias)" : "→ balanced");
+      readout(ro,[
+        ["k",String(k)],
+        ["training error",fmt(curveTrain[k-1],2),"teal"],
+        ["test error",fmt(curveTest[k-1],2)],
+        ["sweet spot","k* = "+kStar],
+        ["where you are",regime, k===kStar?"teal":"warn"]
+      ]);
+    }
+    kIn.addEventListener("input",render);
+    nIn.addEventListener("input",render);
+    reBtn.addEventListener("click",function(){seed=(seed*1664525+1013904223)>>>0;render();});
+    build();render();
+    REDRAW.push(function(){build();render();});
+  })();
+
+})();
+</script>
+
+
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"The chain",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["The rule", "The choices", "Judging it"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("chain");
+})();
+</script>
+</body>
+</html>

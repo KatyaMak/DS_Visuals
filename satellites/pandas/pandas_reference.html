@@ -757,5 +757,17 @@ df.groupby("E").agg(
   }
 </script>
 
+
+<!-- back to the front page: same button on every satellite -->
+<style>
+  .back-home{position:fixed;left:1rem;bottom:1rem;z-index:4;padding:.55rem 1rem;border-radius:999px;
+    font:500 13px/1.2 "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.04em;text-decoration:none;
+    background:#F7F1E2;color:#7A4E22;border:1px solid #A66E33;box-shadow:0 4px 14px rgba(44,35,24,.22);}
+  .back-home:hover{background:#7A4E22;color:#F7F1E2;}
+  .back-home:focus-visible{outline:2px solid #2F7D6B;outline-offset:2px;}
+  @media screen{body{padding-bottom:5rem;}}
+  @media print{.back-home{display:none;}}
+</style>
+<a class="back-home" href="../../index.html">&larr; DS Visuals</a>
 </body>
 </html>

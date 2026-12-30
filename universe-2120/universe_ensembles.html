@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Galaxy of Ensemble Methods</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — shared shell  ·  this file: The Galaxy of Ensemble Methods    │
+  │  Siblings: PCA (done) · DBSCAN · Decision Trees · Naive Bayes · …    │
+  │  Shell kept identical to universe_pca.html: token block, masthead,   │
+  │  galaxy strip, section vocabulary, .instrument, footer.              │
+  │  Per-file: the chain content + the instruments.                     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --bg:#DED8C6;          /* warm parchment — daytime ground */
+    --surface:#F1EAD8;
+    --surface-2:#F7F1E2;
+    --ink:#2C2318;
+    --ink-soft:#6E5C46;
+    --ink-faint:#94826A;
+    --bronze:#A66E33;       /* primary accent · class A / "near" */
+    --bronze-deep:#7A4E22;
+    --teal:#2F7D6B;         /* second accent · class B / "the other" */
+    --teal-deep:#1F5A4C;
+    --sky:#DCE9F0;          /* a breath of cool — mastheads, nav, hairlines */
+    --sky-soft:#E9F1F6;
+    --sky-line:#AEC8D6;
+    --rule:#C6A97C;
+    --rule-soft:#DAC49E;
+    --panel:#231B0E;        /* instrument canvas — a night window */
+    --panel-2:#2E2413;
+    --panel-grid:#463819;
+    --panel-ink:#ECD9AC;
+    --panel-ink-soft:#B49B6B;
+    --shadow:rgba(74,48,20,.14);
+    --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410;         /* Alchemist night, for free */
+      --surface:#221C13;
+      --surface-2:#2B2318;
+      --ink:#EFE6D2;
+      --ink-soft:#C6B594;
+      --ink-faint:#8E7C60;
+      --bronze:#D89B55;
+      --bronze-deep:#E7B87A;
+      --teal:#5FB6A0;
+      --teal-deep:#8BCBBA;
+      --sky:#22303A;
+      --sky-soft:#1B2831;
+      --sky-line:#3B5866;
+      --rule:#5A4526;
+      --rule-soft:#463619;
+      --panel:#0D0A05;
+      --panel-2:#161005;
+      --panel-grid:#382C18;
+      --panel-ink:#ECD9AC;
+      --panel-ink-soft:#B49B6B;
+      --shadow:rgba(0,0,0,.45);
+      --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --panel:#0D0A05; --panel-2:#161005; --panel-grid:#382C18;
+    --panel-ink:#ECD9AC; --panel-ink-soft:#B49B6B;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  /* ============================== BASE ============================== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:34.5rem;}
+  section{padding:3.4rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.chip,.readout b,.readout span{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{
+    font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);
+    text-wrap:balance;margin-bottom:.4rem;
+  }
+  h3{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:.3rem;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;
+  }
+  p{margin-bottom:1rem;}
+  p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;}
+  strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code,.mono{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;}
+  code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--sky-line);
+    background:
+      linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 44%,var(--bg) 100%);
+    padding:2.6rem 0 1.9rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.1rem,5.4vw,3.15rem);font-weight:600;letter-spacing:.02em;
+    color:var(--bronze-deep);line-height:1.08;margin:.5rem 0 .55rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.02rem;color:var(--ink-soft);font-style:italic;max-width:33rem;}
+
+  .toolbar{display:flex;gap:.6rem;align-items:center;position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY STRIP ============================== */
+  .galaxy{margin-top:1.7rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+  .galaxy .lbl{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-right:.35rem;text-decoration:none;}
+  .galaxy a.lbl:hover{color:var(--bronze-deep);}
+  .chip{
+    font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid var(--rule);border-radius:999px;padding:.28rem .7rem;color:var(--ink-faint);
+    background:transparent;white-space:nowrap;text-decoration:none;
+  }
+  a.chip:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .chip.here{color:var(--surface);background:var(--bronze);border-color:var(--bronze);font-weight:500;}
+  .chip.soon{opacity:.62;}
+  .chip.soon::after{content:" · soon";color:var(--ink-faint);}
+
+  /* ============================== NAV ============================== */
+  nav.mini{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb,var(--sky-soft) 78%,transparent);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--sky-line);
+  }
+  nav.mini ul{display:flex;gap:.2rem;list-style:none;max-width:62rem;margin:0 auto;padding:.5rem 1.4rem;overflow-x:auto;}
+  nav.mini a{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-soft);text-decoration:none;padding:.35rem .6rem;border-radius:4px;white-space:nowrap;
+  }
+  nav.mini a:hover{color:var(--bronze-deep);background:color-mix(in srgb,var(--sky) 55%,transparent);}
+  nav.mini a.up{color:var(--bronze-deep);font-weight:500;}
+
+  /* ============================== ESSENCE ============================== */
+  .essence p{
+    font-size:clamp(1.3rem,3vw,1.62rem);line-height:1.42;color:var(--ink);
+    font-style:italic;max-width:32rem;
+  }
+  .essence .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .essence .rule{width:3.4rem;height:2px;background:var(--bronze);margin:1.4rem 0 0;}
+
+  /* ============================== CHAIN ============================== */
+  .act-head{margin:2.6rem 0 1.4rem;}
+  .act-head:first-child{margin-top:0;}
+  .act-head .k{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .act-head h3{font-size:1.24rem;color:var(--bronze-deep);margin-top:.15rem;}
+  .act-head .q{color:var(--ink-soft);font-style:italic;margin-top:.2rem;max-width:33rem;}
+
+  .chain{position:relative;margin-left:1.1rem;}
+  .chain::before{
+    content:"";position:absolute;left:0;top:.6rem;bottom:.6rem;width:2px;
+    background:linear-gradient(180deg,var(--bronze),var(--teal));opacity:.5;
+  }
+  .node{position:relative;padding:0 0 1.7rem 2.1rem;}
+  .node:last-child{padding-bottom:0;}
+  .node .num{
+    position:absolute;left:-.86rem;top:0;width:1.75rem;height:1.75rem;border-radius:50%;
+    background:var(--surface);border:2px solid var(--bronze);color:var(--bronze-deep);
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:500;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .node.teal .num{border-color:var(--teal);color:var(--teal-deep);}
+  .node h4{font-family:"Cinzel",serif;font-size:1.02rem;font-weight:600;letter-spacing:.015em;margin-bottom:.25rem;}
+  .node p{font-size:.98rem;margin-bottom:.5rem;}
+  .node .forces{
+    font-size:.87rem;color:var(--ink-soft);border-left:2px solid var(--rule);
+    padding-left:.7rem;font-style:italic;
+  }
+  .node .forces b{font-style:normal;font-weight:600;color:var(--teal-deep);letter-spacing:.03em;font-size:.76rem;text-transform:uppercase;}
+  .node .try{
+    display:inline-block;margin-top:.55rem;font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.25rem .6rem;
+  }
+  .node .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .node .try::before{content:"↓ ";}
+
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none;} }
+
+  /* ============================== INSTRUMENTS ============================== */
+  .instrument{
+    background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+    box-shadow:0 1px 0 var(--surface-2),0 10px 30px -18px var(--shadow);
+    margin:1.6rem 0 2.4rem;overflow:hidden;
+  }
+  .instrument > header{
+    padding:1.1rem 1.2rem .9rem;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 60%,var(--surface)) 0%,var(--surface) 100%);
+    border-bottom:1px solid var(--sky-line);
+  }
+  .instrument > header .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-deep);}
+  .instrument > header h3{margin:.15rem 0 .2rem;}
+  .instrument > header p{font-size:.88rem;color:var(--ink-soft);margin:0;max-width:40rem;}
+
+  .canvas-wrap{background:var(--panel);border-bottom:1px solid var(--rule);}
+  .canvas-wrap svg{display:block;width:100%;height:auto;touch-action:none;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;padding:1rem 1.2rem;align-items:flex-end;}
+  .ctl{display:flex;flex-direction:column;gap:.3rem;min-width:11rem;flex:1;}
+  .ctl label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;justify-content:space-between;gap:1rem;}
+  .ctl label b{font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+    background:var(--rule);outline-offset:4px;
+  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bronze);border:2px solid var(--surface);cursor:pointer;}
+  .ctl.teal input[type=range]::-webkit-slider-thumb{background:var(--teal);}
+  .ctl.teal input[type=range]::-moz-range-thumb{background:var(--teal);}
+
+  .presets{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem 1rem;}
+  .presets button, .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.06em;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:5px;padding:.35rem .7rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .presets button:hover,.btn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  .presets button[aria-pressed="true"],.btn[aria-pressed="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+
+  .readout{
+    display:flex;flex-wrap:wrap;gap:.1rem 2rem;
+    background:color-mix(in srgb,var(--sky-soft) 44%,var(--surface-2));
+    border-top:1px solid var(--sky-line);
+    padding:.7rem 1.2rem;font-family:"IBM Plex Mono",monospace;
+  }
+  .readout div{display:flex;flex-direction:column;}
+  .readout span{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);}
+  .readout b{font-size:.98rem;font-weight:500;color:var(--bronze-deep);font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .readout b.warn{color:var(--warn);}
+  .readout b.teal{color:var(--teal-deep);}
+
+  /* ============================== TOOLBOX ============================== */
+  .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.4rem;}
+  .tool{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem;}
+  .tool svg{display:block;width:100%;height:90px;margin-bottom:.6rem;}
+  .tool h4{font-family:"Cinzel",serif;font-size:.92rem;font-weight:600;margin-bottom:.2rem;}
+  .tool .f{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--bronze-deep);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.15rem .4rem;display:inline-block;margin-bottom:.35rem;}
+  .tool p{font-size:.85rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== SLIPPERY ============================== */
+  .slip{border-left:3px solid var(--bronze);background:var(--surface);padding:1rem 1.1rem;border-radius:0 6px 6px 0;margin-bottom:1rem;}
+  .slip h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem;}
+  .slip p{font-size:.92rem;margin-bottom:.4rem;}
+  .slip .work{font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--ink);background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:4px;padding:.5rem .7rem;white-space:pre-wrap;}
+
+  /* ============================== THREADS ============================== */
+  .threads{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:1.3rem;}
+  .thread{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:1rem 1.1rem;}
+  .thread .dir{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .thread.back .dir{color:var(--bronze);}
+  .thread h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin:.2rem 0 .3rem;}
+  .thread p{font-size:.87rem;color:var(--ink-soft);margin:0;}
+
+  /* ============================== FIGURE ============================== */
+  figure{margin:1.4rem 0;background:color-mix(in srgb,var(--sky-soft) 40%,var(--surface));border:1px solid var(--sky-line);border-radius:6px;padding:1rem;overflow-x:auto;}
+  figure svg{display:block;max-width:100%;height:auto;margin:0 auto;}
+  figcaption{font-size:.83rem;color:var(--ink-soft);font-style:italic;margin-top:.6rem;text-align:center;}
+
+  /* ============================== FOOTER ============================== */
+  footer{position:relative;overflow:hidden;border-top:1px solid var(--sky-line);background:linear-gradient(180deg,color-mix(in srgb,var(--sky-soft) 55%,var(--surface)) 0%,var(--surface) 55%);padding:2.4rem 0 2.8rem;}
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 88%);
+            mask-image:linear-gradient(0deg,#000,transparent 88%);
+  }
+  footer .wrap{position:relative;}
+  footer .fnote{font-size:.85rem;color:var(--ink-soft);max-width:34rem;}
+  footer .flist{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;justify-content:flex-end;margin-bottom:.6rem;}
+    .masthead{padding-top:1.4rem;}
+    .readout{gap:.1rem 1.2rem;}
+  }
+  /* ============================== ONE-SCREEN TABS (shared) ============================== */
+  html,body{height:100%;}
+  body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;}
+  .wrap{max-width:74rem;}
+  .masthead{padding:.7rem 0 .55rem;}
+  .masthead .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;}
+  .masthead .galaxy{margin:0 0 .35rem;padding-right:6rem;}
+  .masthead h1{font-size:clamp(1.7rem,2.8vw,2.2rem);margin:.05rem 0 .15rem;}
+  .masthead .ess{font-size:1.02rem;font-style:italic;color:var(--ink-soft);max-width:58rem;margin:0;line-height:1.45;}
+  .masthead .ess .key{font-style:normal;font-weight:600;color:var(--bronze-deep);}
+  .masthead .ess em{font-style:italic;}
+
+  nav.tabs{border-bottom:1px solid var(--sky-line);background:var(--surface);}
+  #tabbar{display:flex;gap:.35rem;overflow-x:auto;padding:.4rem 1.4rem;max-width:74rem;margin:0 auto;}
+  #tabbar button,.subtabs button{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    background:transparent;color:var(--ink-soft);border:1px solid transparent;border-radius:999px;
+    padding:.4rem .9rem;cursor:pointer;white-space:nowrap;
+  }
+  #tabbar button:hover,.subtabs button:hover{color:var(--bronze-deep);border-color:var(--rule);}
+  #tabbar button[aria-selected="true"],.subtabs button[aria-selected="true"]{color:var(--surface);background:var(--bronze);border-color:var(--bronze);}
+  .subtabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem;}
+  .subtabs button{background:var(--surface-2);border-color:var(--rule-soft);}
+
+  main{min-height:0;overflow:auto;}
+  section.panel{display:none;padding:.9rem 0 1rem;border-top:0;}
+  section.panel.on{display:block;}
+  #chain > .wrap.prose:first-child,#instruments > .wrap.prose:first-child{display:none;}
+  section.panel > .wrap.prose:first-child{max-width:74rem;}
+  section.panel > .wrap.prose:first-child .eyebrow,
+  section.panel > .wrap.prose:first-child p{display:none;}
+  section.panel > .wrap.prose:first-child h2{font-size:1.15rem;margin-bottom:.9rem;}
+  .reveal{opacity:1 !important;transform:none !important;}
+
+  /* ---- chain as a snake of small boxes ---- */
+  .stepper{display:flex;flex-direction:column;}
+  .stepnav{
+    position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.8rem;align-items:flex-end;
+    padding:.35rem 0 .65rem;background:var(--bg);border-bottom:1px solid var(--rule-soft);
+  }
+  .actgrp{display:flex;flex-direction:column;gap:.35rem;}
+  .actlbl{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);}
+  .dots{display:flex;gap:.3rem;flex-wrap:wrap;}
+  .g0{--gc:var(--bronze);} .g1{--gc:var(--teal);} .g2{--gc:var(--ink-soft);}
+  .sn{width:2rem;height:2rem;border-radius:50%;border:1.5px solid var(--gc);background:var(--surface-2);
+      font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--ink-soft);cursor:pointer;}
+  .sn:hover{color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 30%,transparent);}
+  .sn.cur{background:var(--gc);color:var(--surface);}
+
+  .snake{position:relative;display:grid;column-gap:3.4rem;row-gap:3rem;padding:1.8rem .2rem 2.4rem;align-items:start;}
+  .snake > svg.links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;color:var(--bronze);}
+  .snake > svg.links path{fill:none;stroke:currentColor;stroke-width:2;opacity:.55;}
+  .snake .node{
+    position:relative;z-index:1;display:block;padding:.85rem 1rem 1rem;cursor:pointer;
+    background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--gc);border-radius:8px;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .snake .node:hover{border-color:var(--gc);}
+  .snake .node.cur{border-color:var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 32%,transparent),0 14px 28px -18px var(--shadow);}
+  .snake .node .num{position:static;display:inline-flex;width:1.7rem;height:1.7rem;font-size:.78rem;margin-bottom:.4rem;border-color:var(--gc);color:var(--gc);}
+  .snake .node h4{font-size:1.02rem;line-height:1.25;margin-bottom:.35rem;color:var(--ink);}
+  .snake .node p{font-size:.95rem;line-height:1.45;margin-bottom:.4rem;}
+  .snake .node .forces{font-size:.85rem;margin-top:.55rem;margin-bottom:0;}
+  .snake .node .try{font-size:.66rem;margin-top:.55rem;}
+  .snake .node figure{margin:.6rem 0 .2rem;padding:.5rem;}
+  .snake .node.hasfig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.2rem;align-items:start;}
+  .snake .node.hasfig > *{grid-column:1;}
+  .snake .node.hasfig > figure{grid-column:2;grid-row:1 / span 6;margin:0;}
+  .snake .node.hasfig.flat{display:block;}
+  .snake .node.hasfig.flat > figure{margin:.6rem 0 .2rem;}
+  .gtag{position:absolute;top:-1.6rem;left:0;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);white-space:nowrap;}
+
+  /* ---- instruments: one at a time ---- */
+  #instruments .instrument{display:none;margin:0;}
+  #instruments .instrument.on{display:block;}
+  .canvas-wrap svg{max-height:max(13rem,calc(100vh - 35rem));}
+  #instruments .instrument > header{padding:.7rem 1.2rem .6rem;}
+  #instruments .controls{padding:.6rem 1.2rem;}
+  #instruments .presets{padding:0 1.2rem .6rem;}
+  #instruments .readout{padding:.5rem 1.2rem;}
+  .subtabs{margin-bottom:.6rem;}
+
+  /* ---- toolbox / slippery / threads: compact, side by side ---- */
+  .tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:0;}
+  .tool{padding:.8rem;}
+  .tool svg{height:58px;margin-bottom:.4rem;}
+  #slippery > .wrap.prose:nth-child(2){max-width:74rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;}
+  #slippery .slip{margin:0;}
+
+  @media (max-width:760px){
+    body{display:block;height:auto;overflow:auto;}
+    main{overflow:visible;}
+    .masthead .galaxy{padding-right:0;}
+    .snake{column-gap:1.4rem;}
+    .canvas-wrap svg{max-height:none;}
+  }
+
+  .whatsin{margin-top:1.6rem;}
+  .whatsin h2{font-size:1.15rem;margin-bottom:.7rem;}
+  .whatsin > ul{columns:2;column-gap:3rem;list-style:none;}
+  .whatsin li{break-inside:avoid;font-size:.95rem;line-height:1.5;color:var(--ink-soft);margin-bottom:.45rem;}
+  .whatsin li ul{list-style:disc;margin:.3rem 0 .2rem 1.1rem;}
+  .whatsin li li{margin-bottom:.3rem;}
+  @media (max-width:760px){ .whatsin > ul{columns:1;} }
+
+  .g3{--gc:var(--warn);}
+  .assume-wrap{margin-top:1.2rem;}
+  .alegend{display:flex;flex-wrap:wrap;gap:1.4rem;font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.7rem;}
+  .alegend i{display:inline-block;width:.9rem;height:.6rem;border-radius:2px;margin-right:.4rem;vertical-align:middle;}
+  .alegend i.tr{background:var(--bronze);} .alegend i.va{background:var(--teal);} .alegend i.te{background:var(--warn);}
+  .aband{margin-bottom:.95rem;}
+  .aband-t{font-family:"Cinzel",serif;font-size:.9rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);margin-bottom:.45rem;}
+  .aband-t em{font-family:"EB Garamond",serif;font-style:italic;font-weight:400;color:var(--ink-soft);font-size:.92rem;}
+  .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,15rem));gap:.8rem;}
+  .acards.five{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .scard{background:var(--surface);border:1px solid var(--rule-soft);border-radius:6px;padding:.45rem .7rem .65rem;}
+  .scard svg{display:block;width:100%;height:auto;margin-bottom:.15rem;}
+  .scard .tr{fill:var(--bronze);} .scard .va{fill:var(--teal);} .scard .te{fill:var(--warn);}
+  .scard .lb{font-family:"IBM Plex Mono",monospace;font-size:7px;fill:var(--ink-soft);}
+  .scard h4{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;margin-bottom:.1rem;}
+  .scard p{font-size:.8rem;line-height:1.35;color:var(--ink-soft);margin:0;}
+  @media (max-width:900px){ .acards.five{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));} }
+
+  .assume{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;}
+  .acard{background:var(--surface);border:1px solid var(--rule-soft);border-top:3px solid var(--bronze);border-radius:6px;padding:.8rem .9rem .9rem;}
+  .acard.bonus{border-top-color:var(--teal);}
+  .acard h4{font-family:"Cinzel",serif;font-size:.95rem;font-weight:600;margin-bottom:.25rem;color:var(--ink);}
+  .acard .what{font-size:.88rem;color:var(--ink-soft);font-style:italic;margin-bottom:.45rem;}
+  .acard dl{display:grid;grid-template-columns:4.2rem 1fr;gap:.25rem .6rem;}
+  .acard dt{font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);padding-top:.22rem;}
+  .acard dd{font-size:.82rem;line-height:1.35;color:var(--ink-soft);}
+  .assume-wrap h2{font-size:1.15rem;margin-bottom:.7rem;}
+
+  .fmap{display:grid;grid-template-columns:9rem repeat(3,minmax(0,1fr));gap:.8rem;align-items:start;}
+  .fm-h{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);padding-bottom:.2rem;border-bottom:1px solid var(--rule-soft);}
+  .fm-h em,.fm-r em{display:block;font-family:"EB Garamond",serif;font-style:italic;font-weight:400;color:var(--ink-soft);font-size:.86rem;letter-spacing:0;}
+  .fm-corner{border:0;}
+  .fm-r{font-family:"Cinzel",serif;font-size:.86rem;font-weight:600;color:var(--teal-deep);padding-top:.5rem;}
+  .fm-c{display:flex;flex-direction:column;gap:.8rem;}
+  .fm-empty{border:1px dashed var(--rule-soft);border-radius:6px;min-height:5rem;align-items:center;justify-content:center;color:var(--ink-faint);font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;}
+  .chain .node code{white-space:nowrap;}
+  .g4{--gc:var(--teal-deep);} .g5{--gc:var(--bronze-deep);} .g6{--gc:var(--ink);}
+  .mchains{padding-top:.2rem;}
+  .mpanel{display:none;} .mpanel.on{display:block;}
+  .mpanel .instrument{margin-top:.6rem;}
+  .mpanel .canvas-wrap svg{max-height:none;}
+  .mq{font-style:italic;color:var(--ink-soft);margin:.1rem 0 0;font-size:1.05rem;}
+  .mrow{grid-template-columns:repeat(3,minmax(0,1fr));padding:1.4rem .2rem 1.6rem;}
+  .mrow .gtag{display:none;}
+  .mrow .node + .node::before{content:"";position:absolute;left:-2.9rem;top:2.3rem;width:2.5rem;border-top:2px solid var(--bronze);opacity:.55;}
+  .mrow .node + .node::after{content:"";position:absolute;left:-.62rem;top:calc(2.3rem - 5px);border:5px solid transparent;border-left:7px solid var(--bronze);opacity:.55;}
+  @media (max-width:900px){ .mrow{grid-template-columns:1fr;} .mrow .node + .node::before,.mrow .node + .node::after{display:none;} }
+  .scard .try{display:inline-block;margin-top:.5rem;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--bronze-deep);border:1px solid var(--rule);border-radius:4px;padding:.2rem .5rem;}
+  .scard .try:hover{border-color:var(--bronze);background:var(--surface-2);}
+  .scard .try::before{content:"↓ ";}
+  .fm-note{list-style:disc;margin:.2rem 0 0 1.2rem;font-size:.95rem;line-height:1.5;color:var(--ink-soft);}
+  .fm-note li{margin-bottom:.35rem;}
+  .cmp-wrap{overflow-x:auto;}
+  table.cmp{border-collapse:collapse;width:100%;min-width:46rem;font-size:.86rem;line-height:1.35;}
+  table.cmp th,table.cmp td{border:1px solid var(--rule-soft);padding:.4rem .55rem;text-align:left;vertical-align:top;color:var(--ink-soft);}
+  table.cmp thead th{font-family:"Cinzel",serif;font-size:.8rem;color:var(--bronze-deep);background:var(--surface);}
+  table.cmp tbody th{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-deep);background:var(--surface);white-space:nowrap;}
+  table.cmp code{font-size:.78rem;}
+  @media (max-width:900px){ .fmap{grid-template-columns:1fr;} .fm-corner{display:none;} .fm-r{padding-top:.8rem;} }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <div class="galaxy" aria-label="Universe 2120 — the map of topics">
+      <a class="lbl" href="index.html" data-galaxy="index">← Universe&nbsp;2120</a>
+      <a class="chip" href="universe_knn.html" data-galaxy="knn">k-NN</a> <a class="chip" href="universe_pca.html" data-galaxy="pca">PCA</a> <a class="chip" href="universe_kmeans.html" data-galaxy="kmeans">k-means</a> <a class="chip" href="universe_dbscan.html" data-galaxy="dbscan">DBSCAN</a> <a class="chip" href="universe_rules.html" data-galaxy="rules">Association Rules</a> <a class="chip" href="universe_recommenders.html" data-galaxy="recommenders">Recommenders</a> <a class="chip" href="universe_trees.html" data-galaxy="trees">Decision Trees</a> <a class="chip" href="universe_linear.html" data-galaxy="linear">Linear Regression</a> <a class="chip" href="universe_logistic.html" data-galaxy="logistic">Logistic Regression</a> <span class="chip here">Ensembles</span> <a class="chip" href="universe_timeseries.html" data-galaxy="timeseries">Time Series</a> <a class="chip" href="universe_bayes.html" data-galaxy="bayes">Bayes &amp; Monte Carlo</a> <a class="chip" href="universe_validation.html" data-galaxy="validation">Validation & Regression Metrics</a> <a class="chip" href="universe_classification.html" data-galaxy="classification">Classification Metrics</a> <a class="chip" href="universe_map.html">The Manifold</a>
+    </div>
+    <span class="course">CMPINF 2120 · Module 12</span>
+    <h1>The Galaxy of Ensemble Methods</h1>
+    <p class="ess">An ensemble combines many models so their mistakes <span class="key">cancel instead of add up</span>. The question is how: average and vote, bag and randomise, boost in sequence, or stack with a rule that is learned.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div id="tabbar" role="tablist"></div></nav>
+
+<main>
+
+<!-- ================= FAMILY MAP ================= -->
+<section id="atlas" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The family map</span>
+    <h2>Five ways to combine models</h2>
+    <p>Two questions place each one: are the models the same kind, and how are the answers combined? Each card opens its own short chain.</p>
+  </div>
+  <div class="wrap">
+    <div class="fmap">
+      <div class="fm-h fm-corner"></div>
+      <div class="fm-h">In parallel <em>· a fixed rule</em></div>
+      <div class="fm-h">In sequence <em>· each fixes the last</em></div>
+      <div class="fm-h">Two levels <em>· a learned rule</em></div>
+
+      <div class="fm-r">Same kind of model <em>· homogeneous</em></div>
+      <div class="fm-c">
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <rect x="8" y="10" width="56" height="8" rx="2" fill="var(--bronze)" opacity=".75"/><rect x="14" y="24" width="56" height="8" rx="2" fill="var(--bronze)" opacity=".75"/><rect x="4" y="38" width="56" height="8" rx="2" fill="var(--bronze)" opacity=".75"/>
+            <path d="M74 14 L100 30 M76 28 L100 30 M66 42 L100 32" stroke="var(--ink-faint)" stroke-width="1.4" fill="none"/>
+            <circle cx="110" cy="31" r="9" fill="var(--teal)" opacity=".8"/><text class="lb" x="110" y="34" text-anchor="middle" style="fill:var(--surface)">avg</text>
+            <text class="lb" x="10" y="62">each model: its own bootstrap sample</text>
+          </svg>
+          <h4>Bagging</h4>
+          <p>Same model on resampled data, then average or vote. Cuts variance.</p>
+          <a class="try" href="#" data-go-step="2">see its chain</a>
+        </div>
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <g stroke="var(--ink-faint)" stroke-width="1.4" fill="none"><path d="M40 10 L20 30 M40 10 L60 30 M20 30 L10 50 M20 30 L30 50 M60 30 L50 50 M60 30 L70 50"/></g>
+            <circle cx="40" cy="10" r="4" fill="var(--bronze)"/><circle cx="20" cy="30" r="4" fill="var(--teal)"/><circle cx="60" cy="30" r="4" fill="var(--bronze)"/>
+            <g stroke="var(--ink-faint)" stroke-width="1.4" fill="none"><path d="M130 10 L110 30 M130 10 L150 30 M110 30 L100 50 M110 30 L120 50 M150 30 L140 50 M150 30 L160 50"/></g>
+            <circle cx="130" cy="10" r="4" fill="var(--teal)"/><circle cx="110" cy="30" r="4" fill="var(--bronze)"/><circle cx="150" cy="30" r="4" fill="var(--teal)"/>
+            <text class="lb" x="10" y="64">different feature at the top of each tree</text>
+          </svg>
+          <h4>Random forest</h4>
+          <p>Bagged trees, each split sees only some features. Less alike, so more to cancel.</p>
+          <a class="try" href="#" data-go-step="3">see its chain</a>
+        </div>
+      </div>
+      <div class="fm-c">
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <rect x="8" y="16" width="34" height="26" rx="4" fill="none" stroke="var(--bronze)" stroke-width="1.6"/><circle cx="18" cy="26" r="2.5" fill="var(--bronze)"/><circle cx="30" cy="32" r="2.5" fill="var(--bronze)"/>
+            <path d="M44 29 L56 29" stroke="var(--ink-faint)" stroke-width="1.4"/>
+            <rect x="58" y="16" width="34" height="26" rx="4" fill="none" stroke="var(--bronze)" stroke-width="1.6"/><circle cx="68" cy="26" r="4" fill="var(--bronze)"/><circle cx="82" cy="32" r="2.5" fill="var(--bronze)"/>
+            <path d="M94 29 L106 29" stroke="var(--ink-faint)" stroke-width="1.4"/>
+            <rect x="108" y="16" width="34" height="26" rx="4" fill="none" stroke="var(--bronze)" stroke-width="1.6"/><circle cx="118" cy="26" r="2.5" fill="var(--bronze)"/><circle cx="132" cy="32" r="6" fill="var(--bronze)"/>
+            <text class="lb" x="8" y="60">mistakes get bigger weight in the next round</text>
+          </svg>
+          <h4>Boosting</h4>
+          <p>Weak learners in a chain, each aimed at the last one’s mistakes. Cuts bias.</p>
+          <a class="try" href="#" data-go-step="4">see its chain</a>
+        </div>
+      </div>
+      <div class="fm-c fm-empty"><span>rare</span></div>
+
+      <div class="fm-r">Mixed kinds of model <em>· heterogeneous</em></div>
+      <div class="fm-c">
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <circle cx="22" cy="14" r="8" fill="var(--bronze)" opacity=".8"/><rect x="14" y="26" width="16" height="14" rx="3" fill="var(--teal)" opacity=".8"/><path d="M14 56 L30 56 L22 44 Z" fill="var(--ink-faint)" opacity=".9"/>
+            <path d="M34 16 L84 32 M34 33 L84 33 M34 50 L84 34" stroke="var(--ink-faint)" stroke-width="1.4" fill="none"/>
+            <rect x="86" y="22" width="38" height="22" rx="5" fill="var(--teal)" opacity=".8"/><text class="lb" x="105" y="36" text-anchor="middle" style="fill:var(--surface)">vote</text>
+            <text class="lb" x="132" y="38">equal say</text>
+          </svg>
+          <h4>Voting and averaging</h4>
+          <p>Different models, the same data, an equal (or hand-set) say.</p>
+          <a class="try" href="#" data-go-step="1">see its chain</a>
+        </div>
+      </div>
+      <div class="fm-c fm-empty"><span>—</span></div>
+      <div class="fm-c">
+        <div class="scard">
+          <svg viewBox="0 0 200 70" aria-hidden="true">
+            <circle cx="22" cy="14" r="8" fill="var(--bronze)" opacity=".8"/><rect x="14" y="26" width="16" height="14" rx="3" fill="var(--teal)" opacity=".8"/><path d="M14 56 L30 56 L22 44 Z" fill="var(--ink-faint)" opacity=".9"/>
+            <path d="M34 16 L84 32 M34 33 L84 33 M34 50 L84 34" stroke="var(--ink-faint)" stroke-width="1.4" fill="none"/>
+            <rect x="86" y="18" width="46" height="30" rx="5" fill="none" stroke="var(--bronze)" stroke-width="2"/><text class="lb" x="109" y="36" text-anchor="middle">meta</text>
+            <text class="lb" x="140" y="32">learns</text><text class="lb" x="140" y="44">the weights</text>
+          </svg>
+          <h4>Stacking</h4>
+          <p>A meta-model learns how much to trust each base model.</p>
+          <a class="try" href="#" data-go-step="5">see its chain</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="aband" style="margin-top:1.4rem">
+      <h3 class="aband-t">Where they sit on the Manifold <em>· which branches they draw from</em></h3>
+      <ul class="fm-note">
+        <li><strong>Random forest and boosting</strong> stay in the <em>tree</em> branch: the base learners are trees and stumps.</li>
+        <li><strong>Bagging</strong> repeats one branch, whichever model you hand it.</li>
+        <li><strong>Voting and stacking</strong> reach across several branches at once (a distance-based model, a linear one, a tree), because models with different mechanisms tend to make different mistakes. <a href="universe_map.html">see the Manifold →</a></li>
+      </ul>
+    </div>
+
+    <div class="aband" style="margin-top:1.2rem">
+      <h3 class="aband-t">Side by side</h3>
+      <div class="cmp-wrap">
+      <table class="cmp">
+        <thead><tr><th></th><th>Voting / averaging</th><th>Bagging</th><th>Random forest</th><th>Boosting</th><th>Stacking</th></tr></thead>
+        <tbody>
+          <tr><th>Base learners</th><td>different kinds</td><td>one kind</td><td>trees</td><td>weak (stumps)</td><td>different kinds</td></tr>
+          <tr><th>Each trained on</th><td>all the data</td><td>a bootstrap sample</td><td>a bootstrap sample, random features per split</td><td>data re-weighted by mistakes</td><td>all the data (the meta-model: out-of-fold predictions)</td></tr>
+          <tr><th>Combined by</th><td>average or vote</td><td>average or vote</td><td>average or vote</td><td>weighted vote</td><td>a learned meta-model</td></tr>
+          <tr><th>Mainly cuts</th><td>variance</td><td>variance</td><td>variance</td><td>bias</td><td>both, through diversity</td></tr>
+          <tr><th>Watch for</th><td>models too alike</td><td>models too alike</td><td>little to tune</td><td>overfitting if run too long</td><td>overfitting, cost</td></tr>
+          <tr><th>scikit-learn</th><td><code>VotingClassifier</code>, <code>VotingRegressor</code></td><td><code>BaggingClassifier</code>, <code>BaggingRegressor</code></td><td><code>RandomForestClassifier</code>, <code>RandomForestRegressor</code></td><td><code>AdaBoostClassifier</code>, <code>AdaBoostRegressor</code></td><td><code>StackingClassifier</code>, <code>StackingRegressor</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THE CHAIN ================= -->
+<section id="chain" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Chains and instruments</span>
+    <h2>A short chain and an instrument for each method</h2>
+    <p>Pick a method to see its chain, with its instrument right below.</p>
+  </div>
+
+  <div class="wrap prose">
+
+    <div class="act-head">
+      <span class="k">Group 1</span>
+      <h3>Why combine</h3>
+      <p class="q">A panel beats one expert, if the panel does not make the same mistakes.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">1</span><h4>A panel of experts</h4>
+        <p>An <strong>ensemble</strong> combines many models, called <em>base learners</em> or <em>weak learners</em>, into one prediction. Like a second opinion: each has its own errors, and combining them lets some cancel.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What kind of error does it cancel?</p></div>
+      <div class="node reveal"><span class="num">2</span><h4>What it fixes: variance and bias</h4>
+        <p>Many <strong>overfit</strong> models, averaged, lose their random wobble: variance falls. Many <strong>underfit</strong> models, chained the right way, add up to something flexible: bias falls. Different ensembles attack different ones.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What makes the cancelling work?</p></div>
+      <div class="node reveal"><span class="num">3</span><h4>Diversity is the fuel</h4>
+        <p>Average <em>M</em> models with error spread σ² and correlation ρ, and the variance is <code>ρσ² + (1−ρ)σ²/M</code>. Independent models (ρ = 0): shrinks by M. Identical copies (ρ = 1): no gain at all.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Five ways to get it. Start with the simplest.</p>
+        <a class="try" href="#i-crowd">try it · Crowd of models</a></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 2</span>
+      <h3>Voting and averaging</h3>
+      <p class="q">Different models, the same data, a fixed rule for combining them.</p>
+    </div>
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">4</span><h4>Averaging (regression)</h4>
+        <p>The prediction is the mean of the models’ predictions. A <strong>weighted</strong> mean lets a better model count more. The average is never worse than the <em>average</em> model, but it can be worse than the <em>best</em> one.</p>
+        <p class="forces"><b>Opens</b> &nbsp;And for classes?</p></div>
+      <div class="node teal reveal"><span class="num">5</span><h4>Voting (classification)</h4>
+        <p><strong>Hard</strong> voting: each model names a class, the most-named class wins. <strong>Soft</strong> voting: average each class’s predicted probability and take the highest, so a confident model outweighs an unsure one. Soft needs models that output probabilities. Easy, almost no tuning, but only as good as the models’ differences.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Make the models differ on purpose.</p>
+        <a class="try" href="#i-vote">try it · Hard or soft vote</a></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 3</span>
+      <h3>Bagging</h3>
+      <p class="q">One kind of model, many resampled copies, averaged.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">6</span><h4>Bootstrap, train, aggregate</h4>
+        <p><strong>B</strong>ootstrap <strong>agg</strong>regating. Give each model its own bootstrap sample (same size, drawn with replacement, as in M10), train the same kind of model on each, then average or vote. It cuts variance, not bias.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What about the rows left out?</p>
+        <a class="try" href="#i-bag">try it · Bagging</a></div>
+      <div class="node reveal"><span class="num">7</span><h4>Out-of-bag rows</h4>
+        <p>A bootstrap sample misses about 36.8% of the rows (1/e). Score each row only with the models that never saw it, and you get a test estimate for free: <code>oob_score=True</code>. More models steady the result, with fading returns.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Bagged trees still look alike.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 4</span>
+      <h3>Random forest</h3>
+      <p class="q">Bagged trees that are made to disagree.</p>
+    </div>
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">8</span><h4>Random features at every split</h4>
+        <p>At <em>every split</em>, a tree may only look at a random handful of features (about √p for classes). One strong feature can no longer start every tree, so the trees differ. Together with the bootstrap, that gives a forest.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What do we do with deep trees?</p>
+        <a class="try" href="#i-feat">try it · Hide the strong feature</a></div>
+      <div class="node teal reveal"><span class="num">9</span><h4>Deep trees, few knobs</h4>
+        <p>Each tree is grown deep on purpose: it overfits its own sample, and the average removes that. Defaults work well (<code>n_estimators</code>, <code>max_features</code>). Bonus: <strong>feature importance</strong>, a score per feature that adds up to 1, though it is computed on the training data and favours features with many distinct values.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 5</span>
+      <h3>Boosting</h3>
+      <p class="q">Each new model works on what the last ones got wrong.</p>
+    </div>
+    <div class="chain">
+      <div class="node reveal"><span class="num">10</span><h4>Weak learners in a chain</h4>
+        <p>Start with every row weighted equally and train a very simple model, such as a <strong>stump</strong> (a tree with one split). Find its mistakes, <strong>raise the weight</strong> of those rows, and train the next learner on the new weights. Repeat.</p>
+        <p class="forces"><b>Opens</b> &nbsp;How much does each learner count?</p>
+        <a class="try" href="#i-boost">try it · Boosting rounds</a></div>
+      <div class="node reveal"><span class="num">11</span><h4>How loud each vote is</h4>
+        <p>In AdaBoost a learner’s say is <code>α = ½ ln((1−ε)/ε)</code>, from <em>its own</em> weighted error ε. A coin-flip learner gets 0. The final answer is a weighted vote. It depends on the error, <em>not</em> on the position in the chain.</p>
+        <p class="forces"><b>Opens</b> &nbsp;Can it run too long?</p></div>
+      <div class="node reveal"><span class="num">12</span><h4>Rounds, learning rate, overfitting</h4>
+        <p>Boosting keeps chasing errors, noise included, so it overfits if it runs long. Keep trees shallow, <strong>shrink</strong> each step with a learning rate, and use early stopping. It often beats bagging on accuracy, at the price of this care.</p></div>
+    </div>
+
+    <div class="act-head">
+      <span class="k">Group 6</span>
+      <h3>Stacking</h3>
+      <p class="q">Instead of a fixed rule, a model learns who to trust.</p>
+    </div>
+    <div class="chain">
+      <div class="node teal reveal"><span class="num">13</span><h4>Two levels</h4>
+        <p>Level 0: several models, <em>of different kinds</em>. Level 1: a <strong>meta-model</strong> that takes their predictions as its inputs and learns how to blend them. Voting uses a fixed rule; stacking <em>learns</em> the rule.</p>
+        <p class="forces"><b>Opens</b> &nbsp;What does it learn from?</p></div>
+      <div class="node teal reveal"><span class="num">14</span><h4>Out-of-fold predictions</h4>
+        <p>If base models predicted rows they trained on, they would look too good and the meta-model would trust them blindly. So each training row is predicted by models that never saw it: 5 folds, each held out in turn (<code>cv=5</code>). The base models are then refitted on all training rows. The test set is used once, at the end.</p>
+        <p class="forces"><b>Opens</b> &nbsp;So what does the meta-model learn?</p>
+        <a class="try" href="#i-stack">try it · Stacking</a></div>
+      <div class="node teal reveal"><span class="num">15</span><h4>The meta-model learns weights</h4>
+        <p>With a linear meta-model, stacking is a weighted average whose weights are <em>learned</em> from data. They belong to the dataset: change the data and they change. A simple meta-model is the safe default. Its type matches the task: a classifier for labels, a regressor for numbers.</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= INSTRUMENTS ================= -->
+<section id="instruments" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Instruments</span>
+    <h2>Five things to turn with your hands</h2>
+    <p>Each is wired to a link in the chain.</p>
+  </div>
+
+  <div class="wrap">
+
+    <!-- I0 · HARD OR SOFT VOTE -->
+    <div class="instrument" id="i-vote">
+      <header>
+        <span class="tag">Links 4–5 · averaging and voting</span>
+        <h3>Hard or soft vote</h3>
+        <p>Three models each say how likely “yes” is. A hard vote counts only their labels; a soft vote averages their probabilities. Set two models to “maybe yes” and one to “surely no” and the two rules disagree. Then make model 3 count for more.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="vo-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Three bars for the probability of yes from three models, a line at one half, and the hard-vote and soft-vote results side by side."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="vo-1">model 1 says P(yes) <b><span id="vo-1-v">0.55</span></b></label><input type="range" id="vo-1" min="0" max="1" value="0.55" step="0.01" /></div>
+        <div class="ctl"><label for="vo-2">model 2 says P(yes) <b><span id="vo-2-v">0.55</span></b></label><input type="range" id="vo-2" min="0" max="1" value="0.55" step="0.01" /></div>
+        <div class="ctl"><label for="vo-3">model 3 says P(yes) <b><span id="vo-3-v">0.05</span></b></label><input type="range" id="vo-3" min="0" max="1" value="0.05" step="0.01" /></div>
+        <div class="ctl teal"><label for="vo-w">how much model 3 counts <b><span id="vo-w-v">1</span>×</b></label><input type="range" id="vo-w" min="1" max="5" value="1" step="1" /></div>
+      </div>
+      <div class="readout" id="vo-readout"></div>
+    </div>
+
+    <!-- I1 · CROWD OF MODELS -->
+    <div class="instrument" id="i-crowd">
+      <header>
+        <span class="tag">Links 2–4 · variance, diversity and averaging</span>
+        <h3>Crowd of models</h3>
+        <p>Each model is the truth plus its own wobble, and part of that wobble is shared with the others. Add models and watch the average steady. Then raise the correlation: shared wobble does not cancel, and a crowd of copies is no better than one.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="cr-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Many noisy model curves around a true curve, their average in bronze, and bars comparing the error of one model with the error of the average and the formula."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="cr-m">number of models <b><span id="cr-m-v">10</span></b></label><input type="range" id="cr-m" min="1" max="40" value="10" step="1" /></div>
+        <div class="ctl teal"><label for="cr-r">how alike their mistakes are (correlation) <b><span id="cr-r-v">0.20</span></b></label><input type="range" id="cr-r" min="0" max="1" value="0.2" step="0.05" /></div>
+        <div class="ctl"><label>&nbsp;</label><button class="btn" id="cr-new" type="button">new draw</button></div>
+      </div>
+      <div class="readout" id="cr-readout"></div>
+    </div>
+
+    <!-- I2 · BAGGING -->
+    <div class="instrument" id="i-bag">
+      <header>
+        <span class="tag">Links 6–7 · bagging and out-of-bag rows</span>
+        <h3>Bagging</h3>
+        <p>The model here is deliberately wobbly: it copies the nearest data point. Each copy is trained on its own bootstrap sample of the same 30 rows. One copy is jagged; the average of many follows the true curve much better. Note the share of rows each sample leaves out.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="bg-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Thirty data points, several step-shaped models trained on bootstrap samples, their bronze average, the dashed true curve, and bars comparing the errors."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="bg-m">models in the bag <b><span id="bg-m-v">15</span></b></label><input type="range" id="bg-m" min="1" max="60" value="15" step="1" /></div>
+        <div class="ctl"><label>&nbsp;</label><button class="btn" id="bg-new" type="button">new data</button></div>
+      </div>
+      <div class="readout" id="bg-readout"></div>
+    </div>
+
+    <!-- I3 · HIDE THE STRONG FEATURE -->
+    <div class="instrument" id="i-feat">
+      <header>
+        <span class="tag">Link 8 · random forest</span>
+        <h3>Hide the strong feature</h3>
+        <p>Six features, one clearly the strongest. A tree’s first split takes the best feature it is <em>allowed to look at</em>. With all six allowed (plain bagging), almost every tree starts the same way. Let each split look at fewer features and the trees spread out: that is what makes a forest’s trees different.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="ft-svg" viewBox="0 0 920 470" role="img"
+        aria-label="A grid of one hundred coloured squares, one per tree, coloured by the feature its first split used, and bars counting the trees per feature."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="ft-k">features each split may look at <b><span id="ft-k-v">6</span></b></label><input type="range" id="ft-k" min="1" max="6" value="6" step="1" /></div>
+      </div>
+      <div class="readout" id="ft-readout"></div>
+    </div>
+
+    <!-- I4 · BOOSTING -->
+    <div class="instrument" id="i-boost">
+      <header>
+        <span class="tag">Links 10–12 · boosting</span>
+        <h3>Boosting rounds</h3>
+        <p>Two classes, split by a slanted line, plus a few mislabelled points. One stump can only cut straight across. Step through the rounds: points that are still wrong grow, the next stump aims at them, and the stumps add up to a staircase that follows the slant. Scores here are on the training points.</p>
+      </header>
+      <div class="canvas-wrap"><svg id="bo-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Two-class points that grow when the ensemble gets them wrong, the shaded regions of the boosted vote, the newest stump as a dashed line, and bars for each round's vote strength."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label for="bo-m">rounds so far <b><span id="bo-m-v">1</span></b></label><input type="range" id="bo-m" min="1" max="40" value="1" step="1" /></div>
+        <div class="ctl"><label>&nbsp;</label><button class="btn" id="bo-play" type="button">play rounds</button></div>
+      </div>
+      <div class="readout" id="bo-readout"></div>
+    </div>
+
+    <!-- I5 · STACKING -->
+    <div class="instrument" id="i-stack">
+      <header>
+        <span class="tag">Links 13–15 · stacking</span>
+        <h3>Stacking</h3>
+        <p>Three base models and a meta-model. Pick a fold: the models are fitted <em>without</em> it and asked about it, and those honest answers are what the meta-model learns from. It finds one weight per model. Switch the pattern and the weights change; the bars on the right use fresh rows nobody trained on. (Here the meta-model is a non-negative weighted blend.)</p>
+      </header>
+      <div class="canvas-wrap"><svg id="st-svg" viewBox="0 0 920 470" role="img"
+        aria-label="Five folds with one held out, three fitted models over the training points, the weights the meta-model learned, and bars of error on fresh rows for each model, their plain average and the stack."></svg></div>
+      <div class="controls">
+        <div class="ctl"><label>pattern in the data</label>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn" id="st-lin" type="button" aria-pressed="true">straight</button>
+            <button class="btn" id="st-wavy" type="button" aria-pressed="false">wavy</button>
+          </div></div>
+        <div class="ctl"><label>held-out fold</label>
+          <div style="display:flex;gap:.4rem">
+            <button class="btn" id="st-f1" type="button" aria-pressed="true">1</button>
+            <button class="btn" id="st-f2" type="button" aria-pressed="false">2</button>
+            <button class="btn" id="st-f3" type="button" aria-pressed="false">3</button>
+            <button class="btn" id="st-f4" type="button" aria-pressed="false">4</button>
+            <button class="btn" id="st-f5" type="button" aria-pressed="false">5</button>
+          </div></div>
+        <div class="ctl"><label>&nbsp;</label><button class="btn" id="st-new" type="button">new data</button></div>
+      </div>
+      <div class="readout" id="st-readout"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= TOOLBOX ================= -->
+<section id="toolbox" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">The toolbox</span>
+    <h2>Five ideas underneath every ensemble</h2>
+    <p>Each is one operation with a plain reading.</p>
+  </div>
+  <div class="wrap">
+    <div class="tools">
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="30" y="14" width="30" height="50" rx="3" fill="var(--bronze)" opacity=".5"/><rect x="70" y="30" width="30" height="34" rx="3" fill="var(--teal)" opacity=".5"/><rect x="110" y="22" width="30" height="42" rx="3" fill="var(--bronze)" opacity=".5"/>
+          <line x1="24" y1="38" x2="150" y2="38" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="100" y="82" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">the dashed line is their mean</text>
+        </svg>
+        <h4>Average and weighted average</h4>
+        <span class="f">ŷ = Σ wₘ · fₘ(x), Σ wₘ = 1</span>
+        <p>Plain averaging is the case wₘ = 1/M. Never worse than the average model, but not always better than the best.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="20" y="28" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)">hard: yes · yes · no → yes</text>
+          <text x="20" y="52" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink)">soft: .55 + .55 + .05 → .38 → no</text>
+          <text x="100" y="78" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">same three models, two answers</text>
+        </svg>
+        <h4>Hard and soft vote</h4>
+        <span class="f">mode of labels · argmax of mean P</span>
+        <p>Hard counts labels; soft averages probabilities, so confidence matters.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="24" y="22" width="152" height="18" rx="3" fill="none" stroke="var(--ink-faint)" stroke-width="1.5"/><rect x="24" y="22" width="96" height="18" rx="3" fill="var(--bronze)" opacity=".55"/>
+          <text x="72" y="35" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink)">in the sample 63%</text><text x="148" y="35" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink)">left out 37%</text>
+          <text x="100" y="66" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">(1 − 1/N)ᴺ → 1/e ≈ 0.368</text>
+        </svg>
+        <h4>Bootstrap sample</h4>
+        <span class="f">N rows drawn with replacement</span>
+        <p>About a third of the rows miss each sample: the out-of-bag rows, free test data.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <text x="100" y="28" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink)">α = ½ · ln( (1 − ε) / ε )</text>
+          <text x="100" y="52" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">ε = ½ → α = 0 (ignored)</text>
+          <text x="100" y="68" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">ε small → α large (loud)</text>
+        </svg>
+        <h4>A boosted learner’s say</h4>
+        <span class="f">α from its own weighted error ε</span>
+        <p>Wrong rows are then re-weighted up, right rows down, and the weights are rescaled to add to 1.</p>
+      </div>
+
+      <div class="tool">
+        <svg viewBox="0 0 200 90" aria-hidden="true">
+          <rect x="20" y="16" width="30" height="14" rx="2" fill="var(--warn)" opacity=".8"/><rect x="52" y="16" width="30" height="14" rx="2" fill="var(--bronze)" opacity=".5"/><rect x="84" y="16" width="30" height="14" rx="2" fill="var(--bronze)" opacity=".5"/><rect x="116" y="16" width="30" height="14" rx="2" fill="var(--bronze)" opacity=".5"/><rect x="148" y="16" width="30" height="14" rx="2" fill="var(--bronze)" opacity=".5"/>
+          <text x="35" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--ink)">out</text>
+          <text x="100" y="52" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">fit on the other four, predict this one</text>
+          <text x="100" y="72" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-soft)">each row: a prediction never fitted on it</text>
+        </svg>
+        <h4>Out-of-fold prediction</h4>
+        <span class="f">cv = 5 folds, each held out once</span>
+        <p>The honest inputs for the meta-model. Then the base models are refitted on all the training rows.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIPPERY SPOTS ================= -->
+<section id="slippery" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Three places it gets slippery</span>
+    <h2>The arithmetic that actually trips people</h2>
+    <p>Small, mechanical, and worth doing without notes.</p>
+  </div>
+  <div class="wrap prose">
+
+    <div class="slip">
+      <h4>1 · Same three models, two answers</h4>
+      <p>Probability of “yes” from each model. Hard voting counts labels; soft voting averages probabilities.</p>
+      <div class="work">p(yes):  0.55  0.55  0.05
+
+hard: yes, yes, no → yes (2 of 3)
+soft: (0.55+0.55+0.05)/3 = 0.383
+      0.383 &lt; 0.5       → no
+
+two lukewarm yeses vs one sure no:
+labels ignore how sure each is</div>
+    </div>
+
+    <div class="slip">
+      <h4>2 · How much a crowd helps</h4>
+      <p>The variance of the average, with σ² = 1 and M = 10 models.</p>
+      <div class="work">variance = ρσ² + (1 − ρ)σ² / M
+
+ρ = 0    →  0    + 1.0 / 10  = 0.100
+ρ = 0.5  →  0.5  + 0.5 / 10  = 0.550
+ρ = 1    →  1    + 0         = 1.000
+
+the shared part (ρσ²) never averages away</div>
+    </div>
+
+    <div class="slip">
+      <h4>3 · One AdaBoost round by hand</h4>
+      <p>Ten rows at weight 0.1; the stump gets two of them wrong.</p>
+      <div class="work">ε = 0.1 + 0.1 = 0.2
+α = ½ · ln(0.8/0.2) = 0.693
+
+wrong rows: 0.1 · e^0.693  = 0.20
+right rows: 0.1 · e^−0.693 = 0.05
+total: 2·0.20 + 8·0.05 = 0.80
+divide by 0.8:
+  wrong 0.25 each, right 0.0625
+
+the two wrong rows now hold
+half of all the weight</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= THREADS ================= -->
+<section id="threads" class="panel">
+  <div class="wrap prose">
+    <span class="eyebrow">Threads to the rest of Universe 2120</span>
+    <h2>Where this connects</h2>
+    <p>Ensembles are built from the models you already know.</p>
+  </div>
+  <div class="wrap">
+    <div class="threads">
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Decision Trees</span>
+        <h4>Trees are the favourite base learner</h4>
+        <p>A deep tree overfits (high variance), so averaging many fixes it. A stump (depth 1) underfits (high bias), so boosting chains them. Random forests and boosting both grow from this galaxy. <a href="universe_trees.html" data-galaxy="trees">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Validation</span>
+        <h4>Bootstrap, folds and the test set</h4>
+        <p>Bagging reuses the bootstrap, but to build models instead of scoring one. Stacking uses k-fold to build honest inputs. And the test set is still touched once, at the end. <a href="universe_validation.html" data-galaxy="validation">open it →</a></p>
+      </div>
+
+      <div class="thread back">
+        <span class="dir">← back to · The Galaxy of Classification Metrics</span>
+        <h4>The same scoreboard</h4>
+        <p>Ensembles are judged with the same accuracy, precision, recall and F1, and with the averaging over classes (here: weighted). <a href="universe_classification.html" data-galaxy="classification">open it →</a></p>
+      </div>
+
+      <div class="thread">
+        <span class="dir">across to · The Galaxy of Logistic Regression</span>
+        <h4>The usual meta-model</h4>
+        <p>Stacking often puts logistic regression on top, a simple model whose weights say how much each base model is trusted. <a href="universe_logistic.html" data-galaxy="logistic">open it →</a></p>
+      </div>
+
+    </div>
+  </div>
+  <div class="wrap whatsin">
+    <h2>What’s in it</h2>
+    <ul>
+      <li><strong>The chains</strong>, 15 steps in six groups, one short chain per method:
+        <ul>
+          <li><strong>Why combine:</strong> a panel of experts, variance and bias, diversity.</li>
+          <li><strong>Voting and averaging:</strong> averaging, hard and soft voting.</li>
+          <li><strong>Bagging:</strong> bootstrap, train, aggregate; out-of-bag rows.</li>
+          <li><strong>Random forest:</strong> random features at every split; deep trees, few knobs, feature importance.</li>
+          <li><strong>Boosting:</strong> weak learners in a chain, how loud each vote is, rounds and overfitting.</li>
+          <li><strong>Stacking:</strong> two levels, out-of-fold predictions, the weights the meta-model learns.</li>
+        </ul></li>
+      <li><strong>Family map</strong> (the front door): the five methods placed by “same kind or mixed” and “how they combine”, where they sit on the Manifold, and a side-by-side table.</li>
+      <li><strong>Six instruments</strong>, each under the chain of its method:
+        <ul>
+          <li><strong>Hard or soft vote:</strong> three models, two voting rules, and what happens when one counts for more.</li>
+          <li><strong>Crowd of models:</strong> how many models, and how alike their mistakes are.</li>
+          <li><strong>Bagging:</strong> bootstrap copies of a wobbly model and their average.</li>
+          <li><strong>Hide the strong feature:</strong> why a forest’s trees differ.</li>
+          <li><strong>Boosting rounds:</strong> points that grow when they are still wrong, and the stumps that add up.</li>
+          <li><strong>Stacking:</strong> held-out folds and the weights the meta-model learns.</li>
+        </ul></li>
+      <li><strong>Toolbox:</strong> average, hard and soft vote, bootstrap sample, a boosted learner’s say, out-of-fold prediction.</li>
+      <li><strong>Slippery spots:</strong> two voting rules on the same models, how much a crowd helps, one AdaBoost round by hand.</li>
+      <li><strong>Threads:</strong> back to Decision Trees, Validation and Classification Metrics, across to Logistic Regression.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+(function(){
+  const SVGNS="http://www.w3.org/2000/svg";
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const REDRAW=[];
+
+  /* ---------- hub links: relative as a file, artifact URLs on the web ---------- */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html",trees:"universe_trees.html",rules:"universe_rules.html",recommenders:"universe_recommenders.html",validation:"universe_validation.html",classification:"universe_classification.html",linear:"universe_linear.html",logistic:"universe_logistic.html",ensembles:"universe_ensembles.html",timeseries:"universe_timeseries.html"}
+  };
+  (function wireHub(){
+    const mode="file";
+    document.querySelectorAll("[data-galaxy]").forEach(function(a){
+      const dest=HUB[mode][a.dataset.galaxy];
+      if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+    });
+  })();
+
+  /* ---------- theme toggle (3-state aware) ---------- */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+    requestAnimationFrame(function(){ REDRAW.forEach(function(f){try{f();}catch(e){}}); });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if(!reduceMotion && "IntersectionObserver" in window){
+    const io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+  }
+
+  /* ---------- helpers ---------- */
+  function el(tag,attrs){
+    const n=document.createElementNS(SVGNS,tag);
+    if(attrs) for(const k in attrs) n.setAttribute(k,attrs[k]);
+    return n;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function gaussFrom(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function readout(container,items){
+    container.innerHTML="";
+    items.forEach(function(it){
+      const d=document.createElement("div");
+      const s=document.createElement("span");s.textContent=it[0];
+      const b=document.createElement("b");b.textContent=it[1];
+      if(it[2]) b.className=it[2];
+      d.appendChild(s);d.appendChild(b);container.appendChild(d);
+    });
+  }
+  function fmt(x,n){return (x<0?"−":"")+Math.abs(x).toFixed(n===undefined?2:n);}
+  function dragSVG(svg,onMove){
+    let active=false;
+    function toVB(ev){
+      const r=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal;
+      return [ (ev.clientX-r.left)/r.width*vb.width, (ev.clientY-r.top)/r.height*vb.height ];
+    }
+    svg.addEventListener("pointerdown",function(e){active=true;try{svg.setPointerCapture(e.pointerId);}catch(x){}onMove(toVB(e));e.preventDefault();});
+    svg.addEventListener("pointermove",function(e){if(active)onMove(toVB(e));});
+    svg.addEventListener("pointerup",function(){active=false;});
+    svg.addEventListener("pointercancel",function(){active=false;});
+  }
+  const CLASS_COL=["--bronze","--teal"];
+
+  function twoBlobs(seed,n,cA,cB,sd){
+    const rnd=mulberry32(seed), pts=[];
+    for(let i=0;i<n;i++){
+      const cls=i%2, c=cls?cB:cA;
+      pts.push({x:c[0]+gaussFrom(rnd)*sd, y:c[1]+gaussFrom(rnd)*sd, c:cls});
+    }
+    return pts;
+  }
+
+  /* ================================================================
+     Regression instruments
+  ================================================================ */
+  const MONO="IBM Plex Mono, monospace";
+  function T(parent,s,a){const t=el("text",a);t.textContent=s;parent.appendChild(t);return t;}
+  function L(parent,x1,y1,x2,y2,stroke,w,dash){
+    const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:stroke,"stroke-width":w||1};
+    if(dash) a["stroke-dasharray"]=dash;
+    const n=el("line",a); parent.appendChild(n); return n;
+  }
+  function pal(){
+    return {bg:css("--panel"),bg2:css("--panel-2"),grid:css("--panel-grid"),ink:css("--panel-ink"),soft:css("--panel-ink-soft"),
+            A:css("--bronze"),B:css("--teal"),hi:css("--warn")};
+  }
+  const sig=z=>1/(1+Math.exp(-z));
+
+  /* ================================================================
+     Ensemble instruments
+  ================================================================ */
+  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  const pcv=(v,d)=>v===null?"—":fmt(v,d===undefined?3:d);
+  function whiteNoise(rnd,n){const w=[];for(let i=0;i<n;i++)w.push(gaussFrom(rnd));return w;}
+  function smoothArr(arr,h){
+    const n=arr.length, out=[];
+    for(let i=0;i<n;i++){let s=0,c=0;for(let j=i-h;j<=i+h;j++){if(j>=0&&j<n){s+=arr[j];c++;}}out.push(s/c);}
+    return out;
+  }
+  function unitArr(arr){const m=mean(arr), sd=Math.sqrt(mean(arr.map(v=>(v-m)*(v-m)))); return arr.map(v=>(v-m)/sd);}
+  function barRow(svg,c,x,y,w,label,v,vmax,col,txt){
+    T(svg,label,{x:x,y:y,"font-family":MONO,"font-size":11,fill:c.ink});
+    svg.appendChild(el("rect",{x:x,y:y+8,width:w,height:20,rx:4,fill:c.bg2}));
+    svg.appendChild(el("rect",{x:x,y:y+8,width:Math.max(2,Math.min(1,v/vmax)*w),height:20,rx:4,fill:col}));
+    T(svg,txt,{x:x+w+8,y:y+23,"font-family":MONO,"font-size":11,fill:c.ink});
+  }
+
+  /* family-map cards jump to that method's chain */
+  [].forEach.call(document.querySelectorAll("[data-go-step]"),function(a){
+    a.addEventListener("click",function(e){
+      e.preventDefault();
+      const tab=document.querySelector('#tabbar button[data-tab="chain"]');
+      if(tab) tab.click();
+      const pill=document.querySelector('.mpills button[data-g="'+a.dataset.goStep+'"]');
+      if(pill) pill.click();
+    });
+  });
+
+  /* ================================================================
+     I1 · CROWD OF MODELS  (variance of an average, diversity)
+  ================================================================ */
+  (function crowd(){
+    const svg=document.getElementById("cr-svg"), ro=document.getElementById("cr-readout");
+    const mIn=document.getElementById("cr-m"), rIn=document.getElementById("cr-r"), mV=document.getElementById("cr-m-v"), rV=document.getElementById("cr-r-v");
+    const newBtn=document.getElementById("cr-new");
+    const NX=90, NM=40, SIG=0.45, P={x0:50,x1:600,y0:40,y1:420};
+    let seed=11, S=[], U=[];
+    function gen(){
+      const rnd=mulberry32(seed);
+      S=unitArr(smoothArr(whiteNoise(rnd,NX),2)); U=[];
+      for(let m=0;m<NM;m++) U.push(unitArr(smoothArr(whiteNoise(rnd,NX),2)));
+    }
+    const truth=x=>0.9*Math.sin(2*Math.PI*x);
+    const X=i=>P.x0+i/(NX-1)*(P.x1-P.x0), Y=v=>P.y1-(v+1.9)/3.8*(P.y1-P.y0);
+    function draw(){
+      const c=pal(), M=+mIn.value, r=+rIn.value; mV.textContent=M; rV.textContent=r.toFixed(2);
+      const E=[]; for(let m=0;m<M;m++){const e=[];for(let i=0;i<NX;i++)e.push(SIG*(Math.sqrt(r)*S[i]+Math.sqrt(1-r)*U[m][i]));E.push(e);}
+      const one=Math.sqrt(mean(E.map(e=>mean(e.map(v=>v*v)))));
+      const avgE=[]; for(let i=0;i<NX;i++){let s=0;for(let m=0;m<M;m++)s+=E[m][i];avgE.push(s/M);}
+      const ens=Math.sqrt(mean(avgE.map(v=>v*v))), theory=SIG*Math.sqrt(r+(1-r)/M);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      T(svg,"each grey line is one model's prediction; the bronze line is their average",{x:P.x0,y:P.y0-14,"font-family":MONO,"font-size":11,fill:c.soft});
+      const show=Math.min(M,25);
+      for(let m=0;m<show;m++){
+        let d=""; for(let i=0;i<NX;i++) d+=(i?"L":"M")+X(i)+","+Y(truth(i/(NX-1))+E[m][i]);
+        svg.appendChild(el("path",{d:d,fill:"none",stroke:c.soft,"stroke-width":1.2,opacity:0.4}));
+      }
+      let dt="",da=""; for(let i=0;i<NX;i++){dt+=(i?"L":"M")+X(i)+","+Y(truth(i/(NX-1)));da+=(i?"L":"M")+X(i)+","+Y(truth(i/(NX-1))+avgE[i]);}
+      svg.appendChild(el("path",{d:dt,fill:"none",stroke:c.B,"stroke-width":2.4,"stroke-dasharray":"7 5"}));
+      svg.appendChild(el("path",{d:da,fill:"none",stroke:c.A,"stroke-width":3.6}));
+      T(svg,"the truth (dashed)",{x:P.x1-6,y:P.y0+4,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.B});
+      const bx=650,bw=210, top=SIG*1.15;
+      T(svg,"typical error (RMSE)",{x:bx,y:60,"font-family":MONO,"font-size":11,fill:c.soft});
+      barRow(svg,c,bx,92,bw,"one model",one,top,c.soft,fmt(one,3));
+      barRow(svg,c,bx,170,bw,"the average of "+M,ens,top,c.A,fmt(ens,3));
+      barRow(svg,c,bx,248,bw,"formula",theory,top,c.B,fmt(theory,3));
+      T(svg,"σ·√(ρ + (1−ρ)/M)",{x:bx,y:300,"font-family":MONO,"font-size":10,fill:c.soft});
+      readout(ro,[["models M",String(M)],["correlation ρ",r.toFixed(2)],["one model",fmt(one,3)],["the average",fmt(ens,3),"teal"],["formula",fmt(theory,3)],
+                  ["error cut by",Math.round((1-ens/one)*100)+"%",(M>1&&r>0.9)?"warn":""]]);
+    }
+    [mIn,rIn].forEach(i=>i.addEventListener("input",draw));
+    newBtn.addEventListener("click",function(){seed+=1;gen();draw();});
+    REDRAW.push(draw); gen(); draw();
+  })();
+
+  /* ================================================================
+     I2 · BAGGING  (bootstrap samples, a wobbly model, the average)
+  ================================================================ */
+  (function bagging(){
+    const svg=document.getElementById("bg-svg"), ro=document.getElementById("bg-readout");
+    const mIn=document.getElementById("bg-m"), mV=document.getElementById("bg-m-v"), newBtn=document.getElementById("bg-new");
+    const N=30, NM=60, NG=120, P={x0:50,x1:600,y0:40,y1:420};
+    let seed=7, xs=[], ys=[], samples=[], preds=[], full=[], oobFrac=[];
+    const truth=x=>Math.sin(2*Math.PI*x);
+    function nn(idx){
+      const out=[];
+      for(let g=0;g<NG;g++){
+        const x=g/(NG-1); let best=idx[0], bd=Math.abs(x-xs[idx[0]]);
+        for(let k=1;k<idx.length;k++){const d=Math.abs(x-xs[idx[k]]); if(d<bd){bd=d;best=idx[k];}}
+        out.push(ys[best]);
+      }
+      return out;
+    }
+    function gen(){
+      const rnd=mulberry32(seed); xs=[]; ys=[]; samples=[]; preds=[]; oobFrac=[];
+      for(let i=0;i<N;i++){const x=(i+rnd())/N; xs.push(x); ys.push(truth(x)+0.4*gaussFrom(rnd));}
+      for(let m=0;m<NM;m++){
+        const idx=[]; for(let k=0;k<N;k++) idx.push(Math.floor(rnd()*N));
+        samples.push(idx); preds.push(nn(idx)); oobFrac.push(1-new Set(idx).size/N);
+      }
+      full=nn(xs.map((_,i)=>i));
+    }
+    const X=v=>P.x0+v*(P.x1-P.x0), Y=v=>P.y1-(v+1.9)/3.8*(P.y1-P.y0);
+    const mseT=p=>mean(p.map((v,g)=>{const d=v-truth(g/(NG-1));return d*d;}));
+    function path(p){let d="";for(let g=0;g<NG;g++)d+=(g?"L":"M")+X(g/(NG-1))+","+Y(p[g]);return d;}
+    function draw(){
+      const c=pal(), M=+mIn.value; mV.textContent=M;
+      const bag=[]; for(let g=0;g<NG;g++){let s=0;for(let m=0;m<M;m++)s+=preds[m][g];bag.push(s/M);}
+      const one=Math.sqrt(mean(preds.slice(0,M).map(mseT))), bagE=Math.sqrt(mseT(bag)), fullE=Math.sqrt(mseT(full));
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      T(svg,"each grey step line is one model, trained on its own bootstrap sample",{x:P.x0,y:P.y0-14,"font-family":MONO,"font-size":11,fill:c.soft});
+      for(let m=0;m<Math.min(M,15);m++) svg.appendChild(el("path",{d:path(preds[m]),fill:"none",stroke:c.soft,"stroke-width":1.2,opacity:0.45}));
+      svg.appendChild(el("path",{d:path(Array.from({length:NG},(_,g)=>truth(g/(NG-1)))),fill:"none",stroke:c.B,"stroke-width":2.4,"stroke-dasharray":"7 5"}));
+      svg.appendChild(el("path",{d:path(bag),fill:"none",stroke:c.A,"stroke-width":3.6}));
+      xs.forEach((x,i)=>svg.appendChild(el("circle",{cx:X(x),cy:Y(ys[i]),r:4.2,fill:c.ink,stroke:c.bg,"stroke-width":1.2})));
+      T(svg,"bronze = the bag (average of M)   dashed = the true curve",{x:P.x0,y:P.y1+22,"font-family":MONO,"font-size":10,fill:c.soft});
+      const bx=650,bw=210, top=Math.max(one,fullE,bagE)*1.1;
+      T(svg,"error against the true curve",{x:bx,y:60,"font-family":MONO,"font-size":11,fill:c.soft});
+      barRow(svg,c,bx,92,bw,"one bootstrap model",one,top,c.soft,fmt(one,3));
+      barRow(svg,c,bx,170,bw,"the bag of "+M,bagE,top,c.A,fmt(bagE,3));
+      barRow(svg,c,bx,248,bw,"one model, all rows",fullE,top,c.B,fmt(fullE,3));
+      const oob=mean(oobFrac.slice(0,M));
+      readout(ro,[["models M",String(M)],["one bootstrap model",fmt(one,3)],["the bag",fmt(bagE,3),"teal"],["error cut by",Math.round((1-bagE/one)*100)+"%"],
+                  ["rows left out per sample",Math.round(oob*100)+"%"]]);
+    }
+    mIn.addEventListener("input",draw);
+    newBtn.addEventListener("click",function(){seed+=1;gen();draw();});
+    REDRAW.push(draw); gen(); draw();
+  })();
+
+  /* ================================================================
+     I3 · HIDE THE STRONG FEATURE  (random forest, the root split)
+  ================================================================ */
+  (function features(){
+    const svg=document.getElementById("ft-svg"), ro=document.getElementById("ft-readout");
+    const kIn=document.getElementById("ft-k"), kV=document.getElementById("ft-k-v");
+    const STR=[0.95,0.75,0.6,0.45,0.3,0.15], NF=6, NT=100, COL=["#b5894a","#2f8f8a","#c8573e","#7a6fb0","#6a8f3c","#8c8c8c"];
+    const rnd=mulberry32(33), perms=[], jit=[];
+    for(let t=0;t<NT;t++){
+      const p=[0,1,2,3,4,5]; for(let i=NF-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const tmp=p[i];p[i]=p[j];p[j]=tmp;}
+      perms.push(p); jit.push(STR.map(()=>0.08*gaussFrom(rnd)));
+    }
+    function rootOf(t,k){
+      let best=-1,bv=-1e9;
+      for(let a=0;a<k;a++){const f=perms[t][a], v=STR[f]+jit[t][f]; if(v>bv){bv=v;best=f;}}
+      return best;
+    }
+    function draw(){
+      const c=pal(), k=+kIn.value; kV.textContent=k;
+      const roots=[]; for(let t=0;t<NT;t++) roots.push(rootOf(t,k));
+      const cnt=new Array(NF).fill(0); roots.forEach(f=>cnt[f]++);
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      T(svg,"each square is a tree, coloured by its first split",{x:50,y:34,"font-family":MONO,"font-size":11,fill:c.soft});
+      for(let t=0;t<NT;t++){
+        const gx=50+(t%10)*36, gy=52+Math.floor(t/10)*36;
+        svg.appendChild(el("rect",{x:gx,y:gy,width:30,height:30,rx:5,fill:COL[roots[t]],opacity:0.9}));
+      }
+      T(svg,"each tree may only look at "+k+" of the 6 features at a split",{x:50,y:432,"font-family":MONO,"font-size":11,fill:c.ink});
+      const bx=470,bw=260;
+      T(svg,"how many trees start with each feature",{x:bx,y:34,"font-family":MONO,"font-size":11,fill:c.soft});
+      for(let f=0;f<NF;f++){
+        const y=56+f*58;
+        svg.appendChild(el("rect",{x:bx,y:y,width:16,height:16,rx:3,fill:COL[f]}));
+        T(svg,"feature "+(f+1)+(f===0?"  (the strongest)":""),{x:bx+24,y:y+13,"font-family":MONO,"font-size":11,fill:c.ink});
+        svg.appendChild(el("rect",{x:bx,y:y+22,width:bw,height:16,rx:4,fill:c.bg2}));
+        svg.appendChild(el("rect",{x:bx,y:y+22,width:Math.max(cnt[f]?2:0,cnt[f]/NT*bw),height:16,rx:4,fill:COL[f]}));
+        T(svg,String(cnt[f]),{x:bx+bw+8,y:y+35,"font-family":MONO,"font-size":11,fill:c.ink});
+      }
+      let same=0; cnt.forEach(v=>same+=(v/NT)*(v/NT));
+      const distinct=cnt.filter(v=>v>0).length;
+      readout(ro,[["features per split",k+" of 6"+(k===6?" (plain bagging)":"")],["trees starting with feature 1",cnt[0]+"%",cnt[0]>80?"warn":"teal"],["different starting features",String(distinct)],
+                  ["two trees start the same",Math.round(same*100)+"%"]]);
+    }
+    kIn.addEventListener("input",draw);
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I4 · BOOSTING  (AdaBoost with stumps, round by round)
+  ================================================================ */
+  (function boosting(){
+    const svg=document.getElementById("bo-svg"), ro=document.getElementById("bo-readout");
+    const mIn=document.getElementById("bo-m"), mV=document.getElementById("bo-m-v"), playBtn=document.getElementById("bo-play");
+    const N=44, R=40, NGR=32, P={x0:40,x1:500,y0:30,y1:440};
+    const rnd=mulberry32(5), pts=[];
+    for(let i=0;i<N;i++){const x=rnd(), y=rnd(); pts.push({x:x,y:y,l:(x+y>1)?1:-1});}
+    let flipped=0; pts.forEach(p=>{if(flipped<3&&Math.abs(p.x+p.y-1)<0.3){p.l=-p.l;flipped++;}});
+    const rounds=[]; let w=new Array(N).fill(1/N);
+    for(let r=0;r<R;r++){
+      let best=null;
+      for(let f=0;f<2;f++){
+        const vals=pts.map(p=>f?p.y:p.x).sort((a,b)=>a-b), ths=[0];
+        for(let i=0;i<vals.length-1;i++) ths.push((vals[i]+vals[i+1])/2);
+        ths.push(1);
+        ths.forEach(th=>[1,-1].forEach(sg=>{
+          let e=0; pts.forEach((p,i)=>{const h=sg*((f?p.y:p.x)>th?1:-1); if(h!==p.l) e+=w[i];});
+          if(!best||e<best.e) best={f:f,th:th,sg:sg,e:e};
+        }));
+      }
+      const eps=Math.min(0.499999,Math.max(1e-6,best.e)), alpha=0.5*Math.log((1-eps)/eps);
+      rounds.push({f:best.f,th:best.th,sg:best.sg,eps:eps,alpha:alpha,w:w.slice()});
+      let s=0; w=w.map((wi,i)=>{const p=pts[i], h=best.sg*((best.f?p.y:p.x)>best.th?1:-1); const v=wi*Math.exp(-alpha*p.l*h); s+=v; return v;}); w=w.map(v=>v/s);
+    }
+    const stump=(rd,x,y)=>rd.sg*((rd.f?y:x)>rd.th?1:-1);
+    const X=v=>P.x0+v*(P.x1-P.x0), Y=v=>P.y1-v*(P.y1-P.y0);
+    function F(m,x,y){let s=0;for(let r=0;r<m;r++)s+=rounds[r].alpha*stump(rounds[r],x,y);return s;}
+    function draw(){
+      const c=pal(), m=+mIn.value; mV.textContent=m;
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const cw=(P.x1-P.x0)/NGR, ch=(P.y1-P.y0)/NGR;
+      for(let i=0;i<NGR;i++)for(let j=0;j<NGR;j++){
+        const v=F(m,(i+0.5)/NGR,(j+0.5)/NGR);
+        svg.appendChild(el("rect",{x:P.x0+i*cw,y:P.y1-(j+1)*ch,width:cw+0.5,height:ch+0.5,fill:v>0?c.A:c.B,opacity:0.2}));
+      }
+      const rd=rounds[m-1];
+      if(rd.f===0) L(svg,X(rd.th),P.y0,X(rd.th),P.y1,c.ink,2.4,"7 5"); else L(svg,P.x0,Y(rd.th),P.x1,Y(rd.th),c.ink,2.4,"7 5");
+      let right=0, wrongW=0; const wIn=rd.w;
+      pts.forEach((p,i)=>{
+        const ok=(F(m,p.x,p.y)>0?1:-1)===p.l; if(ok) right++; else wrongW+=wIn[i];
+        svg.appendChild(el("circle",{cx:X(p.x),cy:Y(p.y),r:Math.min(17,3.5+60*wIn[i]),fill:p.l>0?c.A:c.B,stroke:ok?c.bg:c.hi,"stroke-width":ok?1.4:3.2,opacity:0.92}));
+      });
+      T(svg,"bigger dot = more weight going into this round    red ring = still wrong",{x:P.x0,y:P.y1+22,"font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,"dashed line = the new stump",{x:P.x0,y:P.y0-10,"font-family":MONO,"font-size":10,fill:c.soft});
+      const bx=560,bw=320,by=300;
+      T(svg,"how loud each round's vote is (α)",{x:bx,y:60,"font-family":MONO,"font-size":11,fill:c.soft});
+      const amax=Math.max.apply(null,rounds.map(r=>r.alpha))*1.1, colw=bw/R;
+      L(svg,bx,by,bx+bw,by,c.grid,1.5);
+      for(let r=0;r<m;r++){
+        const h=rounds[r].alpha/amax*(by-90);
+        svg.appendChild(el("rect",{x:bx+r*colw+1,y:by-h,width:colw-2,height:h,fill:r===m-1?c.hi:c.A,opacity:r===m-1?1:0.7}));
+      }
+      T(svg,"round 1",{x:bx,y:by+16,"font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,"round "+R,{x:bx+bw,y:by+16,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.soft});
+      T(svg,"stump "+m+": "+(rd.f?"y":"x")+(rd.sg>0?" > ":" < ")+fmt(rd.th,2)+" says +",{x:bx,y:by+50,"font-family":MONO,"font-size":11,fill:c.ink});
+      T(svg,"error ε "+fmt(rd.eps,3)+"    α "+fmt(rd.alpha,3),{x:bx,y:by+72,"font-family":MONO,"font-size":11,fill:c.ink});
+      const first=pts.filter(p=>stump(rounds[0],p.x,p.y)===p.l).length/N;
+      readout(ro,[["round",m+" of "+R],["this stump's error ε",fmt(rd.eps,3)],["its vote α",fmt(rd.alpha,3),"teal"],
+                  ["weight on points still wrong",Math.round(wrongW*100)+"%"],["first stump alone",Math.round(first*100)+"% right"],["all "+m+" together",Math.round(right/N*100)+"% right","teal"]]);
+      playBtn.textContent=timer?"pause":"play rounds";
+    }
+    let timer=null;
+    function stop(){if(timer){clearInterval(timer);timer=null;}}
+    playBtn.addEventListener("click",function(){
+      if(timer){stop();draw();return;}
+      if(+mIn.value>=R) mIn.value=1;
+      timer=setInterval(function(){const v=+mIn.value+1; if(v>R){stop();draw();return;} mIn.value=v; draw();},350);
+      draw();
+    });
+    mIn.addEventListener("input",function(){stop();draw();});
+    REDRAW.push(draw); draw();
+  })();
+
+  /* ================================================================
+     I5 · STACKING  (out-of-fold predictions, learned weights)
+  ================================================================ */
+  (function stacking(){
+    const svg=document.getElementById("st-svg"), ro=document.getElementById("st-readout");
+    const pBtn=[document.getElementById("st-lin"),document.getElementById("st-wavy")], fBtn=[1,2,3,4,5].map(i=>document.getElementById("st-f"+i)), newBtn=document.getElementById("st-new");
+    const N=60, NT=60, K=5, NG=80;
+    let pat=0, fold=0, seed=3, tx=[], ty=[], fo=[], ex=[], ey=[], oof=[], W=[0,0,0], fullM=[], ens={};
+    const truth=(x,p)=>p===0?0.35+1.1*x:0.5+0.45*Math.sin(2*Math.PI*1.3*x);
+    function fitLin(xs,ys){
+      const n=xs.length, mx=mean(xs), my=mean(ys); let sxx=0,sxy=0;
+      for(let i=0;i<n;i++){sxx+=(xs[i]-mx)*(xs[i]-mx);sxy+=(xs[i]-mx)*(ys[i]-my);}
+      const b=sxy/sxx, a=my-b*mx; return x=>a+b*x;
+    }
+    function fitKnn(xs,ys){
+      return x=>{const o=xs.map((v,i)=>[Math.abs(v-x),ys[i]]).sort((p,q)=>p[0]-q[0]).slice(0,5); return mean(o.map(q=>q[1]));};
+    }
+    function fitTree(xs,ys){
+      function grow(ix,depth){
+        const my=mean(ix.map(i=>ys[i]));
+        if(depth===0||ix.length<8) return {v:my};
+        const s=ix.slice().sort((a,b)=>xs[a]-xs[b]); let best=null;
+        for(let k=3;k<=s.length-3;k++){
+          const L1=s.slice(0,k), R1=s.slice(k), ml=mean(L1.map(i=>ys[i])), mr=mean(R1.map(i=>ys[i]));
+          const sse=L1.reduce((a,i)=>a+(ys[i]-ml)*(ys[i]-ml),0)+R1.reduce((a,i)=>a+(ys[i]-mr)*(ys[i]-mr),0);
+          if(!best||sse<best.sse) best={sse:sse,th:(xs[s[k-1]]+xs[s[k]])/2,L:L1,R:R1};
+        }
+        if(!best) return {v:my};
+        return {th:best.th,l:grow(best.L,depth-1),r:grow(best.R,depth-1)};
+      }
+      const root=grow(xs.map((_,i)=>i),2);
+      return x=>{let n=root;while(n.th!==undefined)n=x<=n.th?n.l:n.r;return n.v;};
+    }
+    const FIT=[fitLin,fitKnn,fitTree], NAME=["linear","k-NN","tree"];
+    function nnls(Z,y){
+      let w=[1/3,1/3,1/3], tr=0; Z.forEach(r=>r.forEach(v=>tr+=v*v)); const step=1/tr;
+      for(let it=0;it<4000;it++){
+        const g=[0,0,0];
+        Z.forEach((r,i)=>{const e=r[0]*w[0]+r[1]*w[1]+r[2]*w[2]-y[i]; for(let k=0;k<3;k++)g[k]+=r[k]*e;});
+        for(let k=0;k<3;k++) w[k]=Math.max(0,w[k]-step*g[k]);
+      }
+      return w;
+    }
+    function gen(){
+      const rnd=mulberry32(seed*17+pat); tx=[];ty=[];ex=[];ey=[];
+      for(let i=0;i<N;i++){const x=rnd(); tx.push(x); ty.push(truth(x,pat)+0.12*gaussFrom(rnd));}
+      for(let i=0;i<NT;i++){const x=rnd(); ex.push(x); ey.push(truth(x,pat)+0.12*gaussFrom(rnd));}
+      const order=tx.map((_,i)=>i).sort(()=>rnd()-0.5); fo=new Array(N); order.forEach((i,pos)=>fo[i]=pos%K);
+      oof=[[],[],[]];
+      for(let f=0;f<3;f++){
+        const o=new Array(N);
+        for(let k=0;k<K;k++){
+          const tr=tx.map((_,i)=>i).filter(i=>fo[i]!==k), m=FIT[f](tr.map(i=>tx[i]),tr.map(i=>ty[i]));
+          tx.forEach((x,i)=>{if(fo[i]===k)o[i]=m(x);});
+        }
+        oof[f]=o;
+      }
+      W=nnls(tx.map((_,i)=>[oof[0][i],oof[1][i],oof[2][i]]),ty);
+      fullM=FIT.map(fn=>fn(tx,ty));
+      const pe=fullM.map(m=>ex.map(x=>m(x))), rm=(p)=>Math.sqrt(mean(p.map((v,i)=>(v-ey[i])*(v-ey[i]))));
+      ens={base:pe.map(rm), avg:rm(ex.map((_,i)=>(pe[0][i]+pe[1][i]+pe[2][i])/3)), stack:rm(ex.map((_,i)=>W[0]*pe[0][i]+W[1]*pe[1][i]+W[2]*pe[2][i]))};
+    }
+    const P={x0:40,x1:470,y0:90,y1:420}, X=v=>P.x0+v*(P.x1-P.x0), Y=v=>P.y1-(v+0.2)/1.6*(P.y1-P.y0);
+    function draw(){
+      const c=pal();
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      T(svg,"the training rows, cut into 5 folds. One fold is held out each round.",{x:40,y:22,"font-family":MONO,"font-size":11,fill:c.soft});
+      for(let k=0;k<K;k++){
+        svg.appendChild(el("rect",{x:40+k*86,y:32,width:80,height:24,rx:5,fill:k===fold?c.hi:c.bg2,opacity:k===fold?0.9:1}));
+        T(svg,"fold "+(k+1),{x:80+k*86,y:49,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:k===fold?c.bg:c.soft});
+      }
+      L(svg,P.x0,P.y1,P.x1,P.y1,c.grid,1.5); L(svg,P.x0,P.y0,P.x0,P.y1,c.grid,1.5);
+      const idx=tx.map((_,i)=>i).filter(i=>fo[i]!==fold), ms=FIT.map(fn=>fn(idx.map(i=>tx[i]),idx.map(i=>ty[i])));
+      const COLS=[c.B,c.A,c.ink];
+      ms.forEach((m,f)=>{let d="";for(let g=0;g<NG;g++){const x=g/(NG-1);d+=(g?"L":"M")+X(x)+","+Y(m(x));} svg.appendChild(el("path",{d:d,fill:"none",stroke:COLS[f],"stroke-width":2.4,"stroke-dasharray":f===2?"6 4":"","opacity":0.9}));});
+      tx.forEach((x,i)=>{const held=fo[i]===fold; svg.appendChild(el("circle",{cx:X(x),cy:Y(ty[i]),r:held?6:3.6,fill:held?c.hi:c.soft,stroke:c.bg,"stroke-width":1.2,opacity:held?1:0.75}));});
+      T(svg,"lines are fitted WITHOUT the red fold, then asked about it",{x:P.x0,y:P.y1+24,"font-family":MONO,"font-size":10,fill:c.soft});
+      [["linear",c.B],["k-NN",c.A],["tree",c.ink]].forEach((l,i)=>{svg.appendChild(el("rect",{x:P.x0+i*90,y:P.y1+34,width:14,height:8,rx:2,fill:l[1]}));T(svg,l[0],{x:P.x0+i*90+20,y:P.y1+42,"font-family":MONO,"font-size":10,fill:c.soft});});
+      const bx=540,bw=250;
+      T(svg,"weights the meta-model learned",{x:bx,y:32,"font-family":MONO,"font-size":11,fill:c.soft});
+      NAME.forEach((n,f)=>barRow(svg,c,bx,48+f*46,bw,n,W[f],1,COLS[f],fmt(W[f],2)));
+      T(svg,"error on 60 fresh rows (RMSE)",{x:bx,y:216,"font-family":MONO,"font-size":11,fill:c.soft});
+      const top=Math.max.apply(null,ens.base.concat([ens.avg,ens.stack]))*1.1;
+      [["linear",ens.base[0],c.B],["k-NN",ens.base[1],c.A],["tree",ens.base[2],c.ink],["plain average",ens.avg,c.soft],["stack",ens.stack,c.hi]].forEach((r,i)=>barRow(svg,c,bx,232+i*44,bw,r[0],r[1],top,r[2],fmt(r[1],3)));
+      const best=Math.min.apply(null,ens.base), bi=ens.base.indexOf(best);
+      readout(ro,[["weights",NAME.map((n,f)=>n+" "+fmt(W[f],2)).join(" · "),"teal"],["best single model",NAME[bi]+" "+fmt(best,3)],["plain average",fmt(ens.avg,3)],["the stack",fmt(ens.stack,3),ens.stack<=best?"teal":"warn"]]);
+      pBtn.forEach((b,i)=>b.setAttribute("aria-pressed",i===pat?"true":"false")); fBtn.forEach((b,i)=>b.setAttribute("aria-pressed",i===fold?"true":"false"));
+    }
+    pBtn.forEach((b,i)=>b.addEventListener("click",function(){pat=i;gen();draw();}));
+    fBtn.forEach((b,i)=>b.addEventListener("click",function(){fold=i;draw();}));
+    newBtn.addEventListener("click",function(){seed+=1;gen();draw();});
+    REDRAW.push(draw); gen(); draw();
+  })();
+
+  /* ================================================================
+     I0 · HARD OR SOFT VOTE
+  ================================================================ */
+  (function voting(){
+    const svg=document.getElementById("vo-svg"), ro=document.getElementById("vo-readout");
+    const ins=[1,2,3].map(i=>document.getElementById("vo-"+i)), vs=[1,2,3].map(i=>document.getElementById("vo-"+i+"-v"));
+    const wIn=document.getElementById("vo-w"), wV=document.getElementById("vo-w-v");
+    function draw(){
+      const c=pal(), p=ins.map(i=>+i.value), W=+wIn.value, w=[1,1,W], sw=w[0]+w[1]+w[2];
+      ins.forEach((_,i)=>vs[i].textContent=p[i].toFixed(2)); wV.textContent=W;
+      const yes=p.map(v=>v>=0.5), hardYes=w.reduce((a,x,i)=>a+(yes[i]?x:0),0), hard=hardYes*2>sw?"yes":(hardYes*2<sw?"no":"tie");
+      const soft=p.reduce((a,v,i)=>a+v*w[i],0)/sw, softRes=soft>=0.5?"yes":"no";
+      svg.innerHTML=""; svg.appendChild(el("rect",{x:0,y:0,width:920,height:470,fill:c.bg}));
+      const P={y0:60,y1:380}, Y=v=>P.y1-v*(P.y1-P.y0);
+      T(svg,"what each model says",{x:50,y:34,"font-family":MONO,"font-size":11,fill:c.soft});
+      L(svg,40,P.y1,500,P.y1,c.grid,1.5); L(svg,40,Y(0.5),500,Y(0.5),c.hi,1.8,"6 4"); T(svg,"0.5",{x:36,y:Y(0.5)+4,"text-anchor":"end","font-family":MONO,"font-size":10,fill:c.hi});
+      p.forEach((v,i)=>{
+        const x=80+i*140, h=v*(P.y1-P.y0);
+        svg.appendChild(el("rect",{x:x,y:P.y1-h,width:90,height:Math.max(2,h),rx:5,fill:yes[i]?c.A:c.B,opacity:0.88}));
+        T(svg,fmt(v,2),{x:x+45,y:P.y1-h-8,"text-anchor":"middle","font-family":MONO,"font-size":12,fill:c.ink});
+        T(svg,"model "+(i+1)+(i===2&&W>1?"  (×"+W+")":""),{x:x+45,y:P.y1+18,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:c.ink});
+        T(svg,"says "+(yes[i]?"yes":"no"),{x:x+45,y:P.y1+36,"text-anchor":"middle","font-family":MONO,"font-size":11,fill:yes[i]?c.A:c.B});
+      });
+      const bx=560;
+      T(svg,"hard vote: count the labels",{x:bx,y:60,"font-family":MONO,"font-size":11,fill:c.soft});
+      svg.appendChild(el("rect",{x:bx,y:72,width:300,height:92,rx:8,fill:c.bg2}));
+      T(svg,hardYes+" of "+sw+" votes say yes",{x:bx+16,y:104,"font-family":MONO,"font-size":13,fill:c.ink});
+      T(svg,"→ "+hard,{x:bx+16,y:142,"font-family":MONO,"font-size":24,fill:hard==="yes"?c.A:(hard==="no"?c.B:c.hi),"font-weight":"600"});
+      T(svg,"soft vote: average the probabilities",{x:bx,y:216,"font-family":MONO,"font-size":11,fill:c.soft});
+      svg.appendChild(el("rect",{x:bx,y:228,width:300,height:140,rx:8,fill:c.bg2}));
+      svg.appendChild(el("rect",{x:bx+16,y:248,width:268,height:18,rx:4,fill:c.bg}));
+      svg.appendChild(el("rect",{x:bx+16,y:248,width:Math.max(2,soft*268),height:18,rx:4,fill:softRes==="yes"?c.A:c.B}));
+      L(svg,bx+16+134,242,bx+16+134,272,c.hi,2,"4 3");
+      T(svg,"average "+fmt(soft,3),{x:bx+16,y:296,"font-family":MONO,"font-size":13,fill:c.ink});
+      T(svg,"→ "+softRes,{x:bx+16,y:340,"font-family":MONO,"font-size":24,fill:softRes==="yes"?c.A:c.B,"font-weight":"600"});
+      const dis=hard!==softRes;
+      readout(ro,[["hard vote",hard,dis?"warn":""],["soft vote",softRes,dis?"warn":""],["average P(yes)",fmt(soft,3),"teal"],["the rules",dis?"disagree":"agree",dis?"warn":""]]);
+    }
+    ins.concat([wIn]).forEach(i=>i.addEventListener("input",draw));
+    REDRAW.push(draw); draw();
+  })();
+
+})();
+</script>
+<script>
+"use strict";
+(function(){
+  var panels=[].slice.call(document.querySelectorAll("main > section.panel"));
+  var bar=document.getElementById("tabbar");
+  var NAMES={chain:"Chains/Instruments",instruments:"Instruments",toolbox:"Toolbox",slippery:"Slippery spots",threads:"Threads",atlas:"Family map"};
+
+  /* ---------- tabs ---------- */
+  panels.forEach(function(p){
+    var b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=p.id;
+    b.textContent=NAMES[p.id]||p.id;
+    b.addEventListener("click",function(){ showTab(p.id); });
+    bar.appendChild(b);
+  });
+  function showTab(id){
+    panels.forEach(function(p){ p.classList.toggle("on",p.id===id); });
+    [].forEach.call(bar.children,function(b){ b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false"); });
+    var m=document.querySelector("main"); if(m) m.scrollTop=0;
+    if(id==="chain" && typeof layout==="function") layout();
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+  }
+
+  /* ---------- the chain as a snake of small boxes ---------- */
+  var GROUPS=["Why combine", "Voting and averaging", "Bagging", "Random forest", "Boosting", "Stacking"];
+  var chain=document.getElementById("chain");
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var acts=[];
+  [].forEach.call(holder.querySelectorAll(".act-head"),function(h){
+    var ch=h.nextElementSibling;
+    acts.push({t:h.querySelector("h3").textContent, nodes:[].slice.call(ch.querySelectorAll(".node"))});
+  });
+  var wrap=document.createElement("div"); wrap.className="wrap";
+  var st=document.createElement("div"); st.className="stepper";
+  var nav=document.createElement("div"); nav.className="stepnav";
+  var snake=document.createElement("div"); snake.className="snake";
+  var NS="http://www.w3.org/2000/svg";
+  var links=document.createElementNS(NS,"svg"); links.setAttribute("class","links"); links.setAttribute("aria-hidden","true");
+  var defs=document.createElementNS(NS,"defs");
+  defs.innerHTML='<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" stroke="none"/></marker>';
+  links.appendChild(defs);
+  snake.appendChild(links);
+  st.appendChild(nav); st.appendChild(snake);
+  wrap.appendChild(st); chain.appendChild(wrap);
+  var steps=[], dots=[];
+  acts.forEach(function(a,gi){
+    var name=(GROUPS[gi]||a.t);
+    var g=document.createElement("div"); g.className="actgrp g"+gi;
+    var l=document.createElement("span"); l.className="actlbl"; l.textContent=name; g.appendChild(l);
+    var d=document.createElement("div"); d.className="dots"; g.appendChild(d);
+    a.nodes.forEach(function(n,ni){
+      var i=steps.length; steps.push(n);
+      n.classList.add("g"+gi);
+      if(n.querySelector("figure")) n.classList.add("hasfig");
+      if(ni===0){ var tag=document.createElement("span"); tag.className="gtag"; tag.textContent=name; n.appendChild(tag); }
+      snake.appendChild(n);
+      n.addEventListener("click",function(e){ if(e.target.closest("a")) return; showStep(i,false); });
+      var b=document.createElement("button"); b.type="button"; b.className="sn";
+      b.textContent=n.querySelector(".num").textContent; b.setAttribute("aria-label","Step "+(i+1)+": "+n.querySelector("h4").textContent);
+      b.addEventListener("click",function(){ showStep(i,true); });
+      d.appendChild(b); dots.push(b);
+    });
+    nav.appendChild(g);
+  });
+  holder.hidden=true;
+  var cur=0;
+  function showStep(i,scroll){
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach(function(n,j){ n.classList.toggle("cur",j===cur); });
+    dots.forEach(function(b,j){ b.classList.toggle("cur",j===cur); });
+    if(scroll){ try{ steps[cur].scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ steps[cur].scrollIntoView(); } }
+  }
+  /* snake layout: row 1 runs left to right, row 2 right to left, and so on */
+  function layout(){
+    var W=snake.clientWidth; if(!W) return;
+    var cols=Math.max(1,Math.min(4,Math.floor(W/330)));
+    snake.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";
+    var r=1,used=0,ltr=true;
+    steps.forEach(function(n){
+      var s=Math.min(cols,n.classList.contains("hasfig")?2:1);
+      n.classList.toggle("flat",cols<2);
+      if(used+s>cols){ r++; used=0; ltr=!ltr; }
+      var start=ltr?used+1:cols-used-s+1;
+      n.style.gridColumn=start+" / span "+s;
+      n.style.gridRow=String(r);
+      used+=s;
+    });
+    requestAnimationFrame(drawLinks);
+  }
+  function drawLinks(){
+    var W=snake.clientWidth; if(!W) return;
+    var sr=snake.getBoundingClientRect();
+    var H=0; steps.forEach(function(n){ var r=n.getBoundingClientRect(); H=Math.max(H,r.bottom-sr.top); });
+    links.setAttribute("width",W); links.setAttribute("height",Math.ceil(H)+4);
+    [].slice.call(links.querySelectorAll("path[marker-end]")).forEach(function(p){ p.parentNode.removeChild(p); });
+    for(var i=0;i<steps.length-1;i++){
+      var a=steps[i].getBoundingClientRect(), b=steps[i+1].getBoundingClientRect();
+      var ax=a.left-sr.left, ay=a.top-sr.top, bx=b.left-sr.left, by=b.top-sr.top;
+      var d;
+      if(steps[i].style.gridRow===steps[i+1].style.gridRow){
+        var y=ay+34;
+        d = bx>ax ? "M"+(ax+a.width)+","+y+" H"+(bx-2) : "M"+ax+","+y+" H"+(bx+b.width+2);
+      }else{
+        var x1=ax+a.width/2, y1=ay+a.height, x2=bx+b.width/2, y2=by-2, ym=(y1+y2)/2;
+        d="M"+x1+","+y1+" V"+ym+" H"+x2+" V"+y2;
+      }
+      var path=document.createElementNS(NS,"path");
+      path.setAttribute("d",d); path.setAttribute("marker-end","url(#arr)");
+      links.appendChild(path);
+    }
+  }
+  var rt=null;
+  window.addEventListener("resize",function(){ cancelAnimationFrame(rt); rt=requestAnimationFrame(layout); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ layout(); });
+  document.addEventListener("keydown",function(e){
+    if(!chain.classList.contains("on")) return;
+    var t=e.target && e.target.tagName; if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key==="ArrowRight"){ e.preventDefault(); showStep(cur+1,true); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); showStep(cur-1,true); }
+  });
+  showStep(0,false);
+
+  /* ---------- instruments: one at a time ---------- */
+  var insts=[].slice.call(document.querySelectorAll("#instruments .instrument"));
+  var sub=document.createElement("div"); sub.className="subtabs"; sub.setAttribute("role","tablist");
+  insts.forEach(function(it,i){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+    b.textContent=it.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ showInst(i); });
+    sub.appendChild(b);
+  });
+  if(insts.length) insts[0].parentNode.insertBefore(sub,insts[0]);
+  function showInst(i){
+    insts.forEach(function(x,j){ x.classList.toggle("on",j===i); });
+    [].forEach.call(sub.children,function(b,j){ b.setAttribute("aria-selected",j===i?"true":"false"); });
+  }
+  showInst(0);
+
+  /* ---------- in-page links ("try it", "see …") jump to the right tab ---------- */
+  function reveal(id){
+    var t=document.getElementById(id); if(!t) return false;
+    var sec=t.closest("section.panel"); if(!sec) return false;
+    showTab(sec.id);
+    var ii=insts.indexOf(t); if(ii>=0) showInst(ii);
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute("href").slice(1); if(!id) return;
+    if(reveal(id)) e.preventDefault();
+  });
+
+  var h=(location.hash||"").slice(1);
+  if(!(h && reveal(h))) showTab("atlas");
+})();
+</script>
+<script>
+"use strict";
+/* one short chain per method, shown one at a time (replaces the single snake) */
+(function(){
+  var chain=document.getElementById("chain"), stepper=chain.querySelector(".stepper"); if(!stepper) return;
+  var holder=chain.querySelectorAll(".wrap.prose")[1];
+  var heads=[].slice.call(holder.querySelectorAll(".act-head"));
+  var names=[].map.call(stepper.querySelectorAll(".actlbl"),function(x){return x.textContent;});
+  var nodes=[].slice.call(stepper.querySelectorAll(".snake .node"));
+  var by=heads.map(function(){return [];});
+  nodes.forEach(function(n){ for(var g=0;g<heads.length;g++){ if(n.classList.contains("g"+g)){ by[g].push(n); break; } } });
+  var wrap=document.createElement("div"); wrap.className="wrap mchains";
+  var pills=document.createElement("div"); pills.className="subtabs mpills"; pills.setAttribute("role","tablist");
+  wrap.appendChild(pills);
+  var INST=["i-crowd","i-vote","i-bag","i-feat","i-boost","i-stack"];
+  var btns=[], panels=[];
+  heads.forEach(function(h,g){
+    var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab"); b.dataset.g=g; b.textContent=names[g]||h.querySelector("h3").textContent;
+    b.addEventListener("click",function(){ pick(g); });
+    pills.appendChild(b); btns.push(b);
+    var p=document.createElement("div"); p.className="mpanel";
+    var q=document.createElement("p"); q.className="mq"; q.textContent=h.querySelector(".q").textContent; p.appendChild(q);
+    var row=document.createElement("div"); row.className="snake mrow";
+    by[g].forEach(function(n){ n.classList.remove("cur","flat"); n.style.gridColumn=""; n.style.gridRow=""; row.appendChild(n); });
+    p.appendChild(row);
+    var inst=document.getElementById(INST[g]); if(inst){ inst.classList.remove("on"); p.appendChild(inst); }
+    wrap.appendChild(p); panels.push(p);
+  });
+  function pick(g){
+    panels.forEach(function(p,i){ p.classList.toggle("on",i===g); });
+    btns.forEach(function(b,i){ b.setAttribute("aria-selected",i===g?"true":"false"); });
+  }
+  stepper.style.display="none";
+  var itab=document.querySelector('#tabbar button[data-tab="instruments"]'); if(itab) itab.parentNode.removeChild(itab);
+  var isec=document.getElementById("instruments"); if(isec) isec.parentNode.removeChild(isec);
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#i-"]'); if(!a) return;
+    var t=document.getElementById(a.getAttribute("href").slice(1)); if(!t) return;
+    var pn=t.closest(".mpanel"); if(!pn) return;
+    pick(panels.indexOf(pn));
+    try{ t.scrollIntoView({behavior:"smooth",block:"start"}); }catch(x){ t.scrollIntoView(); }
+  });
+  chain.appendChild(wrap);
+  pick(0);
+})();
+</script>
+
+</body>
+</html>

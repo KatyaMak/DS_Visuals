@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recommender Calc Map</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,440;9..144,560;9..144,650&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#eef0f4;
+    --surface:#ffffff;
+    --surface-2:#f5f6f9;
+    --ink:#1c2130;
+    --ink-soft:#5b6478;
+    --line:#d6dae4;
+
+    --cmp:#2f5fd6;        /* compare stage: blue, matches Trailmap accent */
+    --cmp-ink:#1d3d94;
+    --cmp-soft:#dbe4fb;
+
+    --scr:#7c4fe0;        /* score stage: violet */
+    --scr-ink:#5a34ad;
+    --scr-soft:#e8def9;
+
+    --prd:#0f8a72;        /* predict stage: green, matches Trailmap "both" */
+    --prd-ink:#0b6455;
+    --prd-soft:#d6f0ea;
+
+    --off:#a5730c;        /* off-spine strip: amber, matches Trailmap "bonus" */
+    --off-ink:#7a5709;
+    --off-soft:#f6e6c4;
+
+    --shadow:0 1px 2px rgba(28,33,48,.06), 0 6px 16px rgba(28,33,48,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#12141c; --surface:#1a1e2a; --surface-2:#20242f;
+      --ink:#e7e9f1; --ink-soft:#a2a9bb; --line:#333a4a;
+      --cmp:#7fa0f5; --cmp-ink:#dbe4fb; --cmp-soft:#26355e;
+      --scr:#b79cf0; --scr-ink:#ecdffa; --scr-soft:#382a5c;
+      --prd:#4fd3b8; --prd-ink:#c9f3e9; --prd-soft:#123a32;
+      --off:#e0ac4a; --off-ink:#f6e6c4; --off-soft:#453619;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12141c; --surface:#1a1e2a; --surface-2:#20242f;
+    --ink:#e7e9f1; --ink-soft:#a2a9bb; --line:#333a4a;
+    --cmp:#7fa0f5; --cmp-ink:#dbe4fb; --cmp-soft:#26355e;
+    --scr:#b79cf0; --scr-ink:#ecdffa; --scr-soft:#382a5c;
+    --prd:#4fd3b8; --prd-ink:#c9f3e9; --prd-soft:#123a32;
+    --off:#e0ac4a; --off-ink:#f6e6c4; --off-soft:#453619;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  [hidden]{display:none!important;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'IBM Plex Sans',system-ui,sans-serif;
+    padding:2.25rem clamp(1rem,4vw,3rem) 4rem;
+  }
+  h1,h2,h3{font-family:'Fraunces',Georgia,serif; text-wrap:balance; margin:0;}
+  main{max-width:1180px; margin:0 auto;}
+
+  header{max-width:900px; margin:0 auto 1.8rem;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:.72rem; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--cmp-ink); margin-bottom:.55rem;
+  }
+  h1{font-size:clamp(1.7rem,3vw,2.3rem); font-weight:560; letter-spacing:-.01em;}
+  .lede{color:var(--ink-soft); font-size:.96rem; line-height:1.6; max-width:64ch; margin-top:.7rem;}
+  .lede a{color:var(--cmp-ink);}
+
+  /* ---- the spine ---- */
+  .spine{
+    display:grid; grid-template-columns:1fr auto 1fr auto 1fr;
+    align-items:stretch; gap:.6rem; margin:1.6rem 0 .3rem;
+  }
+  @media (max-width:760px){ .spine{grid-template-columns:1fr; } .spine .arrow{display:none;} }
+  .stage{
+    border-radius:12px; padding:.95rem 1.05rem; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:.3rem; border:1px solid transparent;
+  }
+  .stage .num{
+    font-family:'IBM Plex Mono',monospace; font-size:.66rem; letter-spacing:.1em;
+    text-transform:uppercase; opacity:.75;
+  }
+  .stage h2{font-size:1.1rem; font-weight:650;}
+  .stage p{margin:0; font-size:.82rem; line-height:1.5;}
+  .stage.compare{background:var(--cmp-soft); border-color:color-mix(in srgb, var(--cmp) 35%, transparent); color:var(--cmp-ink);}
+  .stage.score{background:var(--scr-soft); border-color:color-mix(in srgb, var(--scr) 35%, transparent); color:var(--scr-ink);}
+  .stage.predict{background:var(--prd-soft); border-color:color-mix(in srgb, var(--prd) 35%, transparent); color:var(--prd-ink);}
+  .stage p, .stage .toggles{color:var(--ink);}
+  .arrow{align-self:center; color:var(--ink-soft); font-size:1.3rem; line-height:1;}
+  @media (max-width:760px){ .arrow{display:none;} }
+
+  .toggles{display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.15rem;}
+  .toggle{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; font-weight:600;
+    padding:.2rem .55rem; border-radius:100px; background:var(--surface);
+    border:1px solid var(--line);
+  }
+
+  .pairnote{
+    max-width:760px; margin:1.3rem auto 0; font-size:.88rem; line-height:1.6;
+    color:var(--ink-soft); font-style:italic;
+  }
+
+  /* ---- score cards ---- */
+  .scorewrap{
+    margin-top:.5rem; padding:1rem 1rem .3rem; border-radius:12px;
+    background:var(--surface-2); border:1px dashed color-mix(in srgb, var(--scr) 45%, var(--line));
+  }
+  .scorewrap > .label{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--scr-ink); display:block; margin-bottom:.7rem;
+  }
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:.85rem; margin-bottom:1rem;}
+  @media (max-width:920px){ .cards{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:520px){ .cards{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:.8rem .85rem; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:.45rem;
+    position:relative;
+  }
+  .card .name{font-weight:700; font-size:.9rem; padding-right:1.7rem;}
+  .card .tagline{
+    font-size:.72rem; color:var(--scr-ink); font-weight:600; margin-top:-.3rem;
+  }
+  .card .formula{
+    font-family:'IBM Plex Mono',monospace; font-size:.78rem; background:var(--surface-2);
+    border-radius:6px; padding:.4rem .5rem; overflow-x:auto; white-space:nowrap;
+  }
+  .card .meaning{font-size:.78rem; color:var(--ink-soft); line-height:1.45;}
+  .card .anchor{
+    font-family:'IBM Plex Mono',monospace; font-size:.72rem; font-weight:600;
+    color:var(--scr-ink); background:var(--scr-soft); border-radius:6px; padding:.25rem .5rem;
+    align-self:flex-start;
+  }
+  .card .steps{
+    margin-top:.1rem; padding-top:.5rem; border-top:1px dashed var(--line);
+    font-size:.77rem; line-height:1.55; color:var(--ink);
+  }
+  .card .steps ol{margin:0; padding-left:1.1rem;}
+  .card .steps li{margin-bottom:.25rem;}
+
+  .peek{
+    position:absolute; top:.55rem; right:.55rem; width:1.6rem; height:1.6rem; border-radius:6px;
+    display:grid; place-items:center; background:transparent; border:0; padding:0; cursor:pointer; color:var(--ink-soft);
+  }
+  .peek:hover{background:color-mix(in srgb, var(--ink) 9%, transparent); color:var(--ink);}
+  .peek:focus-visible{outline:2px solid var(--scr); outline-offset:2px;}
+  .peek::before{
+    content:""; width:.4rem; height:.4rem; border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+    transform:translateY(-2px) rotate(45deg); transition:transform .18s ease;
+  }
+  .peek[aria-expanded="true"]::before{transform:translateY(1px) rotate(225deg);}
+
+  /* ---- pairs vs whole vectors ---- */
+  .pairsvswhole{
+    margin-top:1.5rem; padding:1rem 1.1rem 1.1rem; border-radius:12px;
+    background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow);
+  }
+  .pairsvswhole h3{font-size:1.02rem; font-weight:650; margin-bottom:.5rem;}
+  .pairsvswhole p{margin:0 0 .6rem; font-size:.86rem; line-height:1.6; color:var(--ink);}
+  .pairsvswhole ul{margin:0; padding-left:1.15rem; display:flex; flex-direction:column; gap:.6rem;}
+  .pairsvswhole li{font-size:.86rem; line-height:1.6; color:var(--ink);}
+  .pairsvswhole .inf{
+    font-family:'IBM Plex Mono',monospace; font-size:.86em; background:var(--surface-2);
+    padding:.05rem .35rem; border-radius:4px; white-space:nowrap;
+  }
+
+  /* ---- the trail ---- */
+  .trail{
+    margin-top:1.1rem; padding:1rem 1.1rem 1.1rem; border-radius:12px;
+    background:var(--cmp-soft); border:1px solid color-mix(in srgb, var(--cmp) 35%, transparent);
+  }
+  .trail h3{font-size:1.02rem; font-weight:650; margin-bottom:.55rem; color:var(--cmp-ink);}
+  .trail ol{margin:0; padding-left:1.2rem; display:flex; flex-direction:column; gap:.45rem;}
+  .trail li{font-size:.87rem; line-height:1.6; color:var(--ink);}
+
+  /* ---- predict detail ---- */
+  .predictwrap{
+    margin-top:.5rem; padding:.95rem 1.05rem; border-radius:12px;
+    background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow);
+    display:flex; flex-wrap:wrap; gap:.9rem 1.6rem; align-items:center;
+  }
+  .predictwrap .formula{
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:.95rem;
+    background:var(--prd-soft); color:var(--prd-ink); padding:.5rem .85rem; border-radius:8px; flex:none;
+  }
+  .predictwrap p{margin:0; font-size:.84rem; line-height:1.55; color:var(--ink); flex:1 1 22rem;}
+  .predictwrap .warn{
+    display:block; margin-top:.35rem; font-size:.78rem; color:var(--off-ink);
+  }
+  .predictwrap .warn.gap{
+    margin-top:.55rem; padding-top:.55rem; border-top:1px dashed color-mix(in srgb, var(--off) 45%, transparent);
+  }
+
+  /* ---- off-spine footer ---- */
+  .offspine{margin-top:2.1rem;}
+  .offspine > .label{
+    font-family:'IBM Plex Mono',monospace; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--off-ink); display:block; margin-bottom:.15rem;
+  }
+  .offspine > .sub{font-size:.82rem; color:var(--ink-soft); margin-bottom:.8rem;}
+  .offrow{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem;}
+  @media (max-width:700px){ .offrow{grid-template-columns:minmax(0,1fr);} }
+  .offcard{
+    background:var(--off-soft); border:1px solid color-mix(in srgb, var(--off) 40%, transparent);
+    border-radius:12px; padding:.9rem 1rem; box-shadow:var(--shadow); position:relative;
+  }
+  .offcard .name{font-weight:700; font-size:.92rem; color:var(--off-ink); padding-right:1.7rem;}
+  .offcard .formula{
+    font-family:'IBM Plex Mono',monospace; font-size:.76rem; background:var(--surface);
+    border-radius:6px; padding:.35rem .5rem; margin:.5rem 0; overflow-x:auto; white-space:nowrap;
+  }
+  .offcard .meaning{font-size:.79rem; color:var(--ink); line-height:1.5;}
+  .offcard .steps{
+    margin-top:.5rem; padding-top:.5rem; border-top:1px dashed color-mix(in srgb, var(--off) 45%, transparent);
+    font-size:.78rem; line-height:1.55;
+  }
+  .offcard .steps ol{margin:0; padding-left:1.1rem;}
+  .offcard .steps li{margin-bottom:.25rem;}
+  .offcard .peek{color:var(--off-ink);}
+  .offcard .peek:hover{background:color-mix(in srgb, var(--off) 20%, transparent);}
+
+  footer{max-width:900px; margin:2.2rem auto 0; border-top:1px solid var(--line); padding-top:1.2rem;}
+  footer p{color:var(--ink-soft); font-size:.83rem; line-height:1.6; max-width:66ch;}
+  footer .code{font-family:'IBM Plex Mono',monospace; color:var(--ink);}
+
+  @media (prefers-reduced-motion: reduce){ .peek::before{transition:none;} }
+</style>
+
+<header>
+  <div class="eyebrow">CMPINF 2120 · Recommender systems</div>
+  <h1>One skeleton, four scoring methods</h1>
+  <p class="lede">
+    Every recommender calculation here does the same three things: compare, score, predict.
+    The four scoring methods look different but answer the same question. Tap ▾ on any card for its by-hand steps.
+  </p>
+</header>
+
+<main>
+
+  <div class="spine">
+    <div class="stage compare">
+      <span class="num">1 · Compare</span>
+      <h2>Users or items?</h2>
+      <p>Rows = users, columns = items. Same recipe either way — item-based just uses the transposed table.</p>
+      <div class="toggles">
+        <span class="toggle">user-based</span>
+        <span class="toggle">item-based (transpose)</span>
+      </div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stage score">
+      <span class="num">2 · Score</span>
+      <h2>How alike?</h2>
+      <p>Four ways to turn two rating vectors into one similarity number. Pick based on what could go wrong with the data.</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="stage predict">
+      <span class="num">3 · Predict</span>
+      <h2>Weighted average</h2>
+      <p>Use the similarity scores as weights on the known ratings to fill in the missing one.</p>
+    </div>
+  </div>
+
+  <p class="pairnote">All four methods share that same starting move — pairing up matching entries between two rows or columns — but they diverge in what they do with each matched pair.</p>
+
+  <div class="scorewrap">
+    <span class="label">Stage 2 — four ways to score similarity</span>
+    <div class="cards">
+
+      <div class="card" data-card="jaccard">
+        <span class="name">Jaccard</span>
+        <span class="tagline">counts exact matches</span>
+        <span class="formula">J(A,B) = |A∩B| / |A∪B|</span>
+        <span class="meaning">Exact-match ratio. A 4 vs a 5 counts as fully different — same as a 1 vs a 5. Too strict for star ratings.</span>
+        <span class="anchor">J(Alice,Bob) = 2/5 = 0.4</span>
+        <div class="steps" hidden>
+          <ol>
+            <li>Count movies where both users gave the <em>identical</em> rating.</li>
+            <li>Count movies rated by <em>at least one</em> of them.</li>
+            <li>Divide: matches ÷ that count.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card" data-card="distance">
+        <span class="name">Distance → Similarity</span>
+        <span class="tagline">sums differences</span>
+        <span class="formula">sim = 1 / (1 + d)</span>
+        <span class="meaning">Manhattan (Σ|Δ|) or Euclidean (√Σ Δ²) distance, converted so 0 apart → similarity 1.</span>
+        <span class="anchor">sim(Elaine,Frank) = 1/(1+0) = 1.0</span>
+        <div class="steps" hidden>
+          <ol>
+            <li>Keep only movies <em>both</em> rated.</li>
+            <li>Manhattan: add |Δ| per movie. Euclidean: √(Σ Δ²).</li>
+            <li>Plug d into 1/(1+d).</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card" data-card="pearson">
+        <span class="name">Pearson</span>
+        <span class="tagline">tracks running sums for correlation</span>
+        <span class="formula">r = Σ(X−X̄)(Y−Ȳ) / √ΣΣ</span>
+        <span class="meaning">Fits a line, not just distance — forgives a lenient vs. strict rater (a skewed line still scores well).</span>
+        <span class="anchor">r(Alice,Christine) = 0.81</span>
+        <div class="steps" hidden>
+          <ol>
+            <li>Keep only movies both rated.</li>
+            <li>Sum n, Σx, Σy, Σxy, Σx², Σy².</li>
+            <li>r = [n·Σxy − Σx·Σy] / √[(nΣx²−(Σx)²)(nΣy²−(Σy)²)]</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card" data-card="cosine">
+        <span class="name">Cosine (+ adjusted)</span>
+        <span class="tagline">measures the angle between the vectors</span>
+        <span class="formula">cos θ = A·B / (‖A‖‖B‖)</span>
+        <span class="meaning">Angle only — ignores rating height. Adjusted cosine subtracts each user's own average first, to fix that.</span>
+        <span class="anchor">cos(Matrix,Wicked) = 0.87</span>
+        <div class="steps" hidden>
+          <ol>
+            <li>Vectors = ratings from users who rated both items.</li>
+            <li>Dot product ÷ (length of A × length of B).</li>
+            <li>Adjusted: subtract each user's own average rating first.</li>
+          </ol>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="scorewrap count">
+    <span class="label">Stage 2 — count by hand</span>
+    <div class="cards">
+
+      <div class="card">
+        <span class="name">Jaccard</span>
+        <span class="meaning">
+          1. Go row by row (one movie per row).<br>
+          2. Mark <strong>counted</strong> if either person rated it.<br>
+          3. Of those, mark <strong>match</strong> only if both gave the exact same number.<br>
+          4. Divide: matches ÷ counted.
+        </span>
+      </div>
+
+      <div class="card">
+        <span class="name">Distance → Similarity</span>
+        <span class="meaning">
+          1. Keep only rows <strong>both</strong> rated — drop the rest.<br>
+          2. Subtract the pair, drop the sign (Manhattan), or square it (Euclidean).<br>
+          3. Add those up across the kept rows. Euclidean: now take the square root.<br>
+          4. That total is d — plug into 1/(1+d).
+        </span>
+      </div>
+
+      <div class="card">
+        <span class="name">Pearson</span>
+        <span class="meaning">
+          1. Keep only rows both rated; let n = how many rows survive.<br>
+          2. Add up x's and y's separately (Σx, Σy).<br>
+          3. Multiply each row's pair and add those up (Σxy). Square each row's x, and each row's y, add those too (Σx², Σy²).<br>
+          4. Plug the five sums plus n into the formula.
+        </span>
+      </div>
+
+      <div class="card">
+        <span class="name">Cosine (+ adjusted)</span>
+        <span class="meaning">
+          1. Keep only rows both rated — that's the vector.<br>
+          2. Multiply each pair, add up — that's the top.<br>
+          3. Square each vector's own values and add (per vector), square-root each, multiply those two roots — that's the bottom.<br>
+          4. Adjusted: before any of this, subtract each user's own average from their ratings.
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="pairsvswhole">
+    <h3>Pairs vs. whole vectors</h3>
+    <p>What differs is what you do with each pair, and whether you ever step outside the pairs.</p>
+    <ul>
+      <li><strong>Jaccard, distance, Pearson:</strong> everything they compute comes only from the paired-up values. Match/no-match, difference, or the running sums (<span class="inf">Σxy</span>, etc.) — all of it uses only positions where both vectors have a value. You never touch a rating that only one of them has.</li>
+      <li><strong>Cosine is the one exception.</strong> Its numerator (the dot product) is pair-based like the others. But its denominator, <span class="inf">‖A‖‖B‖</span>, is each vector's own length, computed <strong>separately</strong>, from that vector's own values alone. When you compute <span class="inf">‖A‖ = √(ΣAᵢ²)</span>, you're not pairing A with B at all — you're asking "how big is A by itself." So cosine briefly leaves the "pairs only" world for its bottom half, then combines the two separate results.</li>
+    </ul>
+  </div>
+
+  <div class="trail">
+    <h3>Why each fix exists</h3>
+    <ol>
+      <li><strong>Jaccard</strong> is too strict (a 4 vs a 5 counts as fully different), so <strong>distance</strong> is introduced.</li>
+      <li><strong>Distance</strong> falls apart under a lenient rater (agreement with a skew), so <strong>Pearson</strong> fixes the shift <em>and</em> scale — for similarity.</li>
+      <li><strong>Cosine</strong> ignores rating height entirely, so <strong>adjusted cosine</strong> subtracts each user's own average to fix that too.</li>
+      <li>That same "subtract each user's own average" move extends one step further, to fix the <strong>prediction</strong> formula below.</li>
+    </ol>
+  </div>
+
+  <div class="predictwrap">
+    <span class="formula">predicted = Σ(wᵢ·rᵢ) / Σwᵢ</span>
+    <p>
+      Only include users/items that actually rated the target — in <em>both</em> the top and the bottom of the fraction.
+      <span class="warn">Mind the sign: if weights can be negative (Pearson, cosine), normalize ratings to [-1,1], divide by Σ|wᵢ|, then de-normalize back to [1,5].</span>
+      <span class="warn gap">What's still wrong here: this formula plugs in each person's <em>raw</em> rating rᵢ, even though the weight wᵢ (if it's Pearson) already knows one rater runs higher or lower than another. It corrects <em>who counts more</em>, but never corrects <em>the numbers themselves</em>. The fix (an extension of the adjusted-cosine idea): subtract each contributor's own average from their rᵢ first, take the weighted average of <em>those</em>, then add the target person's own average back at the end.</span>
+    </p>
+  </div>
+
+  <div class="offspine">
+    <span class="label">Off the spine</span>
+    <span class="sub">Not part of compare → score → predict — a separate check, and a separate algorithm.</span>
+    <div class="offrow">
+
+      <div class="offcard" data-card="eval">
+        <span class="name">Evaluating quality</span>
+        <span class="formula">MAE = (1/N)Σ|pᵢ−qᵢ|  ·  RMSE = √[(1/N)Σ(pᵢ−qᵢ)²]</span>
+        <span class="meaning">Split ratings into training and test. Predict the test values blind, then compare to the real ones.</span>
+        <div class="steps" hidden>
+          <ol>
+            <li>Hide some known ratings as "test".</li>
+            <li>Predict them using only the training ratings.</li>
+            <li>MAE averages |error|; RMSE squares errors first, so big misses count more.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="offcard" data-card="slopeone">
+        <span class="name">Slope One</span>
+        <span class="formula">predicted A = rᵢ + dev(A,i), weighted by # shared raters</span>
+        <span class="meaning">A different algorithm, not a 4th scoring method. Learns "item A is usually N points above item B", keeping the sign.</span>
+        <div class="steps" hidden>
+          <ol>
+            <li>dev(A,B) = average of (rating A − rating B), sign kept, over users who rated both.</li>
+            <li>Predict A from a known item i: rᵢ + dev(A,i).</li>
+            <li>If several items give a prediction, weighted-average them — weight = # users behind each dev.</li>
+          </ol>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+(function(){
+  document.querySelectorAll('.card, .offcard').forEach(function(card){
+    var steps = card.querySelector('.steps');
+    if(!steps) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'peek';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Show by-hand steps for ' + card.querySelector('.name').textContent);
+    steps.id = (card.dataset.card || 'card') + '-steps';
+    btn.setAttribute('aria-controls', steps.id);
+    btn.addEventListener('click', function(){
+      var open = steps.hidden;
+      steps.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    card.appendChild(btn);
+  });
+})();
+</script>
+
+<!-- back to the front page: same button on every satellite -->
+<style>
+  .back-home{position:fixed;left:1rem;bottom:1rem;z-index:4;padding:.55rem 1rem;border-radius:999px;
+    font:500 13px/1.2 "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.04em;text-decoration:none;
+    background:#F7F1E2;color:#7A4E22;border:1px solid #A66E33;box-shadow:0 4px 14px rgba(44,35,24,.22);}
+  .back-home:hover{background:#7A4E22;color:#F7F1E2;}
+  .back-home:focus-visible{outline:2px solid #2F7D6B;outline-offset:2px;}
+  @media screen{body{padding-bottom:5rem;}}
+  @media print{.back-home{display:none;}}
+</style>
+<a class="back-home" href="../../index.html">&larr; DS Visuals</a>

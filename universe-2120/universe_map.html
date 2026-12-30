@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Manifold</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — The Manifold: one screen, the whole course.         │
+  │  Shares the token block with index.html / universe_*.html.           │
+  │  Add a node: one line in NODES below. Give it a `go` file to link.   │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS (shared shell) ============================== */
+  :root{
+    --bg:#DED8C6; --surface:#F1EAD8; --surface-2:#F7F1E2;
+    --ink:#2C2318; --ink-soft:#6E5C46; --ink-faint:#94826A;
+    --bronze:#A66E33; --bronze-deep:#7A4E22;
+    --teal:#2F7D6B; --teal-deep:#1F5A4C;
+    --sky:#DCE9F0; --sky-soft:#E9F1F6; --sky-line:#AEC8D6;
+    --rule:#C6A97C; --rule-soft:#DAC49E;
+    --shadow:rgba(74,48,20,.14); --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+      --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+      --bronze:#D89B55; --bronze-deep:#E7B87A;
+      --teal:#5FB6A0; --teal-deep:#8BCBBA;
+      --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+      --rule:#5A4526; --rule-soft:#463619;
+      --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:18px;line-height:1.4;-webkit-font-smoothing:antialiased;
+    display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;
+  }
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== TOP BAR ============================== */
+  .bar{
+    position:relative;overflow:hidden;
+    padding:1.1rem 0 1rem;border-bottom:1px solid var(--sky-line);
+    background:linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 55%,var(--bg) 100%);
+  }
+  .bar::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 95%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 95%);
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .barin{position:relative;display:flex;align-items:flex-end;gap:1.4rem;flex-wrap:wrap;}
+  .barin #themeBtn{position:absolute;top:0;right:1.4rem;}
+  .bar > *{position:relative;}
+  .titleblock{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;}
+  .course{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .back{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    text-decoration:none;color:var(--ink-soft);border:1px solid var(--rule);border-radius:999px;
+    padding:.4rem .85rem;background:var(--surface-2);white-space:nowrap;
+  }
+  .back:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  h1{font-family:"Cinzel",Georgia,serif;font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:600;letter-spacing:.04em;line-height:1.05;color:var(--bronze-deep);}
+  .sub{font-style:italic;color:var(--ink-soft);font-size:1rem;}
+  .back{margin-bottom:.5rem;}
+  .spacer{flex:1;}
+  .legend{display:flex;gap:1rem;align-items:center;font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
+  .legend span{display:inline-flex;align-items:center;gap:.4rem;}
+  .legend i{width:11px;height:11px;border-radius:50%;display:inline-block;}
+  .legend .sup{background:var(--bronze);}
+  .legend .uns{background:var(--teal);}
+  .legend .mix{border:2px solid var(--ink-soft);}
+  #themeBtn{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;
+  }
+  #themeBtn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== MAP ============================== */
+  main{min-height:0;display:flex;padding:.6rem 1rem 0;}
+  svg{width:100%;height:100%;display:block;}
+  .region{fill:var(--surface);stroke:var(--rule);stroke-width:1.4;}
+  .region.prep{fill:var(--sky-soft);stroke:var(--sky-line);}
+  .region.val{fill:var(--surface);stroke:var(--teal);stroke-opacity:.55;}
+  .blob{fill:var(--surface-2);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:5 4;}
+  .band{fill:var(--surface-2);stroke:var(--rule-soft);stroke-width:1;}
+  .rlabel{font-family:"Cinzel",serif;font-size:15px;font-weight:600;letter-spacing:.16em;fill:var(--bronze-deep);}
+  .blabel{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;fill:var(--ink-faint);text-transform:uppercase;}
+  .flow{fill:var(--rule);}
+  .node{cursor:pointer;outline:none;}
+  .node rect.box{fill:var(--surface);stroke:var(--bronze-deep);stroke-width:1.3;transition:stroke-width .12s,fill .12s;}
+  .node.soon rect.box{stroke-opacity:.5;}
+  .node.soon text{opacity:.75;}
+  .node:hover rect.box,.node:focus rect.box{stroke-width:2.6;stroke:var(--bronze);}
+  .node.sel rect.box{fill:var(--bronze);stroke:var(--bronze-deep);stroke-width:2.2;}
+  .node.sel text.nl{fill:var(--surface);} .node.sel text.nm{fill:var(--surface);opacity:.85;}
+  .node.val rect.box{stroke:var(--teal-deep);}
+  .node.val:hover rect.box,.node.val:focus rect.box{stroke:var(--teal);}
+  .node.val.sel rect.box{fill:var(--teal);stroke:var(--teal-deep);}
+  .node.built rect.edge{fill:var(--bronze);}
+  .nl{font-family:"EB Garamond",serif;font-size:15.5px;font-weight:500;fill:var(--ink);}
+  .nm{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.12em;fill:var(--ink-faint);}
+  .dot.sup{fill:var(--bronze);} .dot.uns{fill:var(--teal);}
+  .dot.mix{fill:none;stroke:var(--ink-soft);stroke-width:1.6;}
+  .node.sel .dot.sup,.node.sel .dot.uns{fill:var(--surface);}
+  .node.sel .dot.mix{stroke:var(--surface);}
+
+  /* ============================== INFO BAR ============================== */
+  .info{
+    display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;min-height:4.4rem;
+    padding:.7rem 1.4rem;border-top:1px solid var(--sky-line);
+    background:linear-gradient(0deg,var(--sky-soft),var(--surface));
+    position:relative;overflow:hidden;
+  }
+  .info::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.4'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000,transparent 90%);
+            mask-image:linear-gradient(0deg,#000,transparent 90%);
+  }
+  .info > *{position:relative;}
+  .info h2{font-family:"Cinzel",serif;font-size:1.15rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);}
+  .tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);}
+  .info p{color:var(--ink-soft);font-size:1.02rem;flex:1;min-width:14rem;}
+  .open{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    text-decoration:none;color:var(--surface);background:var(--bronze);border:1px solid var(--bronze-deep);
+    border-radius:999px;padding:.45rem .95rem;white-space:nowrap;
+  }
+  .open:hover{background:var(--bronze-deep);}
+  .open[hidden]{display:none;}
+  .hint{font-style:italic;color:var(--ink-faint);}
+  @media (max-width:760px){ .sub,.legend{display:none;} }
+
+  /* ============================== GROUP POP-UP ============================== */
+  .glabel{cursor:pointer;outline:none;}
+  .ghit{fill:transparent;}
+  .glabel:hover .blabel,.glabel:focus .blabel{fill:var(--bronze-deep);}
+  .glabel:hover .ghit,.glabel:focus .ghit{fill:color-mix(in srgb,var(--bronze) 12%,transparent);}
+  .garrow{fill:var(--bronze);font-size:12px;}
+  .modal{
+    position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:1rem;
+    background:rgba(34,24,12,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+  }
+  .modal[hidden]{display:none;}
+  .card{
+    position:relative;width:100%;max-width:36rem;max-height:calc(100vh - 2rem);overflow:auto;
+    background:var(--surface);border:1px solid var(--rule);border-radius:12px;
+    padding:1.5rem 1.7rem 1.4rem;box-shadow:0 24px 60px -20px var(--shadow);
+  }
+  .card .x{
+    position:absolute;top:.6rem;right:.8rem;border:0;background:transparent;cursor:pointer;
+    font-size:1.7rem;line-height:1;color:var(--ink-soft);
+  }
+  .card .x:hover{color:var(--bronze-deep);}
+  .card h2{font-family:"Cinzel",serif;font-size:1.45rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);margin:.2rem 0 .6rem;}
+  .card .lead{font-size:1.15rem;color:var(--ink);margin-bottom:.9rem;}
+  .card dl{display:grid;grid-template-columns:6.2rem 1fr;gap:.55rem 1rem;margin-bottom:1rem;}
+  .card dt{font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-deep);padding-top:.3rem;}
+  .card dd{color:var(--ink-soft);font-size:1rem;}
+  .chips{display:flex;flex-wrap:wrap;gap:.45rem;}
+  .chipbtn{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.06em;cursor:pointer;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);border-radius:999px;padding:.3rem .7rem;
+  }
+  .chipbtn:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+  @media (max-width:560px){ .card dl{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<header class="bar">
+<div class="wrap barin">
+  <div class="titleblock">
+    <a class="back" href="index.html" aria-label="Back to the Universe 2120 hub">← Universe 2120</a>
+    <span class="course">CMPINF 2120 · Applied Predictive Modeling</span>
+    <h1>The Manifold</h1>
+    <span class="sub">the whole course on one screen</span>
+  </div>
+  <span class="spacer"></span>
+  <div class="legend" aria-label="Legend">
+    <span><i class="sup"></i>supervised</span>
+    <span><i class="uns"></i>unsupervised</span>
+    <span><i class="mix"></i>mixed</span>
+  </div>
+  <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+</div>
+</header>
+
+<main>
+  <svg id="map" viewBox="0 0 1400 620" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="Map of the course: data preparation, models grouped by core mathematics, and validation"></svg>
+</main>
+
+<footer class="info" id="info" aria-live="polite">
+  <span class="hint">Pick any box. Bronze-edged boxes open their own page. Click a group name (▸) for what it means.</span>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="x" type="button" aria-label="Close">×</button>
+    <span class="tag" id="mTag"></span>
+    <h2 id="mTitle"></h2>
+    <p class="lead" id="mLead"></p>
+    <dl>
+      <dt>Core</dt><dd id="mCore"></dd>
+      <dt>Inside</dt><dd id="mInside"></dd>
+      <dt>Watch out</dt><dd id="mWatch"></dd>
+    </dl>
+    <div class="chips" id="mChips"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  var svg=document.getElementById("map");
+
+  /* ---------- regions, lineage blobs, bands ---------- */
+  var REGIONS=[
+    {cls:"prep",x:20,  y:30,w:195,h:560,label:"PREPARATION",lx:117,ly:56},
+    {cls:"mod", x:235, y:30,w:730,h:560,label:"MODELS",     lx:600,ly:56},
+    {cls:"val", x:985, y:30,w:395,h:560,label:"VALIDATION", lx:1182,ly:56}
+  ];
+  var BLOBS=[
+    {x:250, y:70, w:345,h:285,label:"Linear core · weights on features",key:"Linear core"},
+    {x:610, y:70, w:345,h:285,label:"Distance & geometry",key:"Distance & geometry"},
+    {x:250, y:375,w:345,h:200,label:"Trees · splits & branches",key:"Trees"},
+    {x:610, y:375,w:345,h:200,label:"Probability & counting",key:"Probability & counting"}
+  ];
+  var BANDS=[
+    {x:997,y:65, w:371,h:200,label:"The ruler",key:"The ruler"},
+    {x:997,y:275,w:371,h:142,label:"The scheme",key:"The scheme"},
+    {x:997,y:427,w:371,h:142,label:"Failure modes",key:"Failure modes"}
+  ];
+
+  /* ---------- nodes: id, label, module, x, y, w, kind, group, dot, short text, go ---------- */
+  var VX1=1012, VX2=1190, VW=166, VH=46;
+  var N=[
+    /* preparation */
+    {id:"pre",  t:"Preprocessing",   m:"M02",x:37, y:120,w:160,g:"prep",   d:"",   s:"Clean and encode raw columns so a model can read them."},
+    {id:"pca",  t:"PCA",             m:"M02",x:150,y:284,w:120,g:"Preparation ∩ linear core",d:"uns",s:"New axes ranked by variance; keep the few that matter.",go:"universe_pca.html"},
+    {id:"trf",  t:"Transformation",  m:"M02",x:37, y:460,w:160,g:"prep",   d:"",   s:"Rescale or reshape numeric columns."},
+    /* linear core */
+    {id:"slr",  t:"Simple regression",   m:"M07",x:266,y:105,w:150,g:"Linear core",d:"sup",s:"The best straight line through the points.",go:"universe_linear.html"},
+    {id:"mlr",  t:"Multiple regression", m:"M08",x:431,y:105,w:150,g:"Linear core",d:"sup",s:"Same idea with many inputs: a plane.",go:"universe_linear.html"},
+    {id:"log",  t:"Logistic regression", m:"M09",x:266,y:180,w:150,g:"Linear core",d:"sup",s:"A linear score turned into a probability.",go:"universe_logistic.html"},
+    {id:"ts",   t:"Time series",         m:"M13",x:431,y:180,w:150,g:"Linear core",d:"sup",s:"Predict from the past: MA, AR, ARIMA.",go:"universe_timeseries.html"},
+    /* distance & geometry */
+    {id:"knn",  t:"k-NN",            m:"M01",x:626,y:105,w:150,g:"Distance & geometry",d:"sup",s:"Copy the labels of the nearest points.",go:"universe_knn.html"},
+    {id:"km",   t:"k-means",         m:"M03",x:791,y:105,w:150,g:"Distance & geometry",d:"uns",s:"Group points around k centres.",go:"universe_kmeans.html"},
+    {id:"db",   t:"DBSCAN",          m:"M03",x:626,y:180,w:150,g:"Distance & geometry",d:"uns",s:"Groups are dense regions; the rest is noise.",go:"universe_dbscan.html"},
+    {id:"rec",  t:"Recommenders",    m:"M05",x:791,y:180,w:150,g:"Distance & geometry",d:"mix",s:"Similar users or items suggest what to pick.",go:"universe_recommenders.html"},
+    /* trees */
+    {id:"dt",   t:"Decision trees",  m:"M06",x:266,y:425,w:150,g:"Trees",d:"sup",s:"A chain of yes/no splits.",go:"universe_trees.html"},
+    {id:"ens",  t:"Ensembles",       m:"M12",x:431,y:425,w:150,g:"Trees",d:"sup",s:"Many models combined: bagging, forests, boosting, stacking.",go:"universe_ensembles.html"},
+    /* probability & counting */
+    {id:"nb",   t:"Naive Bayes",     m:"M14",x:626,y:425,w:150,g:"Probability & counting",d:"sup",s:"Bayes’ rule with independent features.",go:"universe_bayes.html"},
+    {id:"ar",   t:"Association rules",m:"M04",x:791,y:425,w:150,g:"Probability & counting",d:"uns",s:"What tends to occur together.",go:"universe_rules.html"},
+    {id:"mc",   t:"Monte Carlo",     m:"M14",x:626,y:500,w:150,g:"Probability & counting",d:"",   s:"Estimate by running many random trials.",go:"universe_bayes.html"},
+    /* validation: ruler */
+    {id:"mae",  t:"MAE",             m:"M10",x:VX1,y:100,w:VW,v:1,g:"The ruler",d:"",s:"Average miss, in plain units.",go:"universe_validation.html"},
+    {id:"rmse", t:"MSE · RMSE",      m:"M10",x:VX2,y:100,w:VW,v:1,g:"The ruler",d:"",s:"Typical miss; big misses weigh more.",go:"universe_validation.html"},
+    {id:"r2",   t:"R²",              m:"M10",x:VX1,y:156,w:VW,v:1,g:"The ruler",d:"",s:"Share of the variation explained.",go:"universe_validation.html"},
+    {id:"pr",   t:"Precision / Recall",m:"M11",x:VX2,y:156,w:VW,v:1,g:"The ruler",d:"",s:"Right among the flagged vs. caught among the real.",go:"universe_classification.html"},
+    {id:"roc",  t:"ROC / threshold", m:"M11",x:VX1,y:212,w:VW,v:1,g:"The ruler",d:"",s:"How results change as the cut-off moves.",go:"universe_classification.html"},
+    /* validation: scheme */
+    {id:"tt",   t:"Train–test",      m:"M10",x:VX1,y:312,w:VW,v:1,g:"The scheme",d:"",s:"Hold out one part for the final check.",go:"universe_validation.html"},
+    {id:"kf",   t:"K-fold",          m:"M10",x:VX2,y:312,w:VW,v:1,g:"The scheme",d:"",s:"Rotate which part is held out.",go:"universe_validation.html"},
+    {id:"bs",   t:"Bootstrap",       m:"M10",x:VX1,y:362,w:VW,v:1,g:"The scheme",d:"",s:"Resample with replacement; test on the leftovers.",go:"universe_validation.html"},
+    {id:"loo",  t:"Leave-one-out",   m:"M10",x:VX2,y:362,w:VW,v:1,g:"The scheme",d:"",s:"K-fold with k equal to the number of rows.",go:"universe_validation.html"},
+    /* validation: failure modes */
+    {id:"ovf",  t:"Over / under-fit",m:"M10",x:VX1,y:464,w:VW,v:1,g:"Failure modes",d:"",s:"Memorises noise, or misses the signal.",go:"universe_validation.html"},
+    {id:"leak", t:"Leakage",         m:"M10",x:VX2,y:464,w:VW,v:1,g:"Failure modes",d:"",s:"Information from outside the training data sneaks in.",go:"universe_validation.html"},
+    {id:"bv",   t:"Bias–variance",   m:"M01·M10",x:VX1,y:514,w:VW,v:1,g:"Failure modes",d:"",s:"The flexibility trade-off — where models meet validation.",go:"universe_validation.html"},
+    {id:"imb",  t:"Class imbalance", m:"M10",x:VX2,y:514,w:VW,v:1,g:"Failure modes",d:"",s:"A rare class hides behind a high accuracy.",go:"universe_classification.html"}
+  ];
+
+  function el(name,attrs,parent){
+    var e=document.createElementNS(NS,name);
+    for(var k in attrs){ e.setAttribute(k,attrs[k]); }
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(s,attrs,parent){ var t=el("text",attrs,parent); t.textContent=s; return t; }
+
+  /* ---------- group labels open a short explanation ---------- */
+  var GROUPS={
+    "Linear core":{tag:"Lineage · linear algebra",
+      lead:"Predict by adding up the inputs, each times a weight. Learning means finding the best weights.",
+      core:"A weighted sum. Fit by least squares, or by likelihood for logistic regression.",
+      inside:"Logistic regression is a linear score passed through a sigmoid. Time-series AR models regress on past values. PCA is linear algebra too, which is why it sits on the border with preparation.",
+      watch:"Assumptions need checking: roughly linear, independent errors, steady spread."},
+    "Distance & geometry":{tag:"Lineage · geometry",
+      lead:"Closeness carries the information: points near each other are treated alike.",
+      core:"Distance between points (Euclidean, Manhattan) or a similarity score.",
+      inside:"k-NN copies its close neighbours. k-means and DBSCAN group by distance or density. Recommenders compare how alike users or items are.",
+      watch:"Scale matters: a feature with big numbers can dominate every distance. The choice of k or radius changes the result."},
+    "Trees":{tag:"Lineage · recursive splits",
+      lead:"Ask one yes/no question at a time until the answer is clear.",
+      core:"Repeated splits that make each branch purer (Gini or entropy for classes).",
+      inside:"Random forests and boosting grow from trees, which is why Ensembles share this home. Voting and stacking can also mix models from the other groups.",
+      watch:"A single deep tree memorises the data. Averaging many trees steadies it."},
+    "Probability & counting":{tag:"Lineage · probability",
+      lead:"Work from how often things happen and how likely they are.",
+      core:"Counts and probabilities: Bayes\u2019 rule, co-occurrence frequencies, random trials.",
+      inside:"Naive Bayes applies Bayes\u2019 rule. Association rules count what occurs together. Monte Carlo estimates by repeating random trials.",
+      watch:"Naive Bayes assumes the features are independent. Rules built on rare items are unreliable."},
+    "The ruler":{tag:"Validation · measuring",
+      lead:"Numbers that say how far the predictions are from the truth.",
+      core:"The gap between predicted and actual: average miss, squared miss, share of variation explained. For classes: who was right, and who was caught.",
+      inside:"Regression uses MAE, MSE / RMSE and R\u00b2. Classification uses precision, recall and a cut-off threshold.",
+      watch:"For errors lower is better; for R\u00b2, precision and recall higher is better. Pick the ruler that matches what a mistake costs."},
+    "The scheme":{tag:"Validation · unseen data",
+      lead:"How to get data the model has not seen, so the score is honest.",
+      core:"Hold part of the data out, or rotate it, or resample it.",
+      inside:"Train\u2013test holds out once. K-fold rotates the held-out part. Leave-one-out is the extreme case. Bootstrap resamples with replacement and tests on the leftovers.",
+      watch:"Split first, then preprocess. One split is one roll of the dice."},
+    "Failure modes":{tag:"Validation · pitfalls",
+      lead:"Ways a good-looking score can be wrong.",
+      core:"A gap between the score you see and how the model will really do.",
+      inside:"Overfitting memorises noise, underfitting misses the signal, leakage lets the answer sneak in, imbalance hides a rare class behind a high accuracy. Bias\u2013variance is the trade-off behind the first two.",
+      watch:"When a score looks too good, suspect leakage first."}
+  };
+  var modal=document.getElementById("modal"), lastFocus=null;
+  function glabel(b,x,y){
+    var g=el("g",{"class":"glabel",tabindex:0,role:"button","aria-label":b.label+" \u2014 what does this group mean?"},svg);
+    el("rect",{x:x-6,y:y-15,width:b.label.length*7.1+44,height:22,rx:4,"class":"ghit"},g);
+    var t=el("text",{x:x,y:y,"class":"blabel"},g);
+    t.appendChild(document.createTextNode(b.label+"  "));
+    var a=el("tspan",{"class":"garrow"},t); a.textContent="\u25b8";
+    function go(){ openGroup(b.key,g); }
+    g.addEventListener("click",go);
+    g.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
+  }
+  function openGroup(key,from){
+    var d=GROUPS[key]; if(!d) return;
+    lastFocus=from||null;
+    document.getElementById("mTag").textContent=d.tag;
+    document.getElementById("mTitle").textContent=key;
+    document.getElementById("mLead").textContent=d.lead;
+    document.getElementById("mCore").textContent=d.core;
+    document.getElementById("mInside").textContent=d.inside;
+    document.getElementById("mWatch").textContent=d.watch;
+    var chips=document.getElementById("mChips"); chips.innerHTML="";
+    N.filter(function(n){return n.g===key || (key==="Linear core"&&n.id==="pca");}).forEach(function(n){
+      var b=document.createElement("button"); b.type="button"; b.className="chipbtn"; b.textContent=n.t+" \u00b7 "+n.m;
+      b.addEventListener("click",function(){ closeGroup(); select(n.id); });
+      chips.appendChild(b);
+    });
+    modal.hidden=false;
+    modal.querySelector(".x").focus();
+  }
+  function closeGroup(){
+    modal.hidden=true;
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  modal.addEventListener("click",function(e){ if(e.target===modal) closeGroup(); });
+  modal.querySelector(".x").addEventListener("click",closeGroup);
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape" && !modal.hidden) closeGroup(); });
+
+  REGIONS.forEach(function(r){
+    el("rect",{x:r.x,y:r.y,width:r.w,height:r.h,rx:14,"class":"region "+r.cls},svg);
+    txt(r.label,{x:r.lx,y:r.ly,"text-anchor":"middle","class":"rlabel"},svg);
+  });
+  BLOBS.forEach(function(b){
+    el("rect",{x:b.x,y:b.y,width:b.w,height:b.h,rx:18,"class":"blob"},svg);
+    glabel(b,b.x+14,b.y+20);
+  });
+  BANDS.forEach(function(b){
+    el("rect",{x:b.x,y:b.y,width:b.w,height:b.h,rx:10,"class":"band"},svg);
+    glabel(b,b.x+12,b.y+17);
+  });
+  /* flow chevrons between regions: prep → models → validation */
+  [[225,200],[975,310]].forEach(function(p){
+    el("path",{d:"M"+(p[0]-5)+","+(p[1]-9)+" L"+(p[0]+5)+","+p[1]+" L"+(p[0]-5)+","+(p[1]+9)+" Z","class":"flow"},svg);
+  });
+
+  /* ---------- nodes ---------- */
+  var nodeEls={};
+  var H=52;
+  N.forEach(function(n){
+    var h=n.v?VH:H;
+    var g=el("g",{"class":"node"+(n.v?" val":"")+(n.go?" built":" soon"),
+                  tabindex:0,role:"button","aria-label":n.t+", module "+n.m,"data-id":n.id,
+                  transform:"translate("+n.x+","+n.y+")"},svg);
+    el("rect",{"class":"box",x:0,y:0,width:n.w,height:h,rx:9},g);
+    if(n.go) el("rect",{"class":"edge",x:0,y:9,width:4,height:h-18,rx:2},g);
+    txt(n.t,{x:n.w/2,y:n.v?21:23,"text-anchor":"middle","class":"nl"},g);
+    txt(n.m,{x:n.w/2,y:n.v?36:41,"text-anchor":"middle","class":"nm"},g);
+    if(n.d) el("circle",{cx:n.w-10,cy:10,r:4.5,"class":"dot "+n.d},g);
+    g.addEventListener("click",function(){ select(n.id); });
+    g.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); select(n.id); } });
+    nodeEls[n.id]=g;
+  });
+
+  /* ---------- info bar ---------- */
+  var info=document.getElementById("info");
+  var DOTWORD={sup:"supervised",uns:"unsupervised",mix:"mixed"};
+  function select(id){
+    var n=N.filter(function(x){return x.id===id;})[0];
+    Object.keys(nodeEls).forEach(function(k){ nodeEls[k].classList.remove("sel"); });
+    nodeEls[id].classList.add("sel");
+    var tag=n.m+" · "+(n.g==="prep"?"Data preparation":n.g)+(DOTWORD[n.d]?" · "+DOTWORD[n.d]:"");
+    info.innerHTML="";
+    var h=document.createElement("h2"); h.textContent=n.t; info.appendChild(h);
+    var t=document.createElement("span"); t.className="tag"; t.textContent=tag; info.appendChild(t);
+    var p=document.createElement("p"); p.textContent=n.s; info.appendChild(p);
+    if(n.go){
+      var a=document.createElement("a"); a.className="open"; a.href=n.go; a.textContent="Open the galaxy →"; info.appendChild(a);
+    } else {
+      var s=document.createElement("span"); s.className="hint"; s.textContent="page not built yet"; info.appendChild(s);
+    }
+  }
+
+  /* ---------- theme toggle (same key as the hub) ---------- */
+  var root=document.documentElement, stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    var cur=root.getAttribute("data-theme");
+    var sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    var next = cur==="dark" ? "light" : cur==="light" ? "dark" : (sysDark?"light":"dark");
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

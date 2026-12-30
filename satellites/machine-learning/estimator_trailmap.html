@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimator Trailmap</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,440;9..144,560;9..144,650&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#eef0f4;
+    --surface:#ffffff;
+    --surface-2:#f5f6f9;
+    --ink:#1c2130;
+    --ink-soft:#5b6478;
+    --line:#d6dae4;
+    --accent:#2f5fd6;
+    --accent-ink:#1d3d94;
+    --accent-soft:#dbe4fb;
+    --bonus:#a5730c;
+    --bonus-ink:#7a5709;
+    --bonus-soft:#f6e6c4;
+    --both:#0f8a72;
+    --both-ink:#0b6455;
+    --both-soft:#d6f0ea;
+    --muted-border:#c7cdda;
+    --muted-ink:#8890a0;
+    --shadow:0 1px 2px rgba(28,33,48,.06), 0 6px 16px rgba(28,33,48,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#12141c;
+      --surface:#1a1e2a;
+      --surface-2:#20242f;
+      --ink:#e7e9f1;
+      --ink-soft:#a2a9bb;
+      --line:#333a4a;
+      --accent:#7fa0f5;
+      --accent-ink:#dbe4fb;
+      --accent-soft:#26355e;
+      --bonus:#e0ac4a;
+      --bonus-ink:#f6e6c4;
+      --bonus-soft:#453619;
+      --both:#4fd3b8;
+      --both-ink:#c9f3e9;
+      --both-soft:#123a32;
+      --muted-border:#3a4258;
+      --muted-ink:#727a8d;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12141c;
+    --surface:#1a1e2a;
+    --surface-2:#20242f;
+    --ink:#e7e9f1;
+    --ink-soft:#a2a9bb;
+    --line:#333a4a;
+    --accent:#7fa0f5;
+    --accent-ink:#dbe4fb;
+    --accent-soft:#26355e;
+    --bonus:#e0ac4a;
+    --bonus-ink:#f6e6c4;
+    --bonus-soft:#453619;
+    --both:#4fd3b8;
+    --both-ink:#c9f3e9;
+    --both-soft:#123a32;
+    --muted-border:#3a4258;
+    --muted-ink:#727a8d;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  [hidden]{display:none!important;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',system-ui,sans-serif;
+    padding:2.5rem clamp(1rem,4vw,3rem) 4rem;
+  }
+  h1,h2,h3{font-family:'Fraunces',Georgia,serif; text-wrap:balance; margin:0;}
+  .code{font-family:'IBM Plex Sans',system-ui,sans-serif; font-weight:600;}
+
+  header{max-width:920px; margin:0 auto 2.25rem;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.72rem; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--accent-ink); margin-bottom:.6rem;
+  }
+  h1{font-size:clamp(1.9rem,3.4vw,2.6rem); font-weight:560; letter-spacing:-.01em;}
+  .lede{color:var(--ink-soft); font-size:1rem; line-height:1.6; max-width:62ch; margin-top:.8rem;}
+  .lede a{color:var(--accent-ink);}
+
+  .legend{
+    display:flex; flex-wrap:wrap; gap:.55rem;
+    margin-top:1.4rem;
+  }
+  .chip{
+    display:inline-flex; align-items:center; gap:.4rem;
+    font-size:.78rem; font-weight:500; padding:.32rem .7rem;
+    border-radius:100px; border:1px solid var(--line); background:var(--surface);
+  }
+  .chip .dot{width:.55rem; height:.55rem; border-radius:50%; flex:none;}
+  .chip.done .dot{background:var(--accent);}
+  .chip.bonus .dot{background:var(--bonus);}
+  .chip.both .dot{background:var(--both);}
+  .hint{margin:.9rem 0 0; font-size:.82rem; color:var(--ink-soft); max-width:62ch; line-height:1.5;}
+
+  main{max-width:1180px; margin:0 auto;}
+  .lanes{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(230px,1fr));
+    gap:1.4rem;
+  }
+  @media (max-width:920px){ .lanes{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .lanes{grid-template-columns:1fr;} }
+
+  .lane{display:flex; flex-direction:column;}
+  .lane h2{font-size:1.05rem; font-weight:560; margin-bottom:.2rem;}
+  .lane .task{
+    font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--ink-soft);
+    text-transform:uppercase; letter-spacing:.08em; margin-bottom:1rem;
+  }
+
+  .flow{display:flex; flex-direction:column; align-items:stretch;}
+  .connector{
+    width:2px; height:1.1rem; background:var(--line); margin:0 auto;
+  }
+  .node{
+    border-radius:10px; padding:.75rem .85rem;
+    box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:.3rem;
+    position:relative;
+    transition:opacity .2s ease, box-shadow .2s ease;
+  }
+  .node .name{font-family:'IBM Plex Sans',system-ui,sans-serif; font-size:.92rem; font-weight:700; letter-spacing:-.01em;}
+  .node .desc{font-size:.78rem; color:var(--ink-soft); line-height:1.45;}
+  .node .tags{display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.15rem;}
+  .tag{
+    font-size:.66rem; font-weight:600; letter-spacing:.03em;
+    padding:.12rem .45rem; border-radius:5px;
+  }
+
+  .node.done{background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);}
+  .node.done .tag{background:var(--accent); color:#fff;}
+  .node.bonus{background:var(--bonus-soft); border:1px solid color-mix(in srgb, var(--bonus) 40%, transparent);}
+  .node.bonus .tag{background:var(--bonus); color:#241a04;}
+
+  .node.both{background:var(--both-soft); border:1px solid color-mix(in srgb, var(--both) 40%, transparent);}
+  .node.both .tag{background:var(--both); color:#fff;}
+
+  .branch{
+    display:flex; gap:.5rem; align-items:flex-start;
+    margin-left:1.1rem; margin-top:.55rem; position:relative;
+  }
+  .branch::before{
+    content:"↳"; color:var(--line); font-size:1rem; line-height:1;
+    padding-top:.6rem; flex:none;
+  }
+  .branch .node{flex:1;}
+
+  /* per-node task & lens drop-down */
+  .node.taggable .name{padding-right:1.9rem;}
+  .peek{
+    position:absolute; top:.45rem; right:.45rem;
+    width:1.75rem; height:1.75rem; border-radius:6px;
+    display:grid; place-items:center;
+    background:transparent; border:0; padding:0; cursor:pointer; color:var(--ink-soft);
+  }
+  .peek:hover{background:color-mix(in srgb, var(--ink) 9%, transparent); color:var(--ink);}
+  .peek:focus-visible, .rowbtn:focus-visible, .mchip:focus-visible, .linkbtn:focus-visible, .clear:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .peek::before{
+    content:""; width:.42rem; height:.42rem;
+    border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+    transform:translateY(-2px) rotate(45deg); transition:transform .18s ease;
+  }
+  .peek[aria-expanded="true"]::before{transform:translateY(1px) rotate(225deg);}
+  .meta{
+    margin-top:.15rem; padding-top:.5rem;
+    border-top:1px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+    font-size:.8rem; font-weight:500; line-height:1.4; color:var(--ink);
+  }
+
+  /* highlight / dim while a layer filter is active */
+  body.filtering .node{opacity:.28;}
+  body.filtering .node.match{opacity:1; box-shadow:0 0 0 2px var(--ink), var(--shadow);}
+  @keyframes flash{
+    0%{box-shadow:0 0 0 0 var(--ink), var(--shadow);}
+    35%{box-shadow:0 0 0 5px var(--ink), var(--shadow);}
+    100%{box-shadow:0 0 0 2px var(--ink), var(--shadow);}
+  }
+  .node.flash{animation:flash .9s ease-out;}
+
+  .evalstrip{margin-top:2.4rem; padding-top:1.6rem; border-top:1px dashed var(--line);}
+  .evalstrip h2{font-size:1.05rem; font-weight:560;}
+  .evalstrip .task{
+    font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--ink-soft);
+    text-transform:uppercase; letter-spacing:.08em; margin:.2rem 0 1rem;
+  }
+  .evalrow{display:grid; grid-template-columns:repeat(4,1fr); gap:1rem;}
+  .evalrow .node{height:100%;}
+  @media (max-width:920px){ .evalrow{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .evalrow{grid-template-columns:1fr;} }
+
+  /* layers section */
+  .layers{margin-top:3rem; padding-top:1.8rem; border-top:1px dashed var(--line);}
+  .layers h2{font-size:1.35rem; font-weight:560;}
+  .layers .intro{color:var(--ink-soft); line-height:1.6; max-width:66ch; margin:.7rem 0 0; font-size:.95rem;}
+  .lgrid{
+    display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+    gap:1.2rem; align-items:start; margin-top:1.5rem;
+  }
+  @media (max-width:820px){ .lgrid{grid-template-columns:1fr;} }
+  .lcol{display:flex; flex-direction:column; gap:1.2rem; min-width:0;}
+  .box{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:1rem 1rem .6rem; box-shadow:var(--shadow);
+  }
+  .box.t-task{background:color-mix(in srgb, var(--accent-soft) 50%, var(--surface)); border-color:color-mix(in srgb, var(--accent) 28%, var(--line));}
+  .box.t-lens{background:color-mix(in srgb, var(--both-soft) 55%, var(--surface)); border-color:color-mix(in srgb, var(--both) 28%, var(--line));}
+  .box.t-eval{background:color-mix(in srgb, var(--bonus-soft) 55%, var(--surface)); border-color:color-mix(in srgb, var(--bonus) 30%, var(--line));}
+  .box .row{border-top-color:color-mix(in srgb, var(--ink) 12%, transparent);}
+  .box .rowbtn:hover, .box .rowbtn[aria-expanded="true"]{background:color-mix(in srgb, var(--ink) 6%, transparent);}
+  .box .label{
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--ink-soft);
+  }
+  .box h3{font-size:1.05rem; font-weight:560; margin:.2rem 0 .5rem;}
+  .row{border-top:1px solid var(--line);}
+  .rowbtn{
+    appearance:none; background:none; border:0; font:inherit; color:inherit; text-align:left;
+    width:100%; cursor:pointer; padding:.75rem .4rem; border-radius:8px;
+    display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:.7rem; row-gap:.2rem; align-items:start;
+  }
+  .rowbtn:hover{background:var(--surface-2);}
+  .rowbtn .rt{font-weight:600; font-size:.92rem;}
+  .rowbtn .rd{grid-column:1; font-size:.84rem; line-height:1.5; color:var(--ink-soft);}
+  .rowbtn .chev{
+    grid-column:2; grid-row:1; width:.5rem; height:.5rem; margin-top:.35rem;
+    border-right:2px solid var(--ink-soft); border-bottom:2px solid var(--ink-soft);
+    transform:rotate(45deg); transition:transform .18s ease;
+  }
+  .rowbtn[aria-expanded="true"]{background:var(--surface-2);}
+  .rowbtn[aria-expanded="true"] .rt{color:var(--accent-ink);}
+  .rowbtn[aria-expanded="true"] .chev{transform:translateY(3px) rotate(225deg);}
+  .rowpanel{padding:.3rem .4rem 1rem; display:flex; flex-direction:column; gap:.7rem;}
+  .glabel{
+    display:block; font-family:'IBM Plex Mono',monospace; font-size:.66rem;
+    letter-spacing:.09em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:.35rem;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:.4rem;}
+  .mchip{
+    appearance:none; display:inline-flex; align-items:center; gap:.4rem;
+    font:600 .76rem 'IBM Plex Sans',system-ui,sans-serif; color:var(--ink);
+    padding:.3rem .65rem; border-radius:100px; border:1px solid var(--line);
+    background:var(--surface); cursor:pointer;
+  }
+  .mchip:hover{background:var(--surface-2);}
+  .mchip .dot{width:.5rem; height:.5rem; border-radius:50%; flex:none;}
+  .mchip.done .dot{background:var(--accent);}
+  .mchip.bonus .dot{background:var(--bonus);}
+  .mchip.both .dot{background:var(--both);}
+  .linkbtn{
+    appearance:none; background:none; border:0; padding:0; cursor:pointer; align-self:flex-start;
+    font:500 .8rem 'IBM Plex Sans',system-ui,sans-serif; color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px;
+  }
+
+  .fits{
+    margin-top:1.4rem; background:var(--surface); border:1px solid var(--line);
+    border-radius:12px; padding:1rem 1.1rem; box-shadow:var(--shadow);
+    display:flex; flex-wrap:wrap; gap:.8rem 1.4rem; align-items:center;
+  }
+  .formula{
+    display:flex; align-items:center; gap:.5rem; flex:none;
+    font-family:'IBM Plex Mono',monospace; font-size:.78rem; font-weight:600;
+  }
+  .formula span.f{padding:.3rem .65rem; border-radius:6px; background:var(--surface-2); border:1px solid var(--line);}
+  .formula span.op{color:var(--ink-soft);}
+  .fits p{margin:0; flex:1 1 22rem; font-size:.9rem; line-height:1.6; color:var(--ink);}
+
+  #filterbar{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:calc(1rem + env(safe-area-inset-bottom, 0px));
+    max-width:calc(100% - 2rem); z-index:5;
+    background:var(--ink); color:var(--bg); border-radius:100px;
+    padding:.4rem .4rem .4rem 1rem; display:flex; align-items:center; gap:.7rem;
+    font-size:.82rem; font-weight:500; box-shadow:0 6px 24px rgba(0,0,0,.3);
+  }
+  #filterbar .clear{
+    appearance:none; border:0; cursor:pointer; border-radius:100px;
+    background:var(--bg); color:var(--ink); font:600 .78rem 'IBM Plex Sans',system-ui,sans-serif;
+    padding:.35rem .8rem;
+  }
+
+  footer{max-width:920px; margin:3rem auto 0; border-top:1px solid var(--line); padding-top:1.4rem;}
+  footer p{color:var(--ink-soft); font-size:.85rem; line-height:1.6; max-width:66ch;}
+  footer .code{color:var(--ink);}
+
+  @media (prefers-reduced-motion: reduce){
+    .node, .peek::before, .rowbtn .chev{transition:none;}
+    .node.flash{animation:none;}
+  }
+</style>
+
+<header>
+  <div class="eyebrow">CMPINF 2105 · 2110 · 2120</div>
+  <h1>Where the methods sit on scikit-learn's own map</h1>
+  <p class="lede">
+    Scikit-learn's <a href="https://scikit-learn.org/stable/machine_learning_map.html" target="_blank" rel="noopener">"choosing the right estimator"</a> flowchart has four regions —
+    classification, regression, clustering, dimensionality reduction — plus a fifth strip below
+    for what falls outside the map entirely. It is a companion to the original, not a replacement: same four regions, same shape.
+  </p>
+  <div class="legend">
+    <span class="chip done"><span class="dot"></span>Pitt coursework only</span>
+    <span class="chip bonus"><span class="dot"></span>IBM cert only</span>
+    <span class="chip both"><span class="dot"></span>Both</span>
+  </div>
+  <p class="hint">Tap the ▾ on a node to see its task and lens. The layers below the map explain both — and tapping one there lights up its models on the map.</p>
+</header>
+
+<main>
+  <div class="lanes">
+
+    <!-- CLUSTERING -->
+    <div class="lane">
+      <h2>Clustering</h2>
+      <div class="task">no labels · find groups</div>
+      <div class="flow">
+        <div class="node done" data-task="grp" data-lens="geo">
+          <span class="name">Agglomerative Clustering</span>
+          <span class="desc">Bottom-up: every point its own cluster, merge nearest pairs by centroid distance until one remains.</span>
+          <span class="tags"><span class="tag">2120 M3</span></span>
+        </div>
+        <div class="connector"></div>
+        <div class="node both" data-task="grp" data-lens="geo">
+          <span class="name">KMeans</span>
+          <span class="desc">Pick k, assign to nearest centroid, recompute, repeat to convergence.</span>
+          <span class="tags"><span class="tag">2120 M3</span><span class="tag">IBM</span></span>
+        </div>
+        <div class="branch">
+          <div class="node done">
+            <span class="name">init='k-means++'</span>
+            <span class="desc">Smarter seeding — favors centroids far from ones already picked.</span>
+            <span class="tags"><span class="tag">2120 M3</span></span>
+          </div>
+        </div>
+        <div class="connector"></div>
+        <div class="node both" data-task="grp" data-lens="den">
+          <span class="name">DBSCAN</span>
+          <span class="desc">Density over centroids — core / border / noise via eps &amp; min_samples. Handles non-convex shapes k-means can't.</span>
+          <span class="tags"><span class="tag">2120 M3</span><span class="tag">IBM</span></span>
+        </div>
+        <div class="branch">
+          <div class="node bonus" data-task="grp" data-lens="den">
+            <span class="name">HDBSCAN</span>
+            <span class="desc">No eps to tune — walks the density hierarchy, keeps clusters stable across a range of radii. Fixes DBSCAN's fixed-density blind spot.</span>
+            <span class="tags"><span class="tag">IBM only</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIMENSIONALITY REDUCTION -->
+    <div class="lane">
+      <h2>Dimensionality Reduction</h2>
+      <div class="task">many features → few axes</div>
+      <div class="flow">
+        <div class="node both" data-task="cmp" data-lens="geo sta">
+          <span class="name">PCA</span>
+          <span class="desc">Eigenvectors of the covariance matrix. PC1 = direction of max spread; explained_variance_ratio_ says how much each axis is worth keeping.</span>
+          <span class="tags"><span class="tag">2120 M2</span><span class="tag">IBM</span><span class="tag">Alchemist's Algebra</span></span>
+        </div>
+        <div class="connector"></div>
+        <div class="node bonus" data-task="cmp" data-lens="geo">
+          <span class="name">TSNE / UMAP</span>
+          <span class="desc">Nonlinear cousins of PCA for visualizing structure a straight-line projection can't capture — real lab, IBM Module 4.</span>
+          <span class="tags"><span class="tag">IBM only</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGRESSION -->
+    <div class="lane">
+      <h2>Regression</h2>
+      <div class="task">predict a number</div>
+      <div class="flow">
+        <div class="node both" data-task="reg" data-lens="sta opt">
+          <span class="name">Linear Regression</span>
+          <span class="desc">ŷ = β₀ + β₁x₁ + β₂x₂ + … — smf.ols, model.summary(), residuals, R², cross-validation.</span>
+          <span class="tags"><span class="tag">2100</span><span class="tag">2120 M7–8</span><span class="tag">IBM</span><span class="tag">Alchemist's Algebra</span></span>
+        </div>
+        <div class="connector"></div>
+        <div class="node done" data-task="reg" data-lens="geo">
+          <span class="name">KNeighbors Regressor</span>
+          <span class="desc">Standardize, measure Euclidean distance, average the k nearest neighbors' target values.</span>
+          <span class="tags"><span class="tag">2120 A1</span></span>
+        </div>
+        <div class="connector"></div>
+        <div class="node both" data-task="reg" data-lens="cnt opt">
+          <span class="name">DecisionTree Regressor</span>
+          <span class="desc">Regression trees — the taxi-tip lab. Splits on feature thresholds instead of fitting a line.</span>
+          <span class="tags"><span class="tag">2120 M6</span><span class="tag">IBM</span></span>
+        </div>
+        <div class="connector"></div>
+        <div class="node both" data-task="reg" data-lens="cnt opt">
+          <span class="name">RandomForest / XGBoost</span>
+          <span class="desc">Ensembles of trees to tame the bias–variance tradeoff — real lab, not just theory. 2120 adds boosting &amp; stacking on top.</span>
+          <span class="tags"><span class="tag">2120 M12</span><span class="tag">IBM</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLASSIFICATION -->
+    <div class="lane">
+      <h2>Classification</h2>
+      <div class="task">predict a category</div>
+      <div class="flow">
+        <div class="node both" data-task="cls" data-lens="geo">
+          <span class="name">KNeighbors Classifier</span>
+          <span class="desc">Same neighbor idea as the kNN regressor, aimed at a category instead of a number.</span>
+          <span class="tags"><span class="tag">2120 M1</span><span class="tag">IBM</span></span>
+        </div>
+        <div class="connector"></div>
+        <div class="node both" data-task="cls" data-lens="cnt inf">
+          <span class="name">DecisionTree Classifier</span>
+          <span class="desc">Loan-default example: labeled history → predict default yes/no. Splits are chosen with Gini or Information Gain.</span>
+          <span class="tags"><span class="tag">2120 M6</span><span class="tag">IBM</span></span>
+        </div>
+        <div class="connector"></div>
+        <div class="node both" data-task="cls" data-lens="sta opt">
+          <span class="name">Logistic Regression</span>
+          <span class="desc">The classification analogue of linear regression and a real boundary case: often taught under "Regression," but it predicts a category.</span>
+          <span class="tags"><span class="tag">2120 M9</span><span class="tag">IBM</span></span>
+        </div>
+        <div class="connector"></div>
+        <div class="node bonus" data-task="cls" data-lens="geo opt">
+          <span class="name">SVC</span>
+          <span class="desc">Support vector classifier — scikit-learn's own map leans on this one heavily for &lt;100k samples. Finds the boundary with the widest margin between classes.</span>
+          <span class="tags"><span class="tag">IBM only</span></span>
+        </div>
+        <div class="connector"></div>
+        <div class="node done" data-task="cls" data-lens="sta">
+          <span class="name">GaussianNB</span>
+          <span class="desc">Naive Bayes — classification straight from Bayes' theorem, assuming features are independent given the class.</span>
+          <span class="tags"><span class="tag">2120 M14</span></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="evalstrip">
+    <h2>The layer underneath all four lanes</h2>
+    <p class="task">not on scikit-learn's map at all — but decides whether any node above actually worked</p>
+    <div class="evalrow">
+      <div class="node both" data-layer="eval"><span class="name">Cross-validation &amp; GridSearchCV</span><span class="desc">Fold-safe pipelines: every step is learned inside each fold, so the score stays honest.</span><span class="tags"><span class="tag">2120 M10</span><span class="tag">IBM</span></span></div>
+      <div class="node bonus" data-layer="eval"><span class="name">Regularization</span><span class="desc">Ridge / Lasso for both regression and classification — shrinking coefficients to fight overfitting.</span><span class="tags"><span class="tag">IBM only</span></span></div>
+      <div class="node bonus" data-layer="eval"><span class="name">Data leakage</span><span class="desc">Information the model shouldn't have slips into training and makes the score look better than it is.</span><span class="tags"><span class="tag">IBM only</span></span></div>
+      <div class="node both" data-layer="eval"><span class="name">Per-task metrics</span><span class="desc">Separate metric families for classification, regression, and unsupervised results — silhouette &amp; WCSS live here.</span><span class="tags"><span class="tag">2120 M10–11</span><span class="tag">IBM</span></span></div>
+    </div>
+  </div>
+
+  <div class="evalstrip">
+    <h2>Off the map entirely</h2>
+    <p class="task">2120 modules that don't belong to any of scikit-learn's four regions at all</p>
+    <div class="evalrow">
+      <div class="node done" data-task="pat" data-lens="cnt sta"><span class="name">Association Rule Mining</span><span class="desc">Market-basket data, frequent itemsets, the a-priori algorithm — "people who bought X also bought Y."</span><span class="tags"><span class="tag">2120 M4</span></span></div>
+      <div class="node done" data-note="Predicts a rating, but nobody labeled the data in the usual sense. It works from similarity between users or items, which is a geometry lens. It's unclear whether it counts as supervised or unsupervised, and courses often treat it as its own topic."><span class="name">Recommender Systems</span><span class="desc">User-based &amp; item-based collaborative filtering, slope one.</span><span class="tags"><span class="tag">2120 M5</span></span></div>
+      <div class="node done" data-note="Supervised prediction, since past values predict future ones. The twist is that the data has an order in time, and shuffling it would ruin the model. The task layer has no slot for that, and forcing it into 'regression' would hide what makes it different. Lens: mostly statistics (autocorrelation, ACF/PACF), plus optimization for the fitting."><span class="name">Time Series</span><span class="desc">ACF/PACF, moving-average and autoregressive models, ARIMA.</span><span class="tags"><span class="tag">2120 M13</span></span></div>
+      <div class="node done" data-note="Not a model that predicts anything. It's a way of reasoning with probability, and Monte Carlo is a simulation technique. So it's a lens itself (probability / statistics), not a task-plus-lens pair, and it doesn't fit as a node on the task layer."><span class="name">Bayes &amp; Monte Carlo</span><span class="desc">Bayes' theorem, simulation-based methods — the Powerball case study.</span><span class="tags"><span class="tag">2120 M14</span></span></div>
+    </div>
+  </div>
+
+  <section class="layers" id="layers">
+    <h2>Beneath the models: task × lens</h2>
+    <p class="intro">There's no official layer between "predictive analytics" and the models. What follows is a useful way to slice it, not a standard taxonomy.</p>
+
+    <div class="lgrid">
+      <div class="lcol">
+        <div class="box t-task">
+          <div class="label">Layer 1</div>
+          <h3>What question you're asking (the task)</h3>
+          <div class="row">
+            <button class="rowbtn" type="button" id="b-task-sup" data-filter="task:sup" aria-expanded="false" aria-controls="p-task-sup">
+              <span class="rt">Supervised</span><span class="chev"></span>
+              <span class="rd">Predict a known target, either a number (regression) or a category (classification).</span>
+            </button>
+            <div class="rowpanel" id="p-task-sup" hidden></div>
+          </div>
+          <div class="row">
+            <button class="rowbtn" type="button" id="b-task-uns" data-filter="task:uns" aria-expanded="false" aria-controls="p-task-uns">
+              <span class="rt">Unsupervised</span><span class="chev"></span>
+              <span class="rd">No target, so you look for structure. That splits into grouping (clustering), compressing (dimensionality reduction) and finding co-occurrence patterns (association rules).</span>
+            </button>
+            <div class="rowpanel" id="p-task-uns" hidden></div>
+          </div>
+        </div>
+
+        <div class="box t-eval">
+          <div class="label">Cuts across both</div>
+          <h3>Evaluation</h3>
+          <div class="row">
+            <button class="rowbtn" type="button" id="b-eval" data-filter="eval:all" aria-expanded="false" aria-controls="p-eval">
+              <span class="rt">A third layer cuts across everything else</span><span class="chev"></span>
+              <span class="rd">Evaluation: train/test splits, cross-validation and overfitting. Those apply to almost any model whatever its lens, so it's the same skill wherever you use it.</span>
+            </button>
+            <div class="rowpanel" id="p-eval" hidden></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lcol">
+        <div class="box t-lens">
+          <div class="label">Layer 2</div>
+          <h3>What math the model is built from (the lens)</h3>
+          <div class="row">
+            <button class="rowbtn" type="button" id="b-lens-geo" data-filter="lens:geo" aria-expanded="false" aria-controls="p-lens-geo">
+              <span class="rt">Geometry / linear algebra</span><span class="chev"></span>
+              <span class="rd">Distance, projection, angles. This is behind kNN, k-means, PCA and SVM.</span>
+            </button>
+            <div class="rowpanel" id="p-lens-geo" hidden></div>
+          </div>
+          <div class="row">
+            <button class="rowbtn" type="button" id="b-lens-sta" data-filter="lens:sta" aria-expanded="false" aria-controls="p-lens-sta">
+              <span class="rt">Probability / statistics</span><span class="chev"></span>
+              <span class="rd">Conditional probability, independence, likelihood. This is behind logistic regression, Naive Bayes and association-rule confidence and lift.</span>
+            </button>
+            <div class="rowpanel" id="p-lens-sta" hidden></div>
+          </div>
+          <div class="row">
+            <button class="rowbtn" type="button" id="b-lens-cnt" data-filter="lens:cnt" aria-expanded="false" aria-controls="p-lens-cnt">
+              <span class="rt">Counting / sets / combinatorics</span><span class="chev"></span>
+              <span class="rd">Subsets, itemsets and splits. This is behind Apriori and, partly, decision trees.</span>
+            </button>
+            <div class="rowpanel" id="p-lens-cnt" hidden></div>
+          </div>
+          <div class="row">
+            <button class="rowbtn" type="button" id="b-lens-den" data-filter="lens:den" aria-expanded="false" aria-controls="p-lens-den">
+              <span class="rt">Density</span><span class="chev"></span>
+              <span class="rd">How crowded a region is. This is behind DBSCAN and KDE.</span>
+            </button>
+            <div class="rowpanel" id="p-lens-den" hidden></div>
+          </div>
+          <div class="row">
+            <button class="rowbtn" type="button" id="b-lens-opt" data-filter="lens:opt" aria-expanded="false" aria-controls="p-lens-opt">
+              <span class="rt">Calculus / optimization</span><span class="chev"></span>
+              <span class="rd">Minimizing an error. This isn't a model family but the engine that fits most of them (least squares, gradient descent).</span>
+            </button>
+            <div class="rowpanel" id="p-lens-opt" hidden></div>
+          </div>
+          <div class="row">
+            <button class="rowbtn" type="button" id="b-lens-inf" data-filter="lens:inf" aria-expanded="false" aria-controls="p-lens-inf">
+              <span class="rt">Information theory</span><span class="chev"></span>
+              <span class="rd">Entropy, which decision trees use to choose splits.</span>
+            </button>
+            <div class="rowpanel" id="p-lens-inf" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fits">
+      <div class="formula" aria-hidden="true"><span class="f">task</span><span class="op">×</span><span class="f">lens</span><span class="op">=</span><span class="f">model</span></div>
+      <p><strong>How it fits together:</strong> a model is a task combined with a lens, and one lens can serve several tasks. Distance powers kNN classification (supervised) and k-means clustering (unsupervised). Probability powers Naive Bayes (supervised) and association rules (unsupervised).</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>
+    The pattern worth noticing across all four lanes: nearly every "next" node exists because the
+    node above it has a named weakness — <span class="code">KMeans</span> forces every point into a cluster and
+    assumes convex, equal-sized groups, so <span class="code">DBSCAN</span> exists to fix exactly that; <span class="code">DBSCAN</span>
+    assumes one density everywhere, so <span class="code">HDBSCAN</span> exists to fix that too. Scikit-learn's map
+    looks big because the field keeps patching its own previous model's blind spot — not because
+    you need to memorize all of it at once.
+  </p>
+</footer>
+
+<div id="filterbar" hidden>
+  <span id="filtertext"></span>
+  <button class="clear" type="button" id="filterclear">Clear</button>
+</div>
+
+<script>
+(function(){
+  var TASKS = {
+    reg:{group:'sup', name:'Supervised regression'},
+    cls:{group:'sup', name:'Supervised classification'},
+    grp:{group:'uns', name:'Unsupervised grouping'},
+    cmp:{group:'uns', name:'Unsupervised compression'},
+    pat:{group:'uns', name:'Unsupervised pattern-finding'}
+  };
+  var TASK_SUB = {reg:'Regression', cls:'Classification', grp:'Grouping', cmp:'Compressing', pat:'Finding patterns'};
+  var LENS = {
+    geo:'geometry', sta:'probability and statistics', cnt:'counting and sets',
+    den:'density', opt:'optimization', inf:'information theory'
+  };
+  var smooth = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+  var allNodes = Array.prototype.slice.call(document.querySelectorAll('.node'));
+  allNodes.forEach(function(n, i){ n.id = 'node-' + i; });
+  var tagged = allNodes.filter(function(n){ return n.dataset.task || n.dataset.note; });
+
+  // per-node drop-down
+  tagged.forEach(function(n){
+    var name = n.querySelector('.name').textContent;
+    var sentence = n.dataset.note;
+    if(!sentence){
+      var lenses = n.dataset.lens.split(' ').map(function(k){ return LENS[k]; });
+      sentence = TASKS[n.dataset.task].name + ': ' + lenses.join(' plus ') + '.';
+    }
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'peek';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Show task and lens for ' + name);
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.id = n.id + '-meta';
+    meta.hidden = true;
+    meta.textContent = sentence;
+    btn.setAttribute('aria-controls', meta.id);
+    btn.addEventListener('click', function(){
+      var open = meta.hidden;
+      meta.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    n.classList.add('taggable');
+    n.appendChild(meta);
+    n.appendChild(btn);
+  });
+
+  function matcher(key){
+    var p = key.split(':'), kind = p[0], val = p[1];
+    return function(n){
+      if(kind === 'task') return !!n.dataset.task && TASKS[n.dataset.task].group === val;
+      if(kind === 'lens') return !!n.dataset.lens && n.dataset.lens.split(' ').indexOf(val) > -1;
+      if(kind === 'eval') return n.dataset.layer === 'eval';
+      return false;
+    };
+  }
+  function family(n){
+    return n.classList.contains('bonus') ? 'bonus' : n.classList.contains('both') ? 'both' : 'done';
+  }
+  function goTo(n){
+    n.scrollIntoView({behavior:smooth, block:'center'});
+    n.classList.remove('flash');
+    void n.offsetWidth;
+    n.classList.add('flash');
+    setTimeout(function(){ n.classList.remove('flash'); }, 1000);
+  }
+
+  // reverse drop-downs: build model chips per row
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.rowbtn'));
+  rows.forEach(function(btn){
+    var key = btn.dataset.filter;
+    var panel = document.getElementById(btn.getAttribute('aria-controls'));
+    var hits = allNodes.filter(matcher(key));
+    var groups = {}, order = [];
+    hits.forEach(function(n){
+      var g = key.indexOf('task:') === 0 ? TASK_SUB[n.dataset.task] : '';
+      if(!groups[g]){ groups[g] = []; order.push(g); }
+      groups[g].push(n);
+    });
+    var wrap = document.createElement('div');
+    var head = document.createElement('span');
+    head.className = 'glabel';
+    head.textContent = 'On the map';
+    panel.appendChild(head);
+    order.forEach(function(g){
+      var block = document.createElement('div');
+      if(g){
+        var gl = document.createElement('span');
+        gl.className = 'glabel';
+        gl.textContent = g;
+        block.appendChild(gl);
+      }
+      var chips = document.createElement('div');
+      chips.className = 'chips';
+      groups[g].forEach(function(n){
+        var c = document.createElement('button');
+        c.type = 'button';
+        c.className = 'mchip ' + family(n);
+        var dot = document.createElement('span');
+        dot.className = 'dot';
+        c.appendChild(dot);
+        c.appendChild(document.createTextNode(n.querySelector('.name').textContent));
+        c.addEventListener('click', function(){ goTo(n); });
+        chips.appendChild(c);
+      });
+      block.appendChild(chips);
+      panel.appendChild(block);
+    });
+    var see = document.createElement('button');
+    see.type = 'button';
+    see.className = 'linkbtn';
+    see.textContent = 'Show all of these on the map ↑';
+    see.addEventListener('click', function(){
+      document.querySelector('.lanes').scrollIntoView({behavior:smooth, block:'start'});
+    });
+    panel.appendChild(see);
+  });
+
+  var active = null;
+  var bar = document.getElementById('filterbar');
+  var barText = document.getElementById('filtertext');
+
+  function setActive(key){
+    active = key;
+    rows.forEach(function(b){
+      var on = b.dataset.filter === key;
+      b.setAttribute('aria-expanded', String(on));
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+    allNodes.forEach(function(n){ n.classList.remove('match'); });
+    if(key){
+      var m = matcher(key);
+      allNodes.forEach(function(n){ if(m(n)) n.classList.add('match'); });
+      var label = document.querySelector('.rowbtn[data-filter="' + key + '"] .rt').textContent;
+      barText.textContent = 'Highlighting: ' + (key === 'eval:all' ? 'Evaluation' : label);
+      document.body.classList.add('filtering');
+      bar.hidden = false;
+    } else {
+      document.body.classList.remove('filtering');
+      bar.hidden = true;
+    }
+  }
+
+  rows.forEach(function(b){
+    b.addEventListener('click', function(){
+      setActive(active === b.dataset.filter ? null : b.dataset.filter);
+    });
+  });
+  document.getElementById('filterclear').addEventListener('click', function(){ setActive(null); });
+})();
+</script>
+
+<!-- back to the front page: same button on every satellite -->
+<style>
+  .back-home{position:fixed;left:1rem;bottom:1rem;z-index:4;padding:.55rem 1rem;border-radius:999px;
+    font:500 13px/1.2 "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.04em;text-decoration:none;
+    background:#F7F1E2;color:#7A4E22;border:1px solid #A66E33;box-shadow:0 4px 14px rgba(44,35,24,.22);}
+  .back-home:hover{background:#7A4E22;color:#F7F1E2;}
+  .back-home:focus-visible{outline:2px solid #2F7D6B;outline-offset:2px;}
+  @media screen{body{padding-bottom:5rem;}}
+  @media print{.back-home{display:none;}}
+</style>
+<a class="back-home" href="../../index.html">&larr; DS Visuals</a>

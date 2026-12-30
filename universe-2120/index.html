@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Universe 2120</title>
+<!--
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │  UNIVERSE 2120 — the hub.  One galaxy (page) per method in CMPINF    │
+  │  2120.  Shares the shell tokens with universe_*.html.               │
+  │  Add a galaxy: drop a card below, flip it from .soon to a link.     │
+  └─────────────────────────────────────────────────────────────────────┘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================== TOKENS (shared shell) ============================== */
+  :root{
+    --bg:#DED8C6; --surface:#F1EAD8; --surface-2:#F7F1E2;
+    --ink:#2C2318; --ink-soft:#6E5C46; --ink-faint:#94826A;
+    --bronze:#A66E33; --bronze-deep:#7A4E22;
+    --teal:#2F7D6B; --teal-deep:#1F5A4C;
+    --sky:#DCE9F0; --sky-soft:#E9F1F6; --sky-line:#AEC8D6;
+    --rule:#C6A97C; --rule-soft:#DAC49E;
+    --shadow:rgba(74,48,20,.14); --warn:#B4642A;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+      --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+      --bronze:#D89B55; --bronze-deep:#E7B87A;
+      --teal:#5FB6A0; --teal-deep:#8BCBBA;
+      --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+      --rule:#5A4526; --rule-soft:#463619;
+      --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#181410; --surface:#221C13; --surface-2:#2B2318;
+    --ink:#EFE6D2; --ink-soft:#C6B594; --ink-faint:#8E7C60;
+    --bronze:#D89B55; --bronze-deep:#E7B87A;
+    --teal:#5FB6A0; --teal-deep:#8BCBBA;
+    --sky:#22303A; --sky-soft:#1B2831; --sky-line:#3B5866;
+    --rule:#5A4526; --rule-soft:#463619;
+    --shadow:rgba(0,0,0,.45); --warn:#D68A4E;
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+    font-size:19px;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:62rem;margin:0 auto;padding:0 1.4rem;}
+  .prose{max-width:36rem;}
+  section{padding:3.2rem 0;border-top:1px solid var(--rule-soft);}
+  section:first-of-type{border-top:none;}
+
+  h1,h2,h3,.eyebrow,.gc-title{font-family:"Cinzel","EB Garamond",Georgia,serif;}
+  h2{font-size:1.5rem;font-weight:600;letter-spacing:.03em;color:var(--bronze-deep);text-wrap:balance;margin-bottom:.4rem;}
+  .eyebrow{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze);font-weight:500;display:block;margin-bottom:.9rem;}
+  p{margin-bottom:1rem;} p:last-child{margin-bottom:0;}
+  em,i{font-style:italic;} strong{font-weight:600;color:var(--ink);}
+  a{color:var(--bronze-deep);text-decoration-color:var(--rule);text-underline-offset:2px;}
+  a:hover{text-decoration-color:var(--bronze);}
+  code{font-family:"IBM Plex Mono",ui-monospace,"Courier New",monospace;font-size:.86em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:3px;padding:.05em .35em;color:var(--bronze-deep);}
+  :focus-visible{outline:2px solid var(--bronze);outline-offset:2px;border-radius:2px;}
+
+  /* ============================== MASTHEAD ============================== */
+  .masthead{
+    position:relative;overflow:hidden;border-bottom:1px solid var(--sky-line);
+    background:linear-gradient(180deg,var(--sky-soft) 0%,var(--surface) 46%,var(--bg) 100%);
+    padding:3rem 0 2.2rem;
+  }
+  .masthead::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 92%);
+  }
+  .masthead .wrap{position:relative;}
+  .masthead .course{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);}
+  .masthead h1{
+    font-size:clamp(2.4rem,6vw,3.6rem);font-weight:600;letter-spacing:.04em;
+    color:var(--bronze-deep);line-height:1.05;margin:.5rem 0 .6rem;text-wrap:balance;
+  }
+  .masthead .sub{font-size:1.05rem;color:var(--ink-soft);font-style:italic;max-width:37rem;}
+  .toolbar{position:absolute;top:1.1rem;right:1.4rem;}
+  .toolbar button{
+    font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--rule);
+    border-radius:999px;padding:.4rem .8rem;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .toolbar button:hover{color:var(--bronze-deep);border-color:var(--bronze);}
+
+  /* ============================== GALAXY MAP ============================== */
+  .gmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1rem;margin-top:1.5rem;}
+  .gcard{
+    display:flex;flex-direction:column;gap:.35rem;
+    background:var(--surface);border:1px solid var(--rule-soft);border-radius:8px;
+    padding:1.1rem 1.15rem 1rem;text-decoration:none;color:inherit;
+    transition:border-color .15s,transform .15s,box-shadow .15s;
+  }
+  a.gcard:hover{border-color:var(--bronze);transform:translateY(-2px);box-shadow:0 10px 26px -18px var(--shadow);}
+  .gcard.soon{opacity:.66;}
+  .gc-mod{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);}
+  .gc-title{font-size:1.06rem;font-weight:600;letter-spacing:.015em;color:var(--bronze-deep);}
+  .gc-desc{font-size:.88rem;color:var(--ink-soft);flex:1;}
+  .gc-status{
+    font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-faint);margin-top:.4rem;
+  }
+  a.gcard .gc-status{color:var(--bronze-deep);}
+
+  .note{
+    margin-top:1.4rem;background:var(--surface);border-left:3px solid var(--sky-line);
+    border-radius:0 6px 6px 0;padding:1rem 1.1rem;font-size:.92rem;color:var(--ink-soft);
+  }
+  .note b{color:var(--ink);font-weight:600;}
+
+  /* ============================== FOOTER ============================== */
+  footer{
+    position:relative;overflow:hidden;border-top:1px solid var(--sky-line);
+    background:linear-gradient(0deg,var(--sky-soft) 0%,var(--surface) 46%,var(--bg) 100%);
+    padding:2.2rem 0 2.2rem;
+  }
+  footer::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23A66E33' stroke-width='0.6' opacity='0.45'%3E%3Crect x='12' y='12' width='24' height='24'/%3E%3Crect x='12' y='12' width='24' height='24' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:48px 48px;
+    -webkit-mask-image:linear-gradient(0deg,#000 0%,transparent 92%);
+            mask-image:linear-gradient(0deg,#000 0%,transparent 92%);
+  }
+  footer section{position:relative;}
+  footer .wrap{position:relative;}
+  footer p{font-size:.85rem;color:var(--ink-soft);max-width:36rem;}
+
+  @media (max-width:640px){
+    body{font-size:17px;}
+    .toolbar{position:static;display:flex;justify-content:flex-end;margin-bottom:.4rem;}
+    .masthead{padding-top:1.4rem;}
+  }
+  section.below{border-top:1px solid var(--sky-line);margin-top:.6rem;}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="themeBtn" type="button" aria-label="Switch day / night theme">☀ / ☾</button>
+    </div>
+    <span class="course">CMPINF 2120 · Applied Predictive Modeling</span>
+    <h1>Universe&nbsp;2120</h1>
+    <p class="sub">One galaxy per method — the logical chain, instruments to turn by hand, and
+      the math underneath. A daytime companion to
+      <a href="https://katyamak.github.io/Alchemist_Algebra/">The Alchemist’s Algebra</a>.</p>
+    <p class="sub" style="margin-top:1rem;"><a href="universe_map.html" data-galaxy="map">→ Start here: The Manifold, the whole course on one screen</a></p>
+  </div>
+</header>
+
+<main>
+
+<section id="map">
+  <div class="wrap prose">
+    <span class="eyebrow">The map</span>
+    <h2>One galaxy per method</h2>
+    <p>Each page is a self-contained study instrument for one topic.</p>
+  </div>
+  <div class="wrap">
+    <div class="gmap">
+
+      <a class="gcard" href="universe_knn.html" data-galaxy="knn">
+        <span class="gc-mod">Module 1 · Lesson 3</span>
+        <span class="gc-title">The Galaxy of k-NN</span>
+        <span class="gc-desc">Look at the k closest labelled points and copy them. Distance,
+          scaling, choosing k, and the bias–variance U-curve.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_pca.html" data-galaxy="pca">
+        <span class="gc-mod">Module 2 · Lesson 3</span>
+        <span class="gc-title">The Galaxy of PCA</span>
+        <span class="gc-desc">New axes ranked by variance — keep the few that carry the
+          information, drop the rest. Projection, covariance, eigenvectors.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_kmeans.html" data-galaxy="kmeans">
+        <span class="gc-mod">Module 3 · Lessons 1–2</span>
+        <span class="gc-title">The Galaxy of k-means</span>
+        <span class="gc-desc">Pick k centers, assign, recompute, repeat. The convexity and
+          equal-size assumptions, WCSS, the elbow, and silhouette.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_dbscan.html" data-galaxy="dbscan">
+        <span class="gc-mod">Module 3 · Lesson 3</span>
+        <span class="gc-title">The Galaxy of DBSCAN</span>
+        <span class="gc-desc">Density-based clustering — clusters as dense regions, the rest left
+          as noise. No k to pick; ε and MinPts instead.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_rules.html" data-galaxy="rules">
+        <span class="gc-mod">Module 4</span>
+        <span class="gc-title">The Galaxy of Association Rules</span>
+        <span class="gc-desc">If-then patterns in baskets — support, confidence, lift, the subset property, Apriori.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_recommenders.html" data-galaxy="recommenders">
+        <span class="gc-mod">Module 5</span>
+        <span class="gc-title">The Galaxy of Recommenders</span>
+        <span class="gc-desc">Predicting a missing rating — similar users, similar items, cosine, Pearson, Slope One, MAE and RMSE.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_trees.html" data-galaxy="trees">
+        <span class="gc-mod">Module 6</span>
+        <span class="gc-title">The Galaxy of Decision Trees</span>
+        <span class="gc-desc">Sequential splits on one feature at a time. Gini vs. entropy, regression trees, and why they overfit.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_linear.html" data-galaxy="linear">
+        <span class="gc-mod">Modules 7–8</span>
+        <span class="gc-title">The Galaxy of Linear Regression</span>
+        <span class="gc-desc">One input, then many — least squares, R², the four assumptions, multicollinearity, one-hot.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_logistic.html" data-galaxy="logistic">
+        <span class="gc-mod">Module 9</span>
+        <span class="gc-title">The Galaxy of Logistic Regression</span>
+        <span class="gc-desc">A yes/no from a weighted sum — odds, the sigmoid, log-loss, the threshold, the confusion matrix.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<section id="judge" class="below">
+  <div class="wrap prose">
+    <span class="eyebrow">Evaluation</span>
+    <h2>How we judge them</h2>
+    <p>Not methods themselves, but the way every method above gets scored.</p>
+  </div>
+  <div class="wrap">
+    <div class="gmap">
+
+      <a class="gcard" href="universe_validation.html" data-galaxy="validation">
+        <span class="gc-mod">Module 10</span>
+        <span class="gc-title">The Galaxy of Validation &amp; Regression Metrics</span>
+        <span class="gc-desc">Is the score honest? Splits, folds and bootstraps, plus MAE, RMSE and R² for numeric predictions.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_classification.html" data-galaxy="classification">
+        <span class="gc-mod">Module 11</span>
+        <span class="gc-title">The Galaxy of Classification Metrics</span>
+        <span class="gc-desc">Scoring a yes/no — the confusion matrix, precision, recall, F1, averaging over classes, ROC and AUC.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<section id="advanced" class="below">
+  <div class="wrap prose">
+    <span class="eyebrow">Advanced methods</span>
+    <h2>Families of techniques</h2>
+    <p>Each of these modules holds several related methods at once, so these galaxies are shaped around the whole family.</p>
+  </div>
+  <div class="wrap">
+    <div class="gmap">
+
+      <a class="gcard" href="universe_ensembles.html" data-galaxy="ensembles">
+        <span class="gc-mod">Module 12</span>
+        <span class="gc-title">The Galaxy of Ensemble Methods</span>
+        <span class="gc-desc">Many models, one answer — averaging and voting, bagging, random forests, boosting, stacking.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_timeseries.html" data-galaxy="timeseries">
+        <span class="gc-mod">Module 13</span>
+        <span class="gc-title">The Galaxy of Time Series</span>
+        <span class="gc-desc">Rows in order and a past that predicts the future — exploring the series, ACF and PACF, MA, AR, ARIMA, and judging forecasts.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+      <a class="gcard" href="universe_bayes.html" data-galaxy="bayes">
+        <span class="gc-mod">Module 14</span>
+        <span class="gc-title">The Galaxy of Bayes &amp; Monte Carlo</span>
+        <span class="gc-desc">Probability and Bayes’ theorem, naive Bayes classifiers, and answering questions by simulation.</span>
+        <span class="gc-status">open →</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <section id="how">
+    <div class="wrap prose">
+      <span class="eyebrow">How they’re built</span>
+      <h2>The same shell every time</h2>
+      <p>Every galaxy follows one layout, so once you know your way around one you know them all:</p>
+      <div class="note">
+        <p><b>Essence</b> — the whole method in one sentence, under the title.
+          &nbsp;·&nbsp; <b>The chain</b> — numbered steps in a snake of small boxes, each link opening
+          the question the next one answers. As many as the method actually needs.
+          &nbsp;·&nbsp; <b>Instruments</b> — a few things to drag, with live readouts.
+          &nbsp;·&nbsp; <b>Toolbox</b> — the math underneath, broken into its pieces.
+          &nbsp;·&nbsp; <b>Slippery spots</b> — the arithmetic worth doing cold.
+          &nbsp;·&nbsp; <b>Threads</b> — links back to 2105 and across to the other galaxies.</p>
+      </div>
+      <p>Daytime palette, warm parchment and bronze with a breath of cool blue, and a
+        <code>☀ / ☾</code> toggle that flips the whole set to a night register. Built to sit beside
+        <em>The Alchemist’s Algebra</em> — same care, brighter room.</p>
+    </div>
+  </section>
+  <div class="wrap">
+    <p>Universe 2120 — a personal study project for CMPINF 2120, Applied Predictive Modeling.
+      Companion to <a href="https://katyamak.github.io/Alchemist_Algebra/">The Alchemist’s
+      Algebra</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+(function(){
+  /* links between the pages */
+  const HUB={
+    file:{index:"index.html",pca:"universe_pca.html",knn:"universe_knn.html",kmeans:"universe_kmeans.html",dbscan:"universe_dbscan.html",trees:"universe_trees.html",rules:"universe_rules.html",recommenders:"universe_recommenders.html",validation:"universe_validation.html",classification:"universe_classification.html",linear:"universe_linear.html",logistic:"universe_logistic.html",ensembles:"universe_ensembles.html",timeseries:"universe_timeseries.html",bayes:"universe_bayes.html"}
+  };
+  const mode="file";
+  document.querySelectorAll("[data-galaxy]").forEach(function(a){
+    const dest=HUB[mode][a.dataset.galaxy];
+    if(dest && dest.indexOf("__")!==0) a.setAttribute("href",dest);
+  });
+
+  /* theme toggle (3-state aware) */
+  const root=document.documentElement;
+  let stored=null;
+  try{stored=localStorage.getItem("u2120-theme");}catch(e){}
+  if(stored==="dark"||stored==="light") root.setAttribute("data-theme",stored);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    const cur=root.getAttribute("data-theme");
+    const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+    let next;
+    if(cur==="dark") next="light";
+    else if(cur==="light") next="dark";
+    else next=sysDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("u2120-theme",next);}catch(e){}
+  });
+})();
+</script>
+
+</body>
+</html>
